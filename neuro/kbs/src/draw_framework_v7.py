@@ -10,7 +10,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Circle, Polygon
+from matplotlib.patches import FancyBboxPatch, Circle, Polygon, Rectangle
 
 plt.rcParams.update({
     "font.family": "serif",
@@ -84,6 +84,32 @@ def box(x0, y0, x1, y1, fc, ec, lw=0.55, rs=0.018, z=3):
                                 facecolor=fc, edgecolor=ec, lw=lw, zorder=z))
 
 
+AXC = "#9A9A9A"
+
+
+def axes_frame(x0, y0, x1, y1, ticks):
+    for xa, ya, xb, yb in [(x0, y0, x0, y1), (x0, y0, x1, y0),
+                           (x1, y0, x1, y1), (x0, y1, x1, y1)]:
+        ax.plot([xa, xb], [ya, yb], color=AXC, lw=0.32, zorder=2)
+    for yy, lab in ticks:
+        ax.plot([x0, x0 + 0.010], [yy, yy], color=AXC, lw=0.28, zorder=3)
+        ax.text(x0 - 0.005, yy, lab, fontsize=3.0, ha="right", va="center",
+                color="#404040", zorder=5)
+    n = 6
+    for i in range(1, n):
+        xx = x0 + (x1 - x0) * i / n
+        ax.plot([xx, xx], [y0, y0 + 0.008], color=AXC, lw=0.26, zorder=3)
+
+
+def legend(x, y, items, fs=2.9):
+    for i, (lab, col) in enumerate(items):
+        xx = x + i * 0.100
+        ax.add_patch(Rectangle((xx, y - 0.006), 0.009, 0.012, facecolor=col,
+                               edgecolor="none", zorder=6))
+        ax.text(xx + 0.012, y, lab, fontsize=fs, ha="left", va="center",
+                color="#404040", zorder=6)
+
+
 # ------------------------------------------------------- column 1: two panels
 panel(0.04, 1.70, 1.72, 2.96)
 panel(0.04, 0.20, 1.72, 1.40)
@@ -92,20 +118,20 @@ title("Vestibular System", 0.88, 2.80, 6.8)
 title("Visual Cortex", 0.88, 1.23, 7.0)
 
 # ------------------------------------------------------------ A vestibular
-ax.add_patch(Circle((0.29, 2.30), 0.165, facecolor="none", edgecolor="black", lw=0.6))
-box(0.259, 2.240, 0.321, 2.360, "#DCE6F2", "black", lw=0.45, rs=0.02)
-txt(0.29, 2.53, "Cupula", fs=5.4)
-arw(0.462, 2.30, 0.600, 2.30, ms=3.6)
+ax.add_patch(Circle((0.24, 2.30), 0.155, facecolor="none", edgecolor="black", lw=0.6))
+box(0.212, 2.245, 0.268, 2.355, "#DCE6F2", "black", lw=0.45, rs=0.02)
+txt(0.24, 2.53, "Cupula", fs=5.4)
+arw(0.398, 2.30, 0.535, 2.30, ms=3.6)
 
-box(0.09, 1.88, 0.47, 1.905, "#DCE6F2", "black", lw=0.45, rs=0.008)
-box(0.09, 1.79, 0.47, 1.815, "#DCE6F2", "black", lw=0.45, rs=0.008)
+box(0.09, 1.88, 0.44, 1.905, "#DCE6F2", "black", lw=0.45, rs=0.008)
+box(0.09, 1.79, 0.44, 1.815, "#DCE6F2", "black", lw=0.45, rs=0.008)
 for i in range(8):
-    xx = 0.115 + i * 0.0455
+    xx = 0.112 + i * 0.0425
     ax.plot([xx, xx], [1.815, 1.88], color="black", lw=0.32, zorder=3)
-    ax.add_patch(Circle((xx, 1.868), 0.0068, facecolor="#808080",
+    ax.add_patch(Circle((xx, 1.868), 0.0066, facecolor="#808080",
                         edgecolor="none", zorder=4))
 txt(0.09, 1.97, "Otolith", fs=5.4, ha="left")
-arw(0.49, 1.845, 0.600, 1.845, ms=3.6)
+arw(0.46, 1.845, 0.535, 1.845, ms=3.6)
 
 tt = np.linspace(0, 1, 260)
 
@@ -120,17 +146,19 @@ def burst(seed, centres, base=0.0, amp=0.8):
 
 y_r = burst(1, [0.16, 0.31, 0.50, 0.64, 0.85])
 y_v = burst(2, [0.20, 0.47, 0.71, 0.89], base=0.1, amp=0.55)
-x0, x1 = 0.61, 1.66
 
-ax.plot([x0, x1], [2.20, 2.20], color="#D9D9D9", lw=0.45, zorder=2)
-ax.plot(x0 + tt * (x1 - x0), 2.31 + 0.080 * y_r, color=RED, lw=0.52, zorder=3)
-txt(0.61, 2.45, "$r_{\\mathrm{imu}}$", fs=5.8, ha="left")
+x0, x1 = 0.575, 1.475
+axes_frame(0.545, 2.15, 1.50, 2.45, [(2.16, "-25"), (2.44, "0")])
+legend(0.605, 2.418, [("gx", "#C00000"), ("gy", "#FF6B4A"), ("gz", "#8B1A1A")])
+ax.plot(x0 + tt * (x1 - x0), 2.295 + 0.058 * y_r, color=RED, lw=0.50, zorder=3)
+txt(1.505, 2.33, "$r_{\\mathrm{imu}}$", fs=4.4, ha="left")
 
-ax.plot([x0, x1], [1.755, 1.755], color="#D9D9D9", lw=0.45, zorder=2)
-ax.plot(x0 + tt * (x1 - x0), 1.860 + 0.045 * y_v, color="#2E75B6", lw=0.52, zorder=3)
-ax.plot(x0 + tt * (x1 - x0), 1.860 + 0.034 * y_r * 0.6 + 0.008, color="#548235",
-        lw=0.46, zorder=3)
-txt(0.61, 1.97, "$v_{\\mathrm{imu}}$", fs=5.8, ha="left")
+axes_frame(0.545, 1.72, 1.50, 2.02, [(1.73, "-25"), (1.87, "0"), (2.01, "25")])
+legend(0.605, 1.988, [("ax", "#2E75B6"), ("ay", "#FFC000"), ("az", "#2E9C8F")])
+ax.plot(x0 + tt * (x1 - x0), 1.860 + 0.032 * y_v, color="#2E75B6", lw=0.48, zorder=3)
+ax.plot(x0 + tt * (x1 - x0), 1.860 + 0.024 * y_r * 0.6 + 0.006, color="#548235",
+        lw=0.42, zorder=3)
+txt(1.505, 1.86, "$v_{\\mathrm{imu}}$", fs=4.4, ha="left")
 
 # ------------------------------------------------------------ plus sign
 ax.plot([0.88, 0.88], [1.44, 1.66], color=FILL, lw=3.6, solid_capstyle="butt", zorder=4)
