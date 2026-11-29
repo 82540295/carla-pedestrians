@@ -1,4 +1,4 @@
-%% ==================== METHOD (EXPANDED VERSION) ====================
+﻿%% ==================== METHOD (EXPANDED VERSION) ====================
 \section{Method}
 \label{sec:method}
 
@@ -13,42 +13,33 @@
 
 \begin{figure*}[!htbp]
     \centering
-    \includegraphics[trim=0pt 97pt 6pt 82pt, clip, width=0.95\textwidth]{fig/2_framework.pdf}
-    \caption{Self-contained end-to-end data flow of the proposed multimodal visual-inertial framework. Raw inputs are monocular RGB images and IMU measurements. The visual module splits signals into scene recognition and motion estimation branches; the vestibular module outputs high-frequency inertial motion. Two modalities are fused with the frequency-domain principle of Section~\ref{sec:principle}, instantiated as a fixed-dimension (10-state) EKF. The fused kinematics drive the spatial network to update the unified 4-DoF global state $\mathbf{X}_t$ defined in Eq. \eqref{eq:global_state}. The experience graph module performs loop relaxation to eliminate long-term trajectory drift. All submodules share the standardized state-space variables proposed in this section.}
+    \includegraphics[width=\textwidth]{fig/2_framework.pdf}
+    \caption{The processing chain, grouped by the function each stage serves; every symbol is the one used here. (A)~Perception: the labyrinth supplies $\omega_{\mathrm{imu}}$ and $a_{\mathrm{imu}}$, the visual cortex supplies a dorsal V1--MT--MST stream for ego-motion and a ventral V1--V2--V4--IT stream for appearance, the two senses occupy complementary frequency bands, and HART binds their temporal features into $\phi^{\mathrm{d}}_t,\phi^{\mathrm{v}}_t$. (B)~Temporal processing: fixed gates ($i=f=0.5$, $o=0.9$, no training) carry state across frames, attention weighs the appearance tokens, and the fusion returns $\mathbf{v}^{f}_t,\omega^{f}_t$. (C)~Location and mapping: grid and head-direction cells read out $(x,y,z),\psi$ for a 10-state EKF that holds no feature map, and the experience map keeps one node per view and re-anchors the trajectory when a loop link closes. Each panel names its neural counterpart.}
     \label{fig:system_overview}
 \end{figure*}
-This work designs a multimodal visual-inertial signal processing system for robot localization, which consists of three tightly coupled functional subsystems: hierarchical multi-scale visual feature operator, vestibular-inertial sensor state estimator, and metric spatial state encoding network. Unlike tightly coupled visual-inertial estimators that augment the state with feature clones, the proposed system keeps a state of fixed dimension and makes the frequency-domain complementarity of the two modalities explicit: the inertial channel supplies the high-frequency prediction, the visual channel supplies gated low-frequency corrections, and the resulting metric state is integrated by a continuous attractor spatial network that suppresses long-term trajectory drift.
+Fig.~\ref{fig:system_overview} fixes the vocabulary used below and shows why the state of Eq.~\eqref{eq:global_state} can stay this small: the two senses disagree in frequency rather than in kind, and the spatial layers hold the position as activity instead of in a map of features, so no feature state enters the filter.
 
 \subsubsection{Global Discrete State-Space Model}
-To provide a unified mathematical foundation for all subsequent submodule derivations, we first define the discrete state-space representation of the system at time $t$.
-
-1) Multimodal raw input vector
+Every module below reads and writes the same two objects. A frame contributes one image and the two inertial readings,
 \begin{equation}
     \mathbf{U}_t = \left[ I_t,\, \mathbf{a}_t^\top,\, \boldsymbol{\omega}_t^\top \right]
     \label{eq:input_vec}
 \end{equation}
-where $I_t$ denotes the captured monocular RGB image; $\mathbf{a}_t$ and $\boldsymbol{\omega}_t$ stand for accelerometer linear acceleration and gyroscope angular velocity measurements, respectively.
-
-2) Core 4-DoF global pose state vector
+where $I_t$ is the RGB image that the ventral and dorsal streams of Section~\ref{sec:visual_cortex} split between them, and $\mathbf{a}_t$, $\boldsymbol{\omega}_t$ are what the labyrinth reports. What survives to the next frame is a position and a heading,
 \begin{equation}
     \mathbf{X}_t = \left[ x_t,\, y_t,\, z_t,\, \psi_t \right]^\top \in \mathbb{R}^3 \times S^1
     \label{eq:global_state}
 \end{equation}
-In this formulation, $(x_t, y_t, z_t) \in \mathbb{R}^3$ represent global 3D translational coordinates (unit: meter), and $\psi_t \in [-\pi,\pi)$ denotes horizontal yaw angle (unit: radian), i.e.\ the heading is a circular quantity on $S^1$ represented by its $2\pi$-modular angle rather than an element of the rotation group $\mathrm{SO}(2)$.
+with $(x_t,y_t,z_t)$ in metres and $\psi_t\in[-\pi,\pi)$ in radians, kept on the circle because downstream consumers difference and average it and because the head-direction layer of Section~\ref{sec:grid_cells} already represents it as a bump over azimuth bins.
 
-As visualized in Fig.~\ref{fig:system_overview}, the end-to-end data pipeline consists of five sequential coupled modules:
-1. Hierarchical dual-stream visual front-end: Parallel ventral/dorsal branches are constructed to independently generate scene descriptors and compute pixel-wise ego-motion, eliminating mutual interference between recognition and tracking tasks.
-2. Vestibular IMU processing module: Derives high-frequency transient motion signals from raw inertial data without iterative online bias calibration.
-3. Complementary fusion unit: Adopts first-order IIR filters to separate low-frequency visual drift and high-frequency inertial noise, outputting smoothed translational and rotational kinematics.
-4. Metric spatial encoding network: Updates distributed spatial cell states using fused motion cues, and suppresses integral drift via visual template anchoring constraints.
-5. Topological experience graph: Records historical visual descriptors and spatial cell snapshots, and executes global graph relaxation once loop closures are detected to guarantee globally consistent metric poses.
+The three panels of Fig.~\ref{fig:system_overview} are also the order in which the rest of the section derives the system. Panel~A separates the two senses because a stream that has to name the scene degrades a stream that has to measure pixel motion when they share one representation; panel~B binds them in time with fixed gates and a fusion whose weights sum to one; panel~C keeps the result, so the spatial layers of Section~\ref{sec:grid_cells} hold it as activity, the filter of Section~\ref{sec:deployed_filter} fuses it, and the experience map of Section~\ref{sec:loop_closure} re-anchors it at verified revisits.
 
-\noindent Above this five-module pipeline, the deployed system adds two higher-level corrections that operate on the fused estimate rather than on the raw sensor streams: a monocular scale recovery branch (Section~\ref{sec:scale_recovery}) that drives the EKF's scale state from a lightweight, train-once head over a frozen depth foundation model, and a learned-embedding loop-closure line (Section~\ref{sec:loop_closure}) that re-anchors the trajectory at verified revisits. Both are trained once on simulated data and frozen at deployment, unlike the baseline's kinematic scale observability, which plateaus at the VO-relative scale and recovers no absolute scale. Together they turn the tracking core from an up-to-scale VIO estimator into the metric-scale system evaluated in the experiments.
+\noindent Two corrections sit above this chain and act on the fused estimate rather than on the raw streams. A monocular scale recovery branch (Section~\ref{sec:scale_recovery}) drives the scale state from a train-once head over a frozen depth model, and a learned-embedding loop-closure line (Section~\ref{sec:loop_closure}) re-anchors the trajectory at verified revisits; both are trained once in simulation and frozen at deployment, unlike the baseline's kinematic scale observability, which plateaus at the VO-relative scale and never reaches an absolute one.
 
 \subsection{Visual Cortex: Ventral and Dorsal Pathways}
 \label{sec:visual_cortex}
 
-The visual front-end (neuroanatomically, the dual ventral, or ``what'', and dorsal, or ``where'', streams of the visual cortex) implements a biologically-plausible processing pipeline inspired by the hierarchical architecture of the primate visual cortex, transforming raw RGB images into compact scene descriptors suitable for place recognition and motion estimation.
+The front-end follows the primate split between a ventral, or ``what'', stream and a dorsal, or ``where'', stream, because the descriptor that place recognition needs and the pixel motion that ego-motion needs interfere when a single representation has to serve both.
 
 \textbf{Hierarchical Feature Extraction.} Given an RGB image $I_t\in\mathbb{R}^{H\times W\times 3}$, we define a sequence of operators that mimic processing stages from retina through inferotemporal cortex.
 
@@ -275,12 +266,12 @@ The biological circuit also contains two populations that we do not instantiate 
 
 \textbf{Network Architecture.} The 3D grid cell network is a 3D multi-dimensional continuous attractor network (MD-CAN) with dimensions $N_x \times N_y \times N_z$ ($N_x = N_y = N_z = 36$ in our implementation). The network activity $\mathbf{A}^\mathrm{g}_t \in \mathbb{R}^{N_x \times N_y \times N_z}$ represents a distributed population code for the robot's 3D position $(x_t, y_t, z_t)$, where each cell $(i,j,k)$ is tuned to a preferred spatial location within the environment. The activity forms a localized ``bump'' (or activity packet) centered at the current position, analogous to the activity bump observed in rodent entorhinal cortex recordings.
 
-The network's topology implements periodic boundary conditions with toroidal wrapping, enabling unbounded spatial representation. Connectivity is local and separable along the three axes: each cell excites a Gaussian neighborhood of $7\times7\times7$ cells ($\sigma = 1.5$ cells per axis) and inhibits a $5\times5\times5$ neighborhood with a broader spread ($\sigma = 2$ cells per axis), and both kernels wrap toroidally so that activity packets move seamlessly across boundaries. This local excitation--inhibition structure sustains a single stable bump and supports continuous 3D path integration.
+The network's topology wraps toroidally, so the representable space has no edge. Connectivity is local and separable along the three axes: each cell excites a Gaussian neighborhood of $7\times7\times7$ cells ($\sigma = 1.5$ cells per axis) and inhibits a $5\times5\times5$ neighborhood with a broader spread ($\sigma = 2$ cells per axis), and both kernels wrap, so that the asymmetry between the two widths is what keeps a single bump stable instead of letting it spread or collapse.
 
 \begin{figure*}[!t]
     \centering
     \includegraphics[width=\textwidth]{fig/3d_grid_cell_network.pdf}
-    \caption{3D grid cell network. (a) 3D activity packet representing position $(x,y,z)$ through distributed population code. (b) Separable Gaussian excitation kernel ($7\times7\times7$ cells, $\sigma=1.5$ cells per axis) with toroidal wrapping. (c) 4-DoF encoding scheme combining position and heading representations.}
+    \caption{The grid-cell layer drawn as the quantities it computes. (a)~A horizontal slice at $\hat z_t$ through the $36^3$ population: path integration keeps a single packet of unit mass, and the centre of mass of that packet is the position readout, so no separate place-cell population is needed. (b)~The separable kernel of one cell, $7\times7\times7$ with $\sigma=1.5$ cells per axis, drawn on the torus where the neighbours of index $0$ are the cells at index $35$; the wider $5\times5\times5$ inhibition ($\sigma=2$) is the second half of the same update. (c)~One frame in the order it is executed: the fused kinematics supply the integer shift, excitation and inhibition with $L_1$ renormalisation leave a single bump, and the bump is decoded into $\hat{\mathbf{p}}_t$ and $\hat\psi_t$. The injection of a matched template is drawn where it would act; the released configuration never arms that pathway, so drift is corrected by the experience map of Section~\ref{sec:loop_closure}.}
     \label{fig:3D_grid_cell_network}
 \end{figure*}
 
@@ -305,7 +296,7 @@ In our implementation $\theta_g = 2\times10^{-4}$. After inhibition, the activit
 \begin{equation}
     A^\mathrm{g}\leftarrow \frac{A^\mathrm{g}}{\lVert A^\mathrm{g}\rVert_1}=\frac{A^\mathrm{g}}{\sum_{i,j,k}|A^\mathrm{g}_{i,j,k}|}
 \end{equation}
-This normalization ensures the activity pattern has unit total mass, making the readout (center of mass) insensitive to overall activity magnitude.
+$L_1$ normalization makes the readout independent of the packet amplitude, a convenience of the discrete formulation rather than a claim about the biology.
 
 \textbf{Path integration.} The activity bump shifts according to fused velocity cues $\mathbf{v}^\mathrm{f}_t = (v^f_x, v^f_y, v^f_z)$, and index shifts are computed as:
 \begin{equation}
@@ -315,7 +306,7 @@ where $\gamma_x,\gamma_y,\gamma_z$ are metric-to-index gain factors converting p
 \begin{equation}
     A^\mathrm{g}_{i,j,k}\leftarrow A^\mathrm{g}_{\langle i-\Delta i\rangle_{N_x},\langle j-\Delta j\rangle_{N_y},\langle k-\Delta k\rangle_{N_z}}
 \end{equation}
-This discrete shifting operation efficiently implements path integration on the toroidal network topology.
+The shift is an index permutation, so it costs no floating-point work and cannot leave the torus.
 
 \textbf{Visual Anchoring and Drift Correction.} Pure path integration accumulates drift over time. To prevent unbounded error, the grid cell activity is anchored to visual landmarks through a static, creation-time association: each visual template $m$ records the grid-cell coordinates $(g^x_m,g^y_m,g^z_m)$ and head-direction heading of its creation instant, i.e., the path-integration state at that moment. When template $m$ is matched by a later frame, corrective activity is injected at its recorded coordinates:
 \begin{equation}
