@@ -287,7 +287,7 @@ A frame of the layer is the composition
     A^{\mathrm{g}}_t=P_{\theta_g}\Big(\Pi(\Delta_t)\,\mathcal{K}\circledast A^{\mathrm{g}}_{t-1}\Big)+I_t,
     \label{eq:grid_update}
 \end{equation}
-where $I_t$ is the anchoring term of Eq.~\eqref{eq:grid_anchor} and vanishes whenever no template matches. The asymmetry between the two widths, $\sigma_{\mathrm{exc}}=1.5$ on $7^3$ against $\sigma_{\mathrm{inh}}=2$ on $5^3$ inside $P_\theta$, is what leaves a single packet: a narrower excitation lets the packet split and a wider one lets it spread until the threshold deletes it. We do not prove this in continuous time, which is where this formulation parts from the continuous attractor models; we check on every frame that the packet stays single and that Eq.~\eqref{eq:grid_update} keeps its mass at one.
+where $I_t$ is the anchoring term of Eq.~\eqref{eq:grid_anchor} and vanishes whenever no template matches. The asymmetry of the implemented kernel pair, $7^3$ at $\sigma_{\mathrm{exc}}=1.5$ for excitation against $5^3$ at $\sigma_{\mathrm{inh}}=2$ for inhibition, with $\theta_g$ placed between the two, is what leaves a single packet: a narrower excitation lets the packet split and a wider one lets it spread until the threshold deletes it. We do not prove this in continuous time, which is where this formulation parts from the continuous attractor models; we check on every frame that the packet stays single and that Eq.~\eqref{eq:grid_update} keeps its mass at one.
 
 \textbf{Anchoring as an additive term.} A visual template $m$ records the cell $(g^x_m,g^y_m,g^z_m)$ at which it was created, and a match adds a decayed amount of activity there,
 \begin{equation}
