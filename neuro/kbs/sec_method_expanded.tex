@@ -258,15 +258,51 @@ where $\mathbf{p}^{*}$ are ground-truth metric positions (available in simulatio
 \subsection{Entorhinal Cortex: Grid Cells and Head Direction Cells}
 \label{sec:grid_cells}
 
-The spatial representation module (neuroanatomically, the entorhinal cortex, whose grid cells and head-direction cells provide the brain's metric coordinate system) encodes the robot's 4-DoF pose through bio-inspired neural coordinate systems using conjunctive pose cells. The 3D location $(x, y, z)$ is represented by grid cells using a 3D multi-dimensional continuous attractor network (MD-CAN), while orientation $\psi$ (yaw) is encoded by multilayered head direction cells. These representations enable stable, noise-tolerant path integration through attractor dynamics.
+Two layers carry the metric pose: a $36^3$ grid-cell population for $(x,y,z)$ and a $36\times36$ head-direction population for $\psi$. The 3D grid structure follows the bat entorhinal recordings of~\cite{finkelstein2016three} and the periodic rodent grids of~\cite{hafting2005microstructure}, but the layer is specified here by the operators it applies rather than by a field equation, because the deployed code iterates it frame by frame and because every property this paper relies on, a single packet, a bounded integer shift and a readout that is a weighted mean, is a property of the discrete update rather than of its continuum limit.
 
-The biological circuit also contains two populations that we do not instantiate as separate modules and whose roles are instead absorbed by the machinery above. Place cells fire at discrete locations, whereas the position estimate here is read out as the centre of mass of the grid-cell bump, so the continuous attractor carries the place code in distributed rather than punctate form while the discrete place memory that a place cell would supply is delegated to the experience map of Section~\ref{sec:loop_closure}. Speed cells report running speed rather than location, and the quantity that shifts the bump is the fused motion estimate $\mathbf{v}^\mathrm{f}_t$ produced by the inertial--visual front-end of Section~\ref{sec:fusion}, so that role is carried by the front-end rather than by a dedicated population. Border information we deliberately leave out: drift is corrected by anchoring grid activity to visual templates, which suits outdoor routes where no wall or obstacle stays in view long enough to serve as a geometric reference.
+The circuit also contains three populations that we do not instantiate as separate modules, their roles being absorbed by the two layers and the front-end. Place cells fire at discrete locations, whereas the position here is the centre of mass of the grid-cell packet, so the distributed code carries what a place cell would carry in punctate form and the discrete place memory is delegated to the experience map of Section~\ref{sec:loop_closure}. Speed cells report running speed rather than location, and the quantity that shifts the packet is the fused estimate $\mathbf{v}^\mathrm{f}_t$ of Section~\ref{sec:fusion}, so that role sits in the front-end. Border cells we leave out on purpose: drift is corrected by anchoring activity to visual templates, which suits outdoor routes where no wall stays in view long enough to act as a geometric reference.
 
-\textbf{3D Grid Cell Network.} The 3D grid cell network draws on the 3D spatial representations found in the mammalian brain, in particular the 3D grid cells discovered in the bat entorhinal cortex~\cite{finkelstein2016three} and the periodic grid structure characterized in rodents~\cite{hafting2005microstructure}, to encode position and provide a metric substrate for path integration.
+\textbf{Three operators.} Let $A^{\mathrm{g}}\in\mathbb{R}^{N_x\times N_y\times N_z}_{\ge 0}$ be the activity of the grid-cell layer, $N_x=N_y=N_z=36$, and $\langle\cdot\rangle_{N}$ index arithmetic modulo $N$. One frame applies three operators in a fixed order, and Fig.~\ref{fig:3D_grid_cell_network}(c) is that order. The first is a circular convolution with a separable kernel,
+\begin{equation}
+    \mathcal{K}=\mathbf{k}_x\otimes\mathbf{k}_y\otimes\mathbf{k}_z,\qquad
+    \mathbf{k}(u)=\mathcal{N}(u;0,\sigma_{\mathrm{exc}}),\quad |u|\le3,\quad \sigma_{\mathrm{exc}}=1.5,
+    \label{eq:grid_kernel}
+\end{equation}
+so the $7\times7\times7$ footprint costs three one-dimensional passes instead of a $7^3$ stencil and the layer stays inside the frame budget at $36^3$. The second is a projection
+\begin{equation}
+    P_\theta(A)=\frac{[A-\theta]_+}{\lVert[A-\theta]_+\rVert_1},\qquad
+    [\cdot]_+=\max(0,\cdot),\quad \theta_g=2\times10^{-4},
+    \label{eq:grid_project}
+\end{equation}
+which removes the background and fixes the mass in one step. The third is a circular permutation $\Pi(\Delta)$, the integer shift
+\begin{equation}
+    \Delta_t=\big\lfloor \gamma\odot\mathbf{v}^{\mathrm{f}}_t\,\Delta t\big\rfloor,\qquad
+    \gamma=(\gamma_x,\gamma_y,\gamma_z),
+    \label{eq:grid_shift}
+\end{equation}
+with the gains and cell sizes of Table~\ref{tab:gains}; being a permutation, it costs no floating-point work and cannot leave the torus.
 
-\textbf{Network Architecture.} The 3D grid cell network is a 3D multi-dimensional continuous attractor network (MD-CAN) with dimensions $N_x \times N_y \times N_z$ ($N_x = N_y = N_z = 36$ in our implementation). The network activity $\mathbf{A}^\mathrm{g}_t \in \mathbb{R}^{N_x \times N_y \times N_z}$ represents a distributed population code for the robot's 3D position $(x_t, y_t, z_t)$, where each cell $(i,j,k)$ is tuned to a preferred spatial location within the environment. The activity forms a localized ``bump'' (or activity packet) centered at the current position, analogous to the activity bump observed in rodent entorhinal cortex recordings.
+A frame of the layer is the composition
+\begin{equation}
+    A^{\mathrm{g}}_t=P_{\theta_g}\Big(\Pi(\Delta_t)\,\mathcal{K}\circledast A^{\mathrm{g}}_{t-1}\Big)+I_t,
+    \label{eq:grid_update}
+\end{equation}
+where $I_t$ is the anchoring term of Eq.~\eqref{eq:grid_anchor} and vanishes whenever no template matches. The asymmetry between the two widths, $\sigma_{\mathrm{exc}}=1.5$ on $7^3$ against $\sigma_{\mathrm{inh}}=2$ on $5^3$ inside $P_\theta$, is what leaves a single packet: a narrower excitation lets the packet split and a wider one lets it spread until the threshold deletes it. We do not prove this in continuous time, which is where this formulation parts from the continuous attractor models; we check on every frame that the packet stays single and that Eq.~\eqref{eq:grid_update} keeps its mass at one.
 
-The network's topology wraps toroidally, so the representable space has no edge. Connectivity is local and separable along the three axes: each cell excites a Gaussian neighborhood of $7\times7\times7$ cells ($\sigma = 1.5$ cells per axis) and inhibits a $5\times5\times5$ neighborhood with a broader spread ($\sigma = 2$ cells per axis), and both kernels wrap, so that the asymmetry between the two widths is what keeps a single bump stable instead of letting it spread or collapse.
+\textbf{Anchoring as an additive term.} A visual template $m$ records the cell $(g^x_m,g^y_m,g^z_m)$ at which it was created, and a match adds a decayed amount of activity there,
+\begin{equation}
+    I_t=\sum_{m\in\mathcal{M}_t}\frac{E_0\,(30-e^{1.2d_m})}{30}\,\mathbf{e}_{g_m},
+    \label{eq:grid_anchor}
+\end{equation}
+with $\mathbf{e}_{g}$ the unit vector at cell $g$, $E_0$ the baseline energy and $d_m\in[0,d_{\max}]$ the template activity, reset to $d_{\max}$ on a match and decaying linearly otherwise, so an old template injects more, from $E_0/3$ at $d_m=d_{\max}$ toward $E_0$ as $d_m\to0$. The decay is an anti-capture device: one spurious match during a standstill cannot move the packet, and only agreement between several templates lets the injection outweigh the projection. In the released configuration the flag that arms this term is never cleared, so $\mathcal{M}_t=\emptyset$ on every frame and the term is described here to account for the shape of the code rather than to describe the reported runs, in which drift is corrected by the experience map of Section~\ref{sec:loop_closure}.
+
+\textbf{Head direction.} The head-direction layer is the same pair of operators on a different lattice, $A^{\mathrm{h}}\in\mathbb{R}^{N_\psi\times N_h}$ with $N_\psi=N_h=36$ and a $10^\circ$ azimuth bin,
+\begin{equation}
+    A^{\mathrm{h}}_t=P_{\theta_h}\Big(\Pi(\Delta^{\psi}_t)\,\mathcal{K}^{\mathrm{h}}\circledast A^{\mathrm{h}}_{t-1}\Big),\qquad
+    \Delta^{\psi}_t=\big(\lfloor\gamma_\psi r^{\mathrm{f}}\Delta t\rfloor,\ \lfloor\gamma_h v^{\mathrm{f}}_z\Delta t\rfloor\big),
+    \label{eq:hd_update}
+\end{equation}
+with $\theta_h=\theta_g$ and the gains of Table~\ref{tab:gains}. Height is a nominal axis in this formulation: the deployed filter freezes the vertical channel, so the second component of $\Delta^{\psi}_t$ is zero in the reported runs while the layer still represents altitude for a consumer that needs it.
 
 \begin{figure*}[!t]
     \centering
@@ -274,65 +310,6 @@ The network's topology wraps toroidally, so the representable space has no edge.
     \caption{The grid-cell layer drawn as the quantities it computes. (a)~A horizontal slice at $\hat z_t$ through the $36^3$ population: path integration keeps a single packet of unit mass, and the centre of mass of that packet is the position readout, so no separate place-cell population is needed. (b)~The separable kernel of one cell, $7\times7\times7$ with $\sigma=1.5$ cells per axis, drawn on the torus where the neighbours of index $0$ are the cells at index $35$; the wider $5\times5\times5$ inhibition ($\sigma=2$) is the second half of the same update. (c)~One frame in the order it is executed: the fused kinematics supply the integer shift, excitation and inhibition with $L_1$ renormalisation leave a single bump, and the bump is decoded into $\hat{\mathbf{p}}_t$ and $\hat\psi_t$. The injection of a matched template is drawn where it would act; the released configuration never arms that pathway, so drift is corrected by the experience map of Section~\ref{sec:loop_closure}.}
     \label{fig:3D_grid_cell_network}
 \end{figure*}
-
-\textbf{Continuous Attractor Dynamics.} A single stable packet survives only where local excitation, global inhibition and velocity-driven shift balance one another, and each of the three is written below as the update it performs.
-
-\textbf{Local excitation.} Cells excite their neighbors according to a Gaussian connectivity kernel, and with a separable kernel
-\begin{equation}
-    \mathcal{K}^\mathrm{g}_{a,b,c}=\mathcal{N}(a;0,\sigma_x)\mathcal{N}(b;0,\sigma_y)\mathcal{N}(c;0,\sigma_z)
-\end{equation}
-where $\mathcal{N}(\cdot;\mu,\sigma)$ denotes one-dimensional Gaussian distribution, and $\sigma_x,\sigma_y,\sigma_z$ are spatial kernel widths along three axes.
-the excitatory update is:
-\begin{equation}
-    \Delta A^\mathrm{g}_{i,j,k}=\sum_{p,q,r} A^\mathrm{g}_{p,q,r}\,\mathcal{K}^\mathrm{g}_{\langle i-p\rangle_{N_x},\langle j-q\rangle_{N_y},\langle k-r\rangle_{N_z}}
-\end{equation}
-where $\langle \cdot \rangle_N$ denotes modulo-$N$ wrapping for periodic boundary conditions. In our implementation $\sigma_x = \sigma_y = \sigma_z = 1.5$ cells with a $7\times7\times7$ kernel.
-
-\textbf{Global inhibition and normalization.} Uniform global inhibition subtracts a fixed threshold $\theta_g$ with rectification, which suppresses weak background activity while preserving the bump:
-\begin{equation}
-    A^\mathrm{g}_{i,j,k}\leftarrow \big[A^\mathrm{g}_{i,j,k}+\Delta A^\mathrm{g}_{i,j,k}-\theta_g\big]_+,\quad [\cdot]_+ = \max(0, \cdot)
-\end{equation}
-In our implementation $\theta_g = 2\times10^{-4}$. After inhibition, the activity is $L_1$-normalized:
-\begin{equation}
-    A^\mathrm{g}\leftarrow \frac{A^\mathrm{g}}{\lVert A^\mathrm{g}\rVert_1}=\frac{A^\mathrm{g}}{\sum_{i,j,k}|A^\mathrm{g}_{i,j,k}|}
-\end{equation}
-$L_1$ normalization makes the readout independent of the packet amplitude, a convenience of the discrete formulation rather than a claim about the biology.
-
-\textbf{Path integration.} The activity bump shifts according to fused velocity cues $\mathbf{v}^\mathrm{f}_t = (v^f_x, v^f_y, v^f_z)$, and index shifts are computed as:
-\begin{equation}
-    (\Delta i,\Delta j,\Delta k)=\big(\lfloor \gamma_x v^f_x\Delta t\rfloor,\ \lfloor \gamma_y v^f_y\Delta t\rfloor,\ \lfloor \gamma_z v^f_z\Delta t\rfloor\big)
-\end{equation}
-where $\gamma_x,\gamma_y,\gamma_z$ are metric-to-index gain factors converting physical velocity to network grid shifts.
-\begin{equation}
-    A^\mathrm{g}_{i,j,k}\leftarrow A^\mathrm{g}_{\langle i-\Delta i\rangle_{N_x},\langle j-\Delta j\rangle_{N_y},\langle k-\Delta k\rangle_{N_z}}
-\end{equation}
-The shift is an index permutation, so it costs no floating-point work and cannot leave the torus.
-
-\textbf{Visual Anchoring and Drift Correction.} Pure path integration accumulates drift over time. To prevent unbounded error, the grid cell activity is anchored to visual landmarks through a static, creation-time association: each visual template $m$ records the grid-cell coordinates $(g^x_m,g^y_m,g^z_m)$ and head-direction heading of its creation instant, i.e., the path-integration state at that moment. When template $m$ is matched by a later frame, corrective activity is injected at its recorded coordinates:
-\begin{equation}
-    \Delta A^\mathrm{g}_{g^x_m,g^y_m,g^z_m} \mathrel{+}= E_0\cdot\frac{30-e^{1.2 d_m}}{30},\qquad d_m\in[0,d_{\max}]
-\end{equation}
-where $E_0$ is the baseline injection energy and $d_m$ is the template activity level: it is reset to the cap $d_{\max}$ upon each match and decays linearly over time. The injected amplitude grows as a template remains unmatched for longer, from $\approx E_0/3$ at $d_m=d_{\max}$ toward $E_0$ as $d_m\to 0$. This decayed, weak injection is a RatSLAM-style anti-capture design: a single spurious match (e.g., during agent stasis) cannot capture the grid-cell network; a consistent injection from multiple visual templates is required to form an effective anchoring.
-
-In the final system configuration this template-level injection pathway is deactivated (the deployed visual-template implementation never clears its first-match flag, so the injection condition is never met); visually driven drift correction in the deployed system is carried entirely by the anchoring--re-anchoring mechanism of the experience map.
-
-\textbf{Multilayered Head Direction Cells.} The multilayered head direction cell (HDC) network represents the robot's orientation using a 2D MD-CAN with dimensions $N_\psi \times N_h$ (azimuth bins by height layers). Different height layers allow representation of heading at various vertical positions, supporting 3D operation where orientation may vary with altitude.
-
-\textbf{Network Architecture.} The multilayer head-direction network has activity $\mathbf{A}^\mathrm{h} \in \mathbb{R}^{N_\psi \times N_h}$ ($N_\psi = 36$ azimuth bins and $N_h = 36$ height layers in the released configuration, i.e.\ a $10^{\circ}$ azimuth bin). Each cell $(u, h)$ is tuned to azimuth angle $\theta_u = 2\pi u / N_\psi$ and height layer $h$.
-
-\textbf{Attractor Dynamics.} Similar to the grid cell network, the HDC network employs local excitation, global inhibition, and path integration. With a Gaussian kernel $\mathcal{K}^\mathrm{h}$:
-\begin{equation}
-    \Delta A^\mathrm{h}_{\psi,h}=\sum_{u,v}A^\mathrm{h}_{u,v}\,\mathcal{K}^\mathrm{h}_{\langle \psi-u\rangle_{N_\psi},\langle h-v\rangle_{N_h}}
-\end{equation}
-followed by fixed-threshold global inhibition ($\theta_h = 2\times10^{-4}$, the same rectify-and-subtract form as above) and $L_1$ normalization:
-\begin{equation}
-    A^\mathrm{h}\leftarrow \frac{\tilde{A}^\mathrm{h}}{\lVert \tilde{A}^\mathrm{h}\rVert_1},\qquad \tilde{A}^\mathrm{h}=\big[A^\mathrm{h}+\Delta A^\mathrm{h}-\theta_h\big]_+
-\end{equation}
-Path integration shifts the activity bump according to yaw rate $r^f$ and vertical velocity $v^f_z$:
-\begin{equation}
-    \Delta\psi=\lfloor \gamma_\psi r^f \Delta t\rfloor,\quad \Delta h=\lfloor \gamma_h v^f_z \Delta t\rfloor
-\end{equation}
-where $\gamma_\psi$ converts angular velocity to azimuth bins, and $\gamma_h$ maps vertical velocity to height layer shifts. The gains follow directly from the cell sizes of the released implementation, listed in Table~\ref{tab:gains}.
 
 \begin{table}[!htbp]
     \centering
