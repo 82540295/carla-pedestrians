@@ -46,8 +46,14 @@ The CARLA logs carry the angles in radians and the KITTI conversions in degrees,
 so the script converts by family and wraps the KITTI angles into [-180, 180)
 before taking an absolute maximum. Verified output on the released bundle is
 `terrain_stats.json` in this directory, in the order (max |roll|, max |pitch|,
-vertical excursion): Town05 0.46 / 0.56 deg / 0.03 m, Town03 1.51 / 10.02 / 8.01,
+vertical range): Town05 0.46 / 0.56 deg / 0.03 m, Town03 1.51 / 10.02 / 8.01,
 Town07 15.20 / 15.54 / 9.86, Town10HD 0.38 / 0.49 / 0.01, KITTI 07 4.35 / 1.88 / 0.72.
+The range is max(z) - min(z) and counts only the two endpoints. The same JSON
+carries `vertical_path_m`, the accumulated sum |z[t+1] - z[t]|, which is a
+different quantity and the one the planarity prose uses when it apportions a
+stretch of route to the vertical motion: Town05 0.51, Town03 8.40, Town07 21.66,
+Town10HD 0.45, KITTI 07 5.54. The two are not interchangeable, so a stretch can
+carry most of the path while accounting for less of the range.
 The script also writes the distribution that the prose uses to separate a spike
 from a persistent tilt, namely the 99th percentile of the frame-wise
 max(|roll|,|pitch|), the fraction of frames above 5 deg, and the mean grade from
