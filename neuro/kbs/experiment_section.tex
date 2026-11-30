@@ -181,7 +181,27 @@ On the real-world 692~m highway (KITTI~07), NeuroLocMap runs with the loop-closu
 
 The four town sequences and KITTI~07 each contain only a handful of accepted loops, so they cannot isolate the re-anchoring operator of Section~\ref{sec:loop_closure}. We therefore add a closed-loop benchmark. The route crosses previously traversed road segments after widely separated times, is logged at 20~Hz with the same 12~km/h speed command and sensor suite as the main sequences, and runs in an empty town with no background traffic. Any drift measured there comes from the loop machinery, not from interactions with other agents. The realized average over the 10000 frames is 6.3~km/h. The same filter, gates and correction budget are used (Town01 turnaround route, 881~m over 500~s, 10000 frames, 36 accepted loop-closure events). We report the terminal drift under the anchored full-Sim(3) caliber, i.e.\ the residual global error left after the best similarity alignment, which is the error the loop machinery is meant to remove.
 
-With the EKF core alone the accumulated drift reaches 842.54~m. Nothing in the filter observes a revisit, so every metre of scale and heading error accumulated between the two passes survives to the end of the route. Re-anchoring the experience map under the gates of Section~\ref{sec:loop_closure} cuts the terminal drift to 55.92~m, a $15\times$ recovery, with the same correction budget and no change to the filter. The benchmark supports the design argument of Section~\ref{sec:loop_closure}. The loop line earns its complexity on routes whose revisits are far apart in time, where filter-only fusion cannot bound the drift because the information arrives too late to be used as an observation. Errors are read at the terminal frame, 30 frames after the last accepted loop event (frame~9970). The point discontinuity at a correction instant (566.9~m at that frame) is a re-anchoring transient and is excluded from the reported drift. At every 1000-frame mark the re-anchored trajectory stays bounded (15--151~m), while EKF-only drift grows from 6.5~m to 842.5~m over the same route.
+With the EKF core alone the accumulated drift reaches 842.54~m. Nothing in the filter observes a revisit, so every metre of scale and heading error accumulated between the two passes survives to the end of the route. Re-anchoring the experience map under the gates of Section~\ref{sec:loop_closure} cuts the terminal drift to 55.92~m (Table~\ref{tab:closed_loop}), a $15\times$ recovery, with the same correction budget and no change to the filter. The benchmark supports the design argument of Section~\ref{sec:loop_closure}. The loop line earns its complexity on routes whose revisits are far apart in time, where filter-only fusion cannot bound the drift because the information arrives too late to be used as an observation. Errors are read at the terminal frame, 30 frames after the last accepted loop event (frame~9970). The point discontinuity at a correction instant (566.9~m at that frame) is a re-anchoring transient and is excluded from the reported drift. At every 1000-frame mark the re-anchored trajectory stays bounded (15--151~m), while EKF-only drift grows from 6.5~m to 842.54~m over the same route.
+
+\begin{table}[!t]
+    \centering
+    \setlength{\tabcolsep}{4pt}
+    \footnotesize
+    \caption{Closed-loop re-anchoring benchmark (Town01 turnaround, 881~m over 500~s, 10000 frames, 36 accepted loop events, anchored full-Sim(3) caliber). The drift envelope is the range of terminal drift read at each 1000-frame mark; the re-anchoring transient at a correction instant is excluded.}
+    \label{tab:closed_loop}
+    \vspace{4pt}
+    \begin{threeparttable}
+        \begin{tabular}{@{}lcc@{}}
+            \toprule
+            Quantity & EKF core & Loop line \\
+            \midrule
+            Terminal drift (m)                        & 842.54 & \textbf{55.92} \\
+            Drift envelope at 1000-frame marks (m)    & 6.5--842.54 & 15--151 \\
+            Recovery factor at the terminal frame     & \multicolumn{2}{c}{$15\times$} \\
+            \bottomrule
+        \end{tabular}
+    \end{threeparttable}
+\end{table}
 
 \subsection{Failure Case Analysis}
 \label{sec:failure_analysis}
