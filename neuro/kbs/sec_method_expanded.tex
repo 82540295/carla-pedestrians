@@ -178,6 +178,8 @@ with process noise and initial covariance fixed once for all sequences,
 \end{equation}
 ordered as $(p,v,\Theta,\log s)$: the entries of $\mathbf{Q}_c$ carry the units $\mathrm{m^2\,s^{-1}}$, $\mathrm{m^2\,s^{-3}}$, $\mathrm{rad^2\,s^{-1}}$ and $\mathrm{s^{-1}}$ (the tenth state is $\log s$, dimensionless, so its noise density is per second), and those of $\mathbf{P}_0$ the units $\mathrm{m^2}$, $\mathrm{m^2\,s^{-2}}$, $\mathrm{rad^2}$ and $1$; the scale variance $0.64$ corresponds to the $\sigma_0=0.8$ log prior, and $\log s$ starts at $0$ (unit scale). A pure-IMU dead-reckoning copy is maintained in parallel for diagnostic purposes; it is not used as a comparison row in the experiments.
 
+The vertical entries deserve a word, because a non-zero variance on a clamped channel looks inconsistent. After every prediction the vertical velocity is set to zero and $z$ to its initial value, which removes the vertical innovation before any gate is formed, and the only branch that carries a vertical term is the weak height prior of branch~5, whose $R=25$\,m$^2$ is a soft bound orders of magnitude wider than any offset the clamp leaves behind. The $z$ and $v_z$ entries of $\mathbf{Q}_c$ and $\mathbf{P}_0$ are kept non-zero because the prediction mixes axes through the rotation that maps body acceleration into the world frame, and a zero vertical variance would then be inconsistent with a non-zero horizontal one; what stops that mixing from reaching a reported quantity is the clamp, which sits upstream of every gate rather than inside one. A reader who lifts the clamp, as a 6-DoF state would require, runs a filter in which those entries become live, which is the reason they are documented here rather than zeroed.
+
 \textbf{Gated Observation Update.} Each branch produces an innovation $\mathbf{y}=\mathbf{z}-h(\hat{\mathbf{x}})$ with $\mathbf{S}=\mathbf{H}\mathbf{P}\mathbf{H}^{\top}+\mathbf{R}_{\mathrm{obs}}$, accepted only if
 \begin{equation}
     \mathbf{y}^{\top}\mathbf{S}^{-1}\mathbf{y}<\chi^2(d;\alpha_\chi).
@@ -263,10 +265,10 @@ The circuit also contains three populations that we do not instantiate as separa
 
 The frame opens with an injection that no reported run applies. A re-seen template would add energy at the cell where it was created,
 \begin{equation}
-    \epsilon_v(d)=\tfrac{1}{60}\big(30-e^{1.2d}\big)\ \ \text{for } d\le 2,\qquad \epsilon_v=0\ \text{otherwise},
+    \epsilon_v(d)=\frac{E_v}{30}\big(30-e^{1.2d}\big)\ \ \text{for } d\le 2,\qquad \epsilon_v=0\ \text{otherwise},
     \label{eq:grid_inject}
 \end{equation}
-with $d$ counting how often the template has been re-seen, and the decay is what would require several distinct templates to agree before the injected energy could outweigh the projection. The pathway is gated by a per-template flag that is set when the template is created and never cleared, so $\epsilon_v=0$ on every frame of every sequence reported here and drift is corrected instead by the experience map of Section~\ref{sec:loop_closure}. The form is given because it fixes what the layer does once that flag is cleared, and because this is the only place at which a template writes into the spatial layer at all.
+with $d$ counting how often the template has been re-seen and $E_v$ the injection gain of that pathway (0.5 in the reference implementation), and the decay is what would require several distinct templates to agree before the injected energy could outweigh the projection. The pathway is not reached by the runs this paper reports: the numbers come from the Python pipeline, which builds an experience node from a template without writing template energy back into the spatial layer, and in the MATLAB reference the same effect follows from a per-template flag that is never cleared. Either way $\epsilon_v=0$ on every frame of every sequence reported here, and drift is corrected instead by the experience map of Section~\ref{sec:loop_closure}. The form is given because it fixes what the layer does once that pathway is reached, and because this is the only place at which a template writes into the spatial layer at all.
 
 The two circular convolutions follow, both kernels unit-sum so that convolution conserves mass,
 \begin{equation}
@@ -277,7 +279,7 @@ The two circular convolutions follow, both kernels unit-sum so that convolution 
 \end{aligned}
     \label{eq:grid_kernel}
 \end{equation}
-evaluated at $\sigma_{\mathrm{exc}}=1.5$ on $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$ on $r_{\mathrm{inh}}=2$, so the excitation footprint is $7^3$ and the inhibition $5^3$, and the excitation costs three one-dimensional passes instead of a $7^3$ stencil. The inhibition reads the excited field and not the input, which is what keeps the two kernels from cancelling pointwise,
+evaluated at $\sigma_{\mathrm{exc}}=1.5$ on $r_{\mathrm{exc}}=3$ and $\sigma_{\mathrm{inh}}=2$ on $r_{\mathrm{inh}}=2$, so the excitation footprint is $7^3$ and the inhibition $5^3$. The released code does not factor the kernel: it walks the lattice once and, at every cell that holds activity, adds the kernel into that cell's neighbourhood, so the cost follows the size of the active set rather than the number of lattice sites. The inhibition reads the excited field and not the input, which is what keeps the two kernels from cancelling pointwise,
 \begin{equation}
     \tilde A_t=\mathcal{K}_{\mathrm{exc}}\circledast\big(A^{\mathrm{g}}_{t-1}+\epsilon_v\mathbf{1}_{\mathrm{vt}}\big),\qquad
     A'_t=\tilde A_t-\mathcal{K}_{\mathrm{inh}}\circledast\tilde A_t ,
@@ -335,6 +337,8 @@ with $\theta_h=\theta_g$ and the gains of Table~\ref{tab:gains}. Height is a nom
     \hat{\psi}_t       & = \mathrm{\mathrm{atan2}}\left(\sum_{u,h} A^\mathrm{h}_{u,h,t} \sin\theta_u, \sum_{u,h} A^\mathrm{h}_{u,h,t} \cos\theta_u\right), \quad \theta_u = 2\pi u / N_\psi
 \end{align}
 The readout is well posed only because the update of Eq.~\eqref{eq:grid_update} leaves one packet of unit mass on the torus: the first moment is then a single position and not an average over a multimodal field, and it resolves below the bin size because the packet spans several cells. Yaw is read from the first circular moments, which stay continuous across the $0/2\pi$ seam where a linear average would break. The inverse map, written $\mathcal{I}$, takes a pose and returns a unit-mass bump centred on it; it is used only for re-anchoring, and its existence is what lets the readout remain a weighted mean rather than a learned decoder.
+
+\textbf{What the layers encode, and what moves the error.} These two layers are read out and never written back, so they do not constitute a second estimator, and this paper does not claim that attractor dynamics earn accuracy on their own. What they do is give the pose a form: position is the first moment of a normalised packet and heading is a circular moment, so the estimate can be printed, compared against the map and re-anchored without a decoder, which is the property the knowledge-based reading of Section~\ref{sec:intro} rests on. The ablations that disable them remove that form and with it the node-transition signal the experience map consumes, so the degradation those rows report is the price of losing the interface and not a measurement of attractor accuracy. What moves the numbers in Table~\ref{tab:results} is the scale state and the loop line, both downstream of the filter, and Section~\ref{sec:ablation} separates their contributions from the interface they attach to.
 
 \textbf{Where the Spatial Layer Sits.} The grid-cell and head-direction layers are not a second estimator. They integrate the filtered pose into a bump of activity and expose it for experience creation. Decoding the bump gates novelty and defines loop constraints, but it never corrects the filter, so the attractor dynamics stabilise the representation rather than revise the estimate.
 

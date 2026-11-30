@@ -34,7 +34,19 @@ characteristics, Table 4 = main results, Table 5 = per-module runtime, Table 6 =
 external comparison. The internal JSON keys `table1` / `table3` in
 `expected_values.json` still refer to the datasets / results tables respectively.
 
-### Table 3 — dataset characteristics
+### Table 4 — planarity of the evaluated routes
+
+`python3 neuro/kbs/src/terrain_stats.py --root <repro_assets>/datasets --json terrain.json`
+reads each sequence's `ground_truth.txt` and writes the per-sequence extremes of
+roll and pitch and the vertical excursion, which is every entry of this table.
+The CARLA logs carry the angles in radians and the KITTI conversions in degrees,
+so the script converts by family and wraps the KITTI angles into [-180, 180)
+before taking an absolute maximum. Verified output on the released bundle is
+`terrain_stats.json` in this directory, in the order (max |roll|, max |pitch|,
+vertical excursion): Town05 0.46 / 0.56 deg / 0.03 m, Town03 1.51 / 10.02 / 8.01,
+Town07 15.20 / 15.54 / 9.86, Town10HD 0.38 / 0.49 / 0.01, KITTI 07 4.35 / 1.88 / 0.72.
+
+### Table 5 — dataset characteristics
 Not a computed table: lengths and frame counts come from the collection logs,
 and the template/node/link counts are the ones written into
 `neuro/kbs/final_metrics.json` by step 2 below (`NUM_EXPS`, template count,
@@ -59,7 +71,7 @@ batch whose trajectories are **not** part of the released bundle, so those numbe
 (17.75 / 44.01 / 23.13 / 23.12 / 40.99 m) cannot be recomputed here; they are recorded in
 the same JSON for traceability and are available from the authors on request.
 
-### Table 5 — per-module runtime and throughput
+### Table 7 — per-module runtime and throughput
 The timing numbers (67--76~FPS on the four CARLA towns, 39~FPS / 25.6~ms on
 KITTI~07, and the per-module shares in Table~5) come from full `matlab -batch`
 wall-clock runs plus one MATLAB-profiler pass on a 250-frame KITTI~07 subset;
@@ -72,7 +84,7 @@ shares are quoted from the profiler pass because profiler overhead inflates
 absolute times (34.4 vs 25.6~ms/frame); the end-to-end FPS numbers are from the
 clean wall-clock runs.
 
-### Table 6 — external comparison (our rows)
+### Table 10 — external comparison (our rows)
 Only our own rows are recomputable; the published rows are literature values
 taken from the KITTI odometry leaderboard and from the original papers.
 
@@ -91,7 +103,7 @@ Expected (official relative translation error, \% of traversed distance):
 with `expected_values.json -> table6`, so Table~6 is no longer the one table
 whose rows had no machine check.
 
-### Table 4 — main results (5 scenarios × 2 calibers)
+### Table 6 — main results (5 scenarios × 2 calibers)
 ```bash
 python3 neuro/kbs/se3_metrics.py               # -> se3_metrics.json : Table 4, all four configurations × both calibers
 python3 neuro/kbs/compute_final_metrics.py     # -> final_metrics.json : loop-line caliber only (Table 3 counts + §4.4 ablation row)

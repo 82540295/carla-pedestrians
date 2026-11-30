@@ -1,0 +1,56 @@
+{
+  "root": "D:\\NLM_2026\\data_1128\\NLM_Repro_Assets_20261128\\datasets",
+  "rows": [
+    {
+      "sequence": "Town05Data_IMU_Fusion",
+      "frames": 5000,
+      "route_length_m": 485.6,
+      "max_abs_roll_deg": 0.46,
+      "max_abs_pitch_deg": 0.56,
+      "delta_z_m": 0.03,
+      "z_min_m": 0.032,
+      "z_max_m": 0.066
+    },
+    {
+      "sequence": "Town03Data_IMU_Fusion",
+      "frames": 5000,
+      "route_length_m": 473.5,
+      "max_abs_roll_deg": 1.51,
+      "max_abs_pitch_deg": 10.02,
+      "delta_z_m": 8.01,
+      "z_min_m": 0.025,
+      "z_max_m": 8.038
+    },
+    {
+      "sequence": "Town07Data_IMU_Fusion",
+      "frames": 5000,
+      "route_length_m": 617.9,
+      "max_abs_roll_deg": 15.2,
+      "max_abs_pitch_deg": 15.54,
+      "delta_z_m": 9.86,
+      "z_min_m": -0.424,
+      "z_max_m": 9.432
+    },
+    {
+      "sequence": "Town10HDData_IMU_Fusion",
+      "frames": 5000,
+      "route_length_m": 452.3,
+      "max_abs_roll_deg": 0.38,
+      "max_abs_pitch_deg": 0.49,
+      "delta_z_m": 0.01,
+      "z_min_m": 0.032,
+      "z_max_m": 0.038
+    },
+    {
+      "sequence": "KITTI07Data_IMU_Fusion",
+      "frames": 1101,
+      "route_length_m": 692.1,
+      "max_abs_roll_deg": 4.35,
+      "max_abs_pitch_deg": 1.88,
+      "delta_z_m": 0.72,
+      "z_min_m": -0.306,
+      "z_max_m": 0.414
+    }
+  ],
+  "missing": []
+}
