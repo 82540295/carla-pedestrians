@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """terrain_stats.py -- ground-truth planarity of every evaluated route.
 
-Produces the numbers of Table 5 (tab:terrain): for each sequence, the extremes
+Produces the numbers of Table 4 (tab:terrain): for each sequence, the extremes
 of the ground-truth roll and pitch over the whole route and the vertical
 excursion of the reference trajectory.
 
