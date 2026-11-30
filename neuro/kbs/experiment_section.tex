@@ -22,8 +22,9 @@ We evaluate NeuroLocMap on five scenarios spanning simulated urban driving (CARL
 
 \begin{table}[!htbp]
     \centering
-    \caption{Measured planarity of the five routes: extremes of the ground-truth roll and pitch over the whole sequence, and the vertical excursion of the ground-truth trajectory. Two CARLA towns leave the $5^\circ$ band the 4-DoF model assumes.}
+    \caption{Measured planarity of the five routes: extremes of the ground-truth roll and pitch, and the vertical excursion of the ground-truth trajectory. Two CARLA towns leave the $5^\circ$ band.}
     \label{tab:terrain}
+    \vspace{6pt}
     \footnotesize
     \begin{tabular}{@{}lccc@{}}
         \toprule
@@ -37,6 +38,8 @@ We evaluate NeuroLocMap on five scenarios spanning simulated urban driving (CARL
         \bottomrule
     \end{tabular}
 \end{table}
+
+\textbf{What the same signals give without observation.} The cost of the frozen channel is measurable rather than argued: a pure inertial copy integrates the same aligned IMU stream at 20\,Hz for the full 250\,s of each route, given only the first-frame attitude and the initial velocity from the reference, with no bias estimation and no gravity update. It stays within 1.0--1.6\,m at 10\,s and 4.7--7.6\,m at 30\,s on all four towns, which is the horizon over which 20\,Hz integration alone carries useful information, and then diverges: 696\,m on Town05, 1.29\,km on Town03 and 1.34\,km on Town10HD by the end of the sequence. Town07 separates from the rest by two orders of magnitude, reaching 414\,m at 60\,s and 98.7\,km at 250\,s, and it is the route whose peak pitch is $15.5^\circ$. That separation is the gravity-leak term growing as the attitude error tilts the vertical, which is why the vertical channel is frozen rather than estimated, why every reported run keeps an observation in the loop, and why the 4-DoF restriction is stated as a scope condition. The script and its output are \texttt{src/imu\_dead\_reckoning.py} and \texttt{imu\_dr.json}.
 
 \begin{table*}[!t]
     \centering
@@ -289,4 +292,4 @@ Published scale-consistent systems all sit below 1.2\% RTE. Stereo geometry fixe
 
 We target a different design point. Our system is meant for platforms with little compute, where a learned pipeline cannot be trained or tuned per site. Where accuracy matters more than footprint, the learning-based methods remain the better choice.
 
-\textbf{Limitations and Future Work.} Four limits remain. The scale head transfers zero-shot inside simulation but not to real imagery (Supplementary Section~S.1). Closing that gap with scale supervision from on-vehicle sensors is the main open item. The 4-DoF state suits ground vehicles and excludes aggressive aerial manoeuvres. Template creation is not selective enough on visually non-repeating scenes, where KITTI~07 reaches 964 templates, and loop acceptance rests on embedding gates alone. Geometric verification would harden both. All results come from one simulator and one real sequence, from single runs without significance tests, and from one global gate set whose sensitivity has not been swept. Cross-simulator validation and threshold sweeps come next.
+\textbf{Limitations and Future Work.} Four limits remain. The scale head transfers zero-shot inside simulation but not to real imagery (Supplementary Section~S.1). Closing that gap with scale supervision from on-vehicle sensors is the main open item. The 4-DoF state suits ground vehicles and excludes aggressive aerial manoeuvres. Template creation is not selective enough on visually non-repeating scenes, where KITTI~07 reaches 964 templates, and loop acceptance rests on embedding gates alone. Geometric verification would harden both. All results come from one simulator and one real sequence, from single runs without significance tests, and from one global gate set whose sensitivity has not been swept; the loop threshold $\tau$ and the four gate widths are the constants most likely to need per-deployment adjustment, and pricing them against the final error requires re-running the relaxation once per setting, which is the next experiment we owe.

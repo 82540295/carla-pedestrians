@@ -49,6 +49,19 @@ before taking an absolute maximum. Verified output on the released bundle is
 vertical excursion): Town05 0.46 / 0.56 deg / 0.03 m, Town03 1.51 / 10.02 / 8.01,
 Town07 15.20 / 15.54 / 9.86, Town10HD 0.38 / 0.49 / 0.01, KITTI 07 4.35 / 1.88 / 0.72.
 
+### Dead-reckoning bound (the paragraph after Table 4)
+
+`python3 neuro/kbs/src/imu_dead_reckoning.py --root <repro_assets>/datasets --json imu_dr.json`
+integrates each route's `aligned_imu.txt` with no visual, depth or map input:
+first-frame attitude from the reference, initial velocity from the first five
+reference samples, gyroscope for attitude, accelerometer minus gravity for
+translation, no bias or gravity estimation. It reproduces the numbers of that
+paragraph: 1.0–1.6 m at 10 s and 4.7–7.6 m at 30 s on all four towns, then
+696 m (Town05), 1.29 km (Town03) and 1.34 km (Town10HD) at 250 s, with Town07
+reaching 414 m at 60 s and 98.7 km at 250 s. The verified output is `imu_dr.json`
+in this directory. The first record of every IMU file is a device-initialisation
+artefact and is filtered out by an acceleration-magnitude test.
+
 ### Table 5 — dataset characteristics
 Not a computed table: lengths and frame counts come from the collection logs,
 and the template/node/link counts are the ones written into
