@@ -5,6 +5,14 @@ Produces the numbers of Table 4 (tab:terrain): for each sequence, the extremes
 of the ground-truth roll and pitch over the whole route and the vertical
 excursion of the reference trajectory.
 
+The vertical excursion is reported in two different senses and they are not
+interchangeable. delta_z_m is the range, max(z) - min(z), which counts only the
+two endpoints of the route; vertical_path_m is the accumulated path,
+sum |z[t+1] - z[t]|, which counts every step and is therefore larger whenever a
+route descends and climbs again. The planarity discussion in the experiments
+section quotes the path when it apportions a stretch of route to the vertical
+motion, and the range when it describes the excursion of the whole sequence.
+
 Two conventions have to be handled. The CARLA logs carry roll and pitch in
 radians (columns 5 and 6 of ground_truth.txt), while the KITTI conversions
 written by convert_kitti_to_neuroslam.py carry them in degrees under the same
@@ -71,6 +79,7 @@ def sequence_stats(root, seq):
         "max_abs_roll_deg": round(float(np.abs(roll_deg).max()), 2),
         "max_abs_pitch_deg": round(float(np.abs(pitch_deg).max()), 2),
         "delta_z_m": round(float(z.max() - z.min()), 2),
+        "vertical_path_m": round(float(np.abs(np.diff(z)).sum()), 2),
         "z_min_m": round(float(z.min()), 3),
         "z_max_m": round(float(z.max()), 3),
         "p50_tilt_deg": round(float(np.percentile(tilt, 50)), 2),
