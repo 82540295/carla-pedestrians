@@ -48,6 +48,12 @@ before taking an absolute maximum. Verified output on the released bundle is
 `terrain_stats.json` in this directory, in the order (max |roll|, max |pitch|,
 vertical excursion): Town05 0.46 / 0.56 deg / 0.03 m, Town03 1.51 / 10.02 / 8.01,
 Town07 15.20 / 15.54 / 9.86, Town10HD 0.38 / 0.49 / 0.01, KITTI 07 4.35 / 1.88 / 0.72.
+The script also writes the distribution that the prose uses to separate a spike
+from a persistent tilt, namely the 99th percentile of the frame-wise
+max(|roll|,|pitch|), the fraction of frames above 5 deg, and the mean grade from
+the vertical excursion over route length: Town05 0.44 / 0.000 / 0.00,
+Town03 9.58 / 0.113 / 0.97, Town07 5.05 / 0.013 / 0.91,
+Town10HD 0.43 / 0.000 / 0.00, KITTI 07 3.64 / 0.000 / 0.06.
 
 ### Dead-reckoning bound (the paragraph after Table 4)
 

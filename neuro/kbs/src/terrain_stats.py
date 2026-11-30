@@ -63,6 +63,7 @@ def sequence_stats(root, seq):
         roll_deg, pitch_deg = np.degrees(roll), np.degrees(pitch)
     z = xyz[:, 2]
     step = np.linalg.norm(np.diff(xyz, axis=0), axis=1).sum()
+    tilt = np.maximum(np.abs(roll_deg), np.abs(pitch_deg))
     return {
         "sequence": seq,
         "frames": int(len(z)),
@@ -72,6 +73,11 @@ def sequence_stats(root, seq):
         "delta_z_m": round(float(z.max() - z.min()), 2),
         "z_min_m": round(float(z.min()), 3),
         "z_max_m": round(float(z.max()), 3),
+        "p50_tilt_deg": round(float(np.percentile(tilt, 50)), 2),
+        "p95_tilt_deg": round(float(np.percentile(tilt, 95)), 2),
+        "p99_tilt_deg": round(float(np.percentile(tilt, 99)), 2),
+        "frac_above_5deg": round(float((tilt > 5.0).mean()), 4),
+        "mean_grade_deg": round(float(np.degrees(np.arctan((z.max() - z.min()) / max(step, 1e-9)))), 2),
     }
 
 
@@ -90,11 +96,12 @@ def main():
         else:
             rows.append(s)
 
-    print("%-26s %7s %8s %8s %8s" % ("sequence", "max|roll|", "max|pitch|", "dz(m)", "len(m)"))
+    print("%-26s %7s %8s %8s %8s %7s %7s %9s" % ("sequence", "max|roll|", "max|pitch|", "dz(m)", "len(m)", "p99", ">5deg", "grade"))
     for r in rows:
-        print("%-26s %8.2f %9.2f %8.2f %8.1f"
+        print("%-26s %8.2f %9.2f %8.2f %8.1f %7.2f %7.3f %9.2f"
               % (r["sequence"], r["max_abs_roll_deg"], r["max_abs_pitch_deg"],
-                 r["delta_z_m"], r["route_length_m"]))
+                 r["delta_z_m"], r["route_length_m"], r["p99_tilt_deg"],
+                 r["frac_above_5deg"], r["mean_grade_deg"]))
     if missing:
         print("missing ground truth for: %s" % ", ".join(missing))
 
