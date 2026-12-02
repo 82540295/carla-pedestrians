@@ -259,6 +259,28 @@ python3 neuro/kbs/diag_pr_gates.py        # gate-by-gate attribution of every tr
 Gate constants used by the MATLAB detector: `HART_INPUT_GATE / HART_FORGET_GATE /
 HART_OUTPUT_GATE` (defaults 0.5 / 0.5 / 0.9); grid search: `grid_search_gates.sh`.
 
+### Threshold sensitivity without a GPU (four simulated routes; backs no table)
+`tau_scan.py` re-runs the head, so it needs CUDA and `pr_head.pt`.
+`neuro/kbs/src/tau_sensitivity.py` answers the same question from the stored
+embeddings instead: it re-thresholds `slam_results/pr_dinov2s_ft.npy` on the four
+simulated routes, needs neither a GPU nor the head checkpoint, and sweeps
+0.88--0.98 rather than 0.90--0.98.
+
+```bash
+python3 neuro/kbs/src/tau_sensitivity.py --root <bundle>/datasets --json /tmp/tau.json
+```
+
+Released values: Town05 holds 1 true event with 8--11 false ones across
+0.90--0.96, Town03 and Town10HD release nothing above 0.92, and Town07 is the
+only sensitive route (5 true / 5 false at 0.88, 3 true / 1 false at 0.94, 2 true
+/ 0 false from 0.96 on, the pair's median ground-truth gap falling to 1.1 m at
+0.98). The script reports event counts, the true/false split and the
+ground-truth spacing of each accepted pair, and **not** ATE: the relaxation that
+turns an event set into a trajectory lives in the MATLAB reference, so this is
+the part of the sweep the released features alone can answer. It backs no table.
+Table 10 is the KITTI 07 sweep and is reproduced through the MATLAB drivers, and
+the 09 sweep is Supplementary S.3.
+
 ### Closed-loop benchmark (§4.5, 842.54 m → 55.92 m)
 Route: Town01 **turnaround** (out-and-back on the same streets), re-collected as
 an empty town — same sensor suite, 20 Hz logging and 12 km/h speed command as the
