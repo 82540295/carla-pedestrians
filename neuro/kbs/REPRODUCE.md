@@ -111,7 +111,7 @@ request.
 
 ### Table 7 — per-module runtime and throughput
 The timing numbers (67--76~FPS on the four CARLA towns, 39~FPS / 25.6~ms on
-KITTI~07, and the per-module shares in Table~5) come from full `matlab -batch`
+KITTI~07, and the per-module shares in Table~7) come from full `matlab -batch`
 wall-clock runs plus one MATLAB-profiler pass on a 250-frame KITTI~07 subset;
 the underlying measurements (per-town frame counts, wall clock, ms/frame,
 profiler shares) are kept in the internal measurement log that is not part of
