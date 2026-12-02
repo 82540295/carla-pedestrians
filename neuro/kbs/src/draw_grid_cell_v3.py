@@ -60,8 +60,9 @@ A /= A.sum()
 
 ax_a0, ax_a1 = 0.16, 1.32
 ay0, ay1 = 2.20, 3.16
-ax.imshow(A ** 0.30, extent=(ax_a0, ax_a1, ay0, ay1), cmap="magma",
-          aspect="auto", origin="lower", zorder=3)
+_xa = ax_a0 + (ax_a1 - ax_a0) * (np.arange(N) + 0.5) / N
+_ya = ay0 + (ay1 - ay0) * (np.arange(N) + 0.5) / N
+ax.pcolormesh(_xa, _ya, A ** 0.30, cmap="magma", shading="gouraud", zorder=3)
 for g in range(0, N + 1, 6):
     xf = ax_a0 + (ax_a1 - ax_a0) * g / N
     yf = ay0 + (ay1 - ay0) * g / N
@@ -72,18 +73,18 @@ ax.add_patch(Rectangle((ax_a0, ay0), ax_a1 - ax_a0, ay1 - ay0, fill=False,
 px = ax_a0 + (ax_a1 - ax_a0) * cx / N
 py = ay0 + (ay1 - ay0) * cy / N
 ax.plot([px], [py], "+", ms=5, mew=0.8, color="white", zorder=6)
-t(ax_a1 - 0.04, ay1 - 0.05, r"slice at $\hat z_t$", fs=4.1, c="white", va="top",
+t(ax_a1 - 0.04, ay1 - 0.05, r"slice at $\hat z_t$", fs=4.5, c="white", va="top",
   ha="right")
-t((ax_a0 + ax_a1) / 2, ay0 - 0.07, "$x$", fs=4.5, c=GREY, va="top")
-t(ax_a0 - 0.06, (ay0 + ay1) / 2, "$y$", fs=4.5, c=GREY, ha="right", rot=90)
+t((ax_a0 + ax_a1) / 2, ay0 - 0.07, "$x$", fs=5.0, c=GREY, va="top")
+t(ax_a0 - 0.06, (ay0 + ay1) / 2, "$y$", fs=5.0, c=GREY, ha="right", rot=90)
 
-t(0.02, 3.26, "(a)  activity packet $A^{\\mathrm{g}}_t$", fs=5.6, c=PUR, w="bold",
+t(0.02, 3.26, "(a)  activity packet $A^{\\mathrm{g}}_t$", fs=5.9, c=PUR, w="bold",
   ha="left")
 
 t(0.02, 2.04, r"$A^{\mathrm{g}}_t\in\mathbb{R}^{36^3}$ of unit mass; its centre is",
   fs=4.5, ha="left", va="top")
 t(0.02, 1.90, r"$\hat{\mathbf{p}}_t=\sum_{i,j,k}\mathbf{c}_{i,j,k}A^{\mathrm{g}}_{i,j,k}"
-              r"/\sum_{i,j,k}A^{\mathrm{g}}_{i,j,k}$", fs=4.7, c=PUR, ha="left", va="top")
+              r"/\sum_{i,j,k}A^{\mathrm{g}}_{i,j,k}$", fs=5.1, c=PUR, ha="left", va="top")
 t(0.02, 1.72, "so the place code needs no separate population",
   fs=4.3, c=GREY, ha="left", va="top", st="italic")
 
@@ -97,15 +98,17 @@ view = np.tile(K3, (3, 3))[K - 4:2 * K + 4, K - 4:2 * K + 4]
 
 bx0, bx1 = 0.16, 1.32
 by0, by1 = 0.62, 1.44
-ax.imshow(view, extent=(bx0, bx1, by0, by1), cmap="Blues", aspect="auto",
-          origin="lower", zorder=3)
+_m = view.shape[0]
+_xb = bx0 + (bx1 - bx0) * (np.arange(_m) + 0.5) / _m
+_yb = by0 + (by1 - by0) * (np.arange(_m) + 0.5) / _m
+ax.pcolormesh(_xb, _yb, view, cmap="Blues", shading="gouraud", zorder=3)
 ax.add_patch(Rectangle((bx0 + (bx1 - bx0) * 4 / 15, by0 + (by1 - by0) * 4 / 15),
                        (bx1 - bx0) * 7 / 15, (by1 - by0) * 7 / 15,
                        fill=False, ec=BLU, lw=0.7, zorder=5))
 arr((bx0 - 0.09, 1.03), (bx0, 1.03), c=ORG, ms=3.5)
 arr((bx1 + 0.09, 1.03), (bx1, 1.03), c=ORG, ms=3.5)
 
-t(0.02, 1.53, "(b)  kernel $\\mathcal{K}^{\\mathrm{g}}$ on a torus", fs=5.6, c=PUR,
+t(0.02, 1.53, "(b)  kernel $\\mathcal{K}^{\\mathrm{g}}$ on a torus", fs=5.9, c=PUR,
   w="bold", ha="left")
 t(0.02, 0.46, r"one cell's $7\times7$ footprint, $\sigma{=}1.5$; indices wrap",
   fs=4.4, ha="left", va="top")
@@ -132,16 +135,16 @@ cx0, cx1 = 1.56, 5.36
 gap = 0.11
 total = sum(c[3] for c in chain) + gap * (len(chain) - 1)
 y = 3.02
-t(cx0, 3.14, "(c)  one frame of the attractor", fs=5.6, c=PUR, w="bold", ha="left")
+t(cx0, 3.14, "(c)  one frame of the attractor", fs=6.4, c=PUR, w="bold", ha="left")
 for i, (txt, ec, fc, h) in enumerate(chain):
     box(cx0, y - h, cx1, y, fc, ec)
-    t((cx0 + cx1) / 2, y - h / 2, txt, fs=4.6)
+    t((cx0 + cx1) / 2, y - h / 2, txt, fs=6.3)
     if i < len(chain) - 1:
         arr(((cx0 + cx1) / 2, y - h), ((cx0 + cx1) / 2, y - h - gap), c=PUR, ms=4.2)
     y -= h + gap
 
 t(cx0, 0.16, "that pathway is never armed in the released configuration,\n"
-             "so drift is corrected by the experience map", fs=4.3, c=GREY,
+             "so drift is corrected by the experience map", fs=4.9, c=GREY,
   ha="left", va="top")
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fig",

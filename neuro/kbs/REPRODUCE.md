@@ -20,7 +20,7 @@ Environment: `pip install -r neuro/requirements.txt`; for the learned components
 Re-run log against the released bundle (2026-11, six sequences): `check_datasets.py`
 passes on all; `compute_final_metrics.py` and `se3_metrics.py` reproduce the
 committed numbers **cell for cell** — loop-line 41.14 / 22.91 / 39.49 / 18.61 /
-18.45 m (Sim(3)), `EKF` and `VO` columns identical to Table 6, cross-check
+18.45 m (Sim(3)) over the untuned core, the last of these being the bundle's stand-in for the printed KITTI cell (13.81, carried from the fine-tuned run); the `EKF` and `VO` columns are identical to Table 6, cross-check
 `PASS`, closed-loop terminal drift 842.54 → 55.92 m (15.07×). What the bundle
 does *not* contain is listed in §1, "What the released asset bundle covers".
 
@@ -90,14 +90,21 @@ the same class (`chi2_heading`, `chi2_vel`, `chi2_att`, `chi2_scale`,
 `chi2_pos`). The heading branch is switched by `HEADING_OBS_ENABLED`, which is
 `False` in the configuration that produced the reported numbers.
 
-### Supplementary numbers (S.1 / S.2)
+### Supplementary numbers (S.1 / S.2 / S.3)
 `neuro/kbs/supplementary_metrics.json` records the figures quoted in the supplementary
-material. **S.2** (KITTI-09) is derivable from `se3_metrics.json` (the
-`KITTI09Data_IMU_Fusion` row, `carried_row: true`): loop line 42.37 / 54.63 m vs EKF
-42.34 / 54.77 m (Sim(3) / SE(3)). **S.1** (KITTI-07 true-VIO replay) comes from an internal
-batch whose trajectories are **not** part of the released bundle, so those numbers
-(17.75 / 44.01 / 23.13 / 23.12 / 40.99 m) cannot be recomputed here; they are recorded in
-the same JSON for traceability and are available from the authors on request.
+material. **S.2** (KITTI-07 dual baseline) is derivable from `se3_metrics.json` (the
+`KITTI07Data_IMU_Fusion` row). **S.3** (KITTI-09) was regenerated on 2026-12-01 from the
+raw drive and is no longer a carried row: the sequence is assembled by
+`kitti09_assemble_raw.py` and `kitti_prepare_fusion.py`, and the four reported
+configurations are rerunnable from it (`P2FT94_KITTI09.m` for the 07-fitted 128-d
+embedding, `P2FT94_KITTI09_ZS.m` for the untuned 384-d one). The regenerated row reads
+loop line 37.40 / 57.42 m against EKF core 40.13 / 57.07 m (Sim(3) / SE(3)), against
+monocular VO 207.83 / 212.50 m, and supersedes the 2026-10 batch numbers (42.37 / 42.34
+and 54.63 / 54.77) that earlier drafts quoted. **S.1** (KITTI-07 true-VIO replay) comes
+from an internal batch whose trajectories are **not** part of the released bundle, so
+those numbers (17.75 / 44.01 / 23.13 / 23.12 / 40.99 m) cannot be recomputed here; they
+are recorded in the same JSON for traceability and are available from the authors on
+request.
 
 ### Table 7 — per-module runtime and throughput
 The timing numbers (67--76~FPS on the four CARLA towns, 39~FPS / 25.6~ms on
@@ -127,7 +134,7 @@ Expected (official relative translation error, \% of traversed distance):
 | EKF core | 94.72 | 72.09 | 22.09 | 38.20 |
 | full system | 101.06 | 75.15 | 18.45 | 46.91 |
 
-`run_all_checks.py` (section E) recomputes these eight numbers and compares them
+These eight numbers belong to the untuned core; the printed KITTI 07 entry of the loop-line column is the fine-tuned run (13.81) and is carried. `run_all_checks.py` (section E) recomputes the eight numbers above and compares them
 with `expected_values.json -> table6`, so Table~6 is no longer the one table
 whose rows had no machine check.
 
@@ -180,11 +187,12 @@ flag, and every cell carried over from an earlier batch with `"carried": true`
 | column | status in the asset bundle | note |
 |---|---|---|
 | `EKF`, `VO` (both calibers) | **recomputed** | 15 cells, all match Table 6 to the printed precision |
-| `NLM-loopline` (both calibers) | **recomputed** | 41.14 / 46.37 (Town05), 18.45 / 29.99 (KITTI 07) — this is also the `Ours` cell on KITTI 07 |
+| `NLM-loopline` (both calibers) | **recomputed** | 41.14 / 46.37 (Town05), 18.45 / 29.99 (KITTI 07, untuned 384-d core) |
+| `Ours` and loop-line on KITTI 07 (13.81 / 19.19) | carried | fine-tuned 128-d and true-VIO-core runs; the bundle's `slam_results_p2ft_t94` is the pre-fix Sim(3) version (23.33) |
 | `Ours` on 4 CARLA sets (18.07 / 15.31 / 28.75 / 14.44 Sim(3)) | carried | needs `slam_results_scale_nlm/`, not in the bundle |
 | `EKF+scale` (20.10 / 16.07 / 27.90 / 14.44) | carried | needs `_p11_backup_20261014/<seq>/fp_head030.txt` |
 | `ORB-only` (44.72 on Town05) | carried | needs `slam_results_orbonly/` |
-| KITTI 09 row (Supplementary S.2) | carried | KITTI 09 is not in the bundle at all |
+| KITTI 09 row (Table 6 and Supplementary S.3) | **regenerated** | sequence assembled from the public raw drive on 2026-12-01; the four rows are rerunnable, see the S.3 note above |
 
 To close the three carried groups, run this on the machine that holds the
 original run tree — it copies what the evaluator needs (inputs, the closed-loop
@@ -357,7 +365,7 @@ Cover letter: `cover_letter_KBS.tex`. Highlights: `highlights.tex`.
 |---|---|
 | processed CARLA sequences not hosted | minimal asset bundle (six sequences, ground truth + EKF/VO + loop-line trajectories) is released; full raw frames available on request |
 | `Ours` column on the 4 CARLA sets, `EKF+scale` column, `ORB-only` ablation | artifacts not in the released bundle; use `export_repro_bundle.py` on the original run tree to package them, then re-run `se3_metrics.py` |
-| KITTI 09 row (Supplementary S.2) | sequence not in the released bundle; row is carried over from the 2026-10 batch |
+| KITTI 09 row (Table 6 and Supplementary S.3) | regenerated from the public raw drive on 2026-12-01 (6.55 GB download, assembled by `kitti09_assemble_raw.py`); rerun the two `P2FT94_KITTI09*.m` drivers to reproduce all four rows |
 | EKF gate thresholds not swept by a shipped script | fixed before the ablation runs, values are source constants |
 | `*.m` legacy scripts | kept for provenance; published numbers come from the Python path |
 | SynPerData ground truth (`01_SynPerData_GT.txt`) | not in the repository nor in the asset bundle; point `NLM_GT_ROOT` at your own copy if you rerun `neuro/06_main/run_main.m` |
