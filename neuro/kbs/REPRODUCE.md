@@ -33,7 +33,10 @@ related-work comparison, Table 2 = observation branches and thresholds, Table 3 
 path-integration gains, Table 4 = planarity of the evaluated routes, Table 5 =
 dataset characteristics, Table 6 = main results, Table 7 = per-module runtime,
 Table 8 = biological ablation, Table 9 = closed-loop benchmark, Table 10 =
-external comparison. The internal JSON keys `table1` / `table3` in
+loop-gate threshold sweep, Table 11 = external comparison. Tables 1, 3, 8, 9 and
+10 carry no standalone section below; their values live in the JSON files in
+this directory and are cross-checked by `run_all_checks.py` where a machine check
+exists. The internal JSON keys `table1` / `table3` in
 `expected_values.json` predate the renumbering and refer to the datasets and
 results tables respectively.
 
@@ -119,7 +122,7 @@ shares are quoted from the profiler pass because profiler overhead inflates
 absolute times (34.4 vs 25.6~ms/frame); the end-to-end FPS numbers are from the
 clean wall-clock runs.
 
-### Table 10 — external comparison (our rows)
+### Table 11 — external comparison (our rows)
 Only our own rows are recomputable; the published rows are literature values
 taken from the KITTI odometry leaderboard and from the original papers.
 
