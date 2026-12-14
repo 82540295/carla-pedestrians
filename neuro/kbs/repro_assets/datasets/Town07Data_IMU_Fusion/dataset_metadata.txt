@@ -1,0 +1,9 @@
+timestamp=2026-10-14 14:15:52
+map=Town07
+total_images=5000
+max_speed_kmh=12
+behavior=cautious
+traffic_vehicles=20
+traffic_pedestrians=20
+imu_rate_hz=60
+camera_rate_hz=20
