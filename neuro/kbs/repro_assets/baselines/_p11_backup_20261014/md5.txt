@@ -1,0 +1,4 @@
+Town03/fusion_pose.txt
+Town05/fusion_pose.txt
+Town07/fusion_pose.txt
+Town10HD/fusion_pose.txt
