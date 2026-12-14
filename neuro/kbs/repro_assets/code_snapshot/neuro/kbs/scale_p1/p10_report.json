@@ -1,0 +1,38 @@
+{
+  "Town03Recap": {
+    "n_frames": 2399,
+    "win": 50,
+    "s_star": 0.7821925309708594,
+    "gt_perframe_median": 1.151767769665502,
+    "scale_drift_spread": 0.3057524391792868,
+    "kinematics_perframe": {
+      "n_valid": 666,
+      "bias": 0.11877012894056893,
+      "bias_mean": 0.2807399374791226,
+      "consistency": 1.0497611189125897,
+      "degenerate": 0.7222685571309424
+    },
+    "kinematics_windowed": {
+      "n_valid": 2398,
+      "bias": 0.22237936525802082,
+      "bias_mean": 0.555696926425421,
+      "consistency": 1.4135285163254834,
+      "degenerate": 0.0
+    },
+    "davn2_perframe": {
+      "n_valid": 2270,
+      "bias": 0.6894327515751457,
+      "bias_mean": 0.8834555255256675,
+      "consistency": 2.5580133454212413,
+      "degenerate": 0.05337781484570481,
+      "n_ok": 2332
+    },
+    "davn2_windowed": {
+      "n_valid": 2398,
+      "bias": 0.7252775261197282,
+      "bias_mean": 0.7570138873614198,
+      "consistency": 0.3816618723383698,
+      "degenerate": 0.0
+    }
+  }
+}
