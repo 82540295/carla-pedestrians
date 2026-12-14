@@ -1,0 +1,29 @@
+{
+  "method": "OpenVINS 2.7 (mono-inertial, cam0+IMU)",
+  "poses": 572,
+  "t_start_s": 10.865447,
+  "t_end_s": 125.065444,
+  "coverage_s": 114.199997,
+  "gt_length_m": 1158.1380818713842,
+  "traj_length_m": 1245.8311719519966,
+  "sim3": {
+    "scale": 0.26710421151538105,
+    "ate_rmse_m": 112.60954255951106,
+    "ate_mean_m": 103.61982408637411,
+    "ate_max_m": 216.0177018980974,
+    "ate_p95_m": 176.14396380388948,
+    "ate_over_length_pct": 9.723326114753974,
+    "terminal_error_m": 216.0177018980974,
+    "terminal_drift_pct": 18.652154287945002
+  },
+  "se3": {
+    "scale": 1.0,
+    "ate_rmse_m": 241.4719999867377,
+    "ate_mean_m": 219.57532283165415,
+    "ate_max_m": 443.58825328726306,
+    "ate_p95_m": 353.94292923620947,
+    "ate_over_length_pct": 20.85001812534769,
+    "terminal_error_m": 443.58825328726306,
+    "terminal_drift_pct": 38.30184502442821
+  }
+}

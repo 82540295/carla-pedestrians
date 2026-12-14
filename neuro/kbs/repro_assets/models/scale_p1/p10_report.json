@@ -1,0 +1,26 @@
+{
+  "KITTI07": {
+    "n_frames": 1101,
+    "win": 50,
+    "s_star": 1.3960302277921004,
+    "gt_perframe_median": 7.475082914846056,
+    "scale_drift_spread": 0.3726462539520541,
+    "kinematics_perframe": null,
+    "kinematics_windowed": null,
+    "davn2_perframe": {
+      "n_valid": 1011,
+      "bias": 0.18237135462898757,
+      "bias_mean": 0.21886279256759456,
+      "consistency": 0.36924541468452443,
+      "degenerate": 0.08090909090909093,
+      "n_ok": 1025
+    },
+    "davn2_windowed": {
+      "n_valid": 1100,
+      "bias": 0.17664764470173466,
+      "bias_mean": 0.13903468425877863,
+      "consistency": 0.2920778526568789,
+      "degenerate": 0.0
+    }
+  }
+}

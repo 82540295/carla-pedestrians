@@ -1,0 +1,556 @@
+{
+  "window_frames": 500,
+  "window_seconds": 25.0,
+  "rho_p95_carla": 1.7138,
+  "n_windows": 184,
+  "n_runs": 13,
+  "source": "six closed-loop repeats, one one-way control, five Town05 fixed routes, KITTI 07",
+  "decision": "alarm iff rho*L > tau, i.e. relocalise rather than keep dead reckoning",
+  "tolerance_sweep": [
+    {
+      "tau_m": 40,
+      "alarm_rate": 0.9728,
+      "misses": 0,
+      "max_quiet_error_m": 14.5,
+      "runs_with_miss": [],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 12,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 10,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 6,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 10,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 9,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 10,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "tau_m": 50,
+      "alarm_rate": 0.9674,
+      "misses": 0,
+      "max_quiet_error_m": 14.5,
+      "runs_with_miss": [],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 12,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 10,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 6,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 9,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 9,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 10,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "tau_m": 60,
+      "alarm_rate": 0.9511,
+      "misses": 0,
+      "max_quiet_error_m": 21.2,
+      "runs_with_miss": [],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 20,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 12,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 9,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 5,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 8,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 9,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 10,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "tau_m": 75,
+      "alarm_rate": 0.5435,
+      "misses": 2,
+      "max_quiet_error_m": 86.7,
+      "runs_with_miss": [
+        "turn_s1"
+      ],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 10,
+          "misses": 2
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 10,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 10,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 11,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 10,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 12,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 6,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 5,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 3,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 6,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 7,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 8,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "tau_m": 100,
+      "alarm_rate": 0.1141,
+      "misses": 0,
+      "max_quiet_error_m": 96.3,
+      "runs_with_miss": [],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 2,
+          "misses": 0
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 2,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 1,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 3,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 2,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 4,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 5,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "tau_m": 150,
+      "alarm_rate": 0.0924,
+      "misses": 0,
+      "max_quiet_error_m": 99.3,
+      "runs_with_miss": [],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 1,
+          "misses": 0
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 2,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 0,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 3,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 2,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 4,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 3,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    },
+    {
+      "tau_m": 200,
+      "alarm_rate": 0.0543,
+      "misses": 0,
+      "max_quiet_error_m": 99.3,
+      "runs_with_miss": [],
+      "per_run": {
+        "turn_s1": {
+          "n": 20,
+          "alarms": 1,
+          "misses": 0
+        },
+        "turn_s2": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s3": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s4": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s5": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "turn_s6": {
+          "n": 20,
+          "alarms": 0,
+          "misses": 0
+        },
+        "oneway_s1": {
+          "n": 12,
+          "alarms": 2,
+          "misses": 0
+        },
+        "fixed_s2003": {
+          "n": 10,
+          "alarms": 0,
+          "misses": 0
+        },
+        "fixed_s2005": {
+          "n": 10,
+          "alarms": 1,
+          "misses": 0
+        },
+        "fixed_s2006": {
+          "n": 10,
+          "alarms": 1,
+          "misses": 0
+        },
+        "fixed_s2007": {
+          "n": 10,
+          "alarms": 2,
+          "misses": 0
+        },
+        "fixed_s2008": {
+          "n": 10,
+          "alarms": 1,
+          "misses": 0
+        },
+        "KITTI07": {
+          "n": 2,
+          "alarms": 2,
+          "misses": 0
+        }
+      }
+    }
+  ],
+  "cluster_bootstrap": {
+    "75": {
+      "alarm_rate_ci95": [
+        0.4953,
+        0.5976
+      ],
+      "miss_rate_ci95": [
+        0.0,
+        0.0341
+      ],
+      "prob_a_run_misses": 0.6544
+    },
+    "100": {
+      "alarm_rate_ci95": [
+        0.0491,
+        0.2143
+      ],
+      "miss_rate_ci95": [
+        0.0,
+        0.0
+      ],
+      "prob_a_run_misses": 0.0
+    }
+  },
+  "note": "tolerance read off the same windows; the run, not the window, is the resampling unit, since windows inside a run are correlated"
+}

@@ -1,0 +1,33 @@
+{
+  "window_frames": 500,
+  "rho_p95": 1.7137893393840231,
+  "groups": {
+    "closed": {
+      "n": 120,
+      "cov_sigma3": 0.0417,
+      "cov_rhoL": 0.95,
+      "cov_2L": 0.9833
+    },
+    "controls": {
+      "n": 12,
+      "cov_sigma3": 0.0,
+      "cov_rhoL": 1.0,
+      "cov_2L": 1.0
+    },
+    "town05": {
+      "n": 50,
+      "cov_sigma3": 0.08,
+      "cov_rhoL": 0.98,
+      "cov_2L": 0.98
+    },
+    "kitti": {
+      "n": 2,
+      "cov_sigma3": 0.0,
+      "cov_rhoL": 1.0,
+      "cov_2L": 1.0
+    }
+  },
+  "sigma_median_m": 0.8399,
+  "err_median_m": 31.32,
+  "err_over_interval_median": 9.01
+}

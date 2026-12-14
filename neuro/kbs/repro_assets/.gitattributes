@@ -1,0 +1,3 @@
+# Keep the bundle byte-exact: no EOL or encoding conversion, so that
+# `sha256sum -c MANIFEST.sha256` passes after cloning on any platform.
+* -text
