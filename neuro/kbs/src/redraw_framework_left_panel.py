@@ -111,7 +111,7 @@ ax.scatter(36 + rs.random(18) * 48, 59 + rs.random(18) * 7, s=10, c=DK, linewidt
 for i in range(8):
     ax.plot([37 + i * 6.6, 37 + i * 6.6], [54, 46], lw=1.3, color=DK)
 T(183, 61, "Otoliths:", fs=FS, ha="right")
-T(194, 61, r"specific force $v^{\mathrm{imu}}$", fs=FS)
+T(194, 61, r"specific force $a^{\mathrm{imu}}$", fs=FS)
 T(60, 30, "Inner ear", fs=15.0, ha="center", style="italic", color=DK)
 
 # vestibular nuclei in the brainstem (lower centre of the brain)
