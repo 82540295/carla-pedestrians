@@ -52,9 +52,9 @@ For ego-motion, the dorsal stream extracts $N$ ORB keypoints per frame; mutual-n
 \subsection{Vestibular System}
 \label{sec:vestibular}
 
-The vestibular front-end reads inertial measurements as canal (angular velocity, yaw-axis rate $\omega_z^{\mathrm{imu}}$) and otolith (linear acceleration, measured as specific force $a^{\mathrm{imu}}$) cues. The horizontal canal carries nearly all yaw signal and is faithful above 1--2~Hz; the otoliths sense specific force, and without a gravity-vector state the accelerometer serves as a high-frequency speed channel. The gyroscope enters through its $z$-axis channel after one bias from the static start-up window (first 200 samples) is subtracted, yielding the bias-corrected yaw rate $r_t$ used below:
+The vestibular front-end reads inertial measurements as canal (angular velocity, yaw-axis rate $\omega_z^{\mathrm{imu}}=\mathbf{e}_z^\top\boldsymbol{\omega}_t$) and otolith (linear acceleration, measured as specific force $a^{\mathrm{imu}}=\lVert\mathbf{a}_t\rVert$) cues. The horizontal canal carries nearly all yaw signal and is faithful above 1--2~Hz; the otoliths sense specific force, and without a gravity-vector state the accelerometer serves as a high-frequency speed channel. The gyroscope enters through its $z$-axis channel after the static-start bias $\mathbf{b}_g$ (first 200 samples) is subtracted, yielding the bias-corrected yaw rate $r_t$ used below:
 \begin{equation}
-    r_t \approx \mathbf{e}_z^\top\boldsymbol{\omega}_t^g,\quad \mathbf{e}_z=(0,0,1)^\top.
+    r_t \approx \mathbf{e}_z^\top(\boldsymbol{\omega}_t-\mathbf{b}_g),\quad \mathbf{e}_z=(0,0,1)^\top.
 \end{equation}
 Roll and pitch are integrated in propagation and then reset to zero by the ungated level update (row~U of Table~\ref{tab:gates}) after every visual correction, so the planar-pose label is literal. Along-track and vertical speed cues are
 \begin{equation}
