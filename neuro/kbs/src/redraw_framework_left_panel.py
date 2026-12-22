@@ -102,7 +102,7 @@ ax.add_patch(Ellipse((60, 89), 38, 17, angle=0, fill=False, lw=2.0, ec=DK))
 # two aligned label/value rows use the full panel width instead of leaving the
 # lower-right quadrant blank.
 T(183, 103, "Canals:", fs=FS, ha="right")
-T(194, 103, r"yaw rate $r^{\mathrm{imu}}$", fs=FS)
+T(194, 103, r"yaw rate $\omega_z^{\mathrm{imu}}$", fs=FS)
 
 # otolith organ: a gel strip with otoconia and hair cells
 ax.add_patch(Rectangle((33, 54), 54, 16, fc=FILL, ec=DK, lw=1.4))
