@@ -422,6 +422,8 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
 \textbf{Covariance coordinates and units.} $\mathbf{Q}_c$ and $\mathbf{P}_0$ are diagonal in the coordinates $(p,v,\Theta,\log s)$, carrying units m$^2$/s, m$^2$/s$^3$, rad$^2$/s, 1/s and m$^2$, m$^2$\,s$^{-2}$, rad$^2$, 1 respectively.
 
 
+\clearpage
+
 \subsection*{S.12 Deferred Method Tables}
 
 \begin{table}[!htbp]
@@ -503,7 +505,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
 
 \subsection*{S.13 Deferred Experimental Tables and Figures}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{4pt}
     \footnotesize
@@ -520,7 +522,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{3pt}
     \footnotesize
@@ -543,7 +545,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{tabular}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{3.2pt}
     \footnotesize
@@ -567,7 +569,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{threeparttable}
 \end{table}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{2.5pt}
     \footnotesize
@@ -602,7 +604,7 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \end{threeparttable}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/performance_summary.pdf}
     \caption{Performance summary across the five tuned scenarios.
@@ -612,14 +614,14 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \label{fig:performance_summary}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/patch_agreement.pdf}
     \caption{Where a loop candidate's similarity comes from. (a)~Cosine of the row-mean patch token against patch row, row~0 at the top of the frame and row~27 at the bottom; shading marks the sky/roofline and road bands. (b)~The full $28\times37$ patch cosine map for one true and one false edge on a shared colour scale, with the share of patch pairs above a cosine of 0.9 given in each title.}
     \label{fig:patch}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/KITTI_07_input_output_visualization.pdf}
     \caption{Input-output visualisation for the KITTI~07 highway sequence (692~m, 1101 frames).
@@ -630,16 +632,18 @@ The pass runs only where a re-anchoring ran. On the four CARLA sequences, whose 
     \label{fig:kitti_input_output}
 \end{figure}
 
-\begin{figure}[!t]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{fig/representative_performance.pdf}
     \caption{Representative performance for Town05 (486~m, candidate-rich) and Town10HD (452~m, open layout). Top/bottom: Town05/Town10HD; left: per-method metrics (RMSE, drift, RPE, template/loop counts); right: position error. On Town10HD the EKF+scale entry shows that the 22.4\% gain is carried entirely by the scale branch (single inert loop link).}
     \label{fig:representative_performance}
 \end{figure}
 
+\clearpage
+
 \subsection*{S.14 Dataset Characteristics}
 
-\begin{table}[!htbp]
+\begin{table}[H]
     \centering
     \setlength{\tabcolsep}{2.8pt} % slightly tighter column separation
     \footnotesize
