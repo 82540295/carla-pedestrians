@@ -610,6 +610,19 @@ def main(argv=None) -> int:
         pool["shortlist"] = {
             key: shortlist_recall(all_q, sc[key], lab, ks=(1, 5)) for key in sc
         }
+        # AP is a within-sequence ranking statistic: averaging it over
+        # concatenated sequences would rank a CARLA cosine against a KITTI one,
+        # so the aggregate is the macro mean over sequences with true edges.
+        macro = {}
+        for key in sc:
+            vals = [
+                b["ap"][key]
+                for b in out["sequences"].values()
+                if b["n_pos"] > 0 and b["ap"].get(key) is not None
+            ]
+            macro[key] = round(float(np.mean(vals)), 4) if vals else None
+        pool["ap_macro"] = macro
+        pool["ap_macro_note"] = "mean over sequences with at least one true edge"
         pool["residual_profile"] = residual_profile(
             np.concatenate(all_dist), np.concatenate(all_frac), lab
         )
@@ -671,11 +684,14 @@ def write_markdown(out: dict, path: str) -> None:
         )
     if out.get("pooled"):
         p = out["pooled"]
+        m = p.get("ap_macro") or {}
         L.append(
-            f"| **all** | {p['patch']['n_total']} | {p['patch']['n_pos']} | "
-            f"{p['pooled']['ap']:.3f} | {p['patch']['ap']:.3f} | {p['patch_p90']['ap']:.3f} | "
-            f"{p['cascade']['ap']:.3f} |"
+            f"| **macro** | – | – | "
+            f"{m.get('pooled', float('nan')):.3f} | {m.get('patch', float('nan')):.3f} | "
+            f"{m.get('patch_p90', float('nan')):.3f} | {m.get('cascade', float('nan')):.3f} |"
         )
+        L.append("\nmacro = mean AP over the sequences with at least one true edge (Town05, Town07,")
+        L.append("KITTI 07); AP is a within-sequence ranking statistic, so sequences are not pooled\n")
 
     L.append("\n## 2. Shortlist re-ranking (recall@k over the top-10 shortlist)\n")
     L.append("Each query's shortlist is its top-10 candidates by pooled cosine; the list is then")

@@ -64,8 +64,13 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
       one-sided paired Wilcoxon signed-rank tests. Still pending: ≥3–5 seeds for every
       headline cell (Town07 and the real drives are single runs), and the runner
       for new seeds.
-- [ ] **Ablations**: dual-stream gating; patch-agreement term; ORB-inlier gate;
+- [~] **Ablations**: dual-stream gating; patch-agreement term; ORB-inlier gate;
       frequency crossover ω_c sweep; planar vs 6-DoF discussion.
+      *Done (`experiments/ablation/`, paper Table VII):* descriptor pooling (mean / max /
+      facade band) and the ORB-inlier gate scored on the fixed candidate population —
+      max pooling +0.06 macro AP, ORB gate 83.5% precision / 94.0% recall on Town07 but
+      3 matches on the median Town05 pair. *Remaining:* ω_c sweep (needs MATLAB re-runs) and
+      the VIO comparison (blocked on external data).
 - [x] **Efficiency**: parameters, FLOPs, CPU latency per frame, amortised verifier cost and
       memory → `experiments/efficiency/`, paper Table VII (§IV-G): 22.06 M frozen params,
       31.93 GMAC/frame, 0.40 MMAC per verified candidate, verifier 1–2% of the encoder.

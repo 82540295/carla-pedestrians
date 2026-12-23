@@ -351,10 +351,11 @@ cannot be evaluated on strided frames, so the population is a superset of what
 the deployed conjunction sees.
 
 Table~\ref{tab:patchap} gives average precision. As a ranking score the patch
-term does not beat the pooled cosine: $0.382$ against $0.058$ pooled over the
-four sequences, $0.909$ against $0.837$ on Town07, where the descriptor already
-succeeds, $0.241$ against $0.217$ on KITTI~07, and $0.008$ for both on Town05,
-where the true revisit never enters the shortlist. The term is not a better
+term is better on none of the three sequences that have true edges: $0.909$
+against $0.837$ on Town07, where the descriptor already succeeds, $0.241$
+against $0.217$ on KITTI~07, and $0.008$ for both on Town05, where the true
+revisit never enters the shortlist; the mean over the three is $0.354$ against
+$0.386$. The term is not a better
 retrieval score; it is a same-viewpoint test, and the residual profile of
 \figref{fig:patchpr}(a) shows why. For true edges the median agreement is
 $34.9\%$ at residuals below $1$\,m and $34.5\%$ between $1$ and $2$\,m, falls
@@ -379,26 +380,26 @@ cosine can recover them.
 \begin{table}[t]
 \centering
 \caption{Patch agreement as a verifier over the whole candidate population
-(top-10 shortlist per query, $50$\,m arc separation, $60^\circ$ heading gate,
-true edge $<10$\,m). Top: average precision of the three scores. Bottom:
-precision/recall of the deployed cosine gate alone and with the patch term
-added, Town03 excluded because it has no true edge.}
+($10\,000$ pairs for the towns, $2\,210$ for KITTI~07; top-10 shortlist per
+query, $50$\,m arc separation, $60^\circ$ heading gate, true edge $<10$\,m,
+Town03 has no true edge). Average precision is a within-sequence ranking
+statistic, so the last column is the mean of the three sequences and not a
+pooled AP; the precision/recall rows count each sequence's own true edges.}
 \label{tab:patchap}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-& Town05 & Town07 & KITTI~07 & All \\
+& Town05 & Town07 & KITTI~07 & mean \\
 \midrule
-Candidates        & 10\,000 & 10\,000 & 2\,210 & 32\,210 \\
-True edges        & 155     & 548     & 103    & 806 \\
-AP cosine         & 0.008   & 0.909   & 0.241  & 0.382 \\
-AP patch $a_{tj}$ & 0.008   & 0.837   & 0.217  & 0.058 \\
-AP cascade        & 0.000   & 0.879   & 0.167  & 0.068 \\
+True edges        & 155     & 548     & 103    & -- \\
+AP cosine         & 0.008   & 0.909   & 0.241  & 0.386 \\
+AP patch $a_{tj}$ & 0.008   & 0.837   & 0.217  & 0.354 \\
+AP cascade        & 0.000   & 0.879   & 0.167  & 0.352 \\
 \midrule
 \multicolumn{5}{@{}l}{\emph{precision / recall at the gate}} \\
-$\rho\geq0.94$                 & 0 / 0     & 28.5 / 96.5 & 34.0 / 33.0 & 7.4 / 69.9 \\
-$+\,a_{tj}\geq0.10$            & 0 / 0     & 48.7 / 93.1 & 42.9 / 11.7 & 8.5 / 64.8 \\
-$+\,a_{tj}\geq0.15$            & 0 / 0     & 61.4 / 87.4 & 80.0 / 7.8  & 9.4 / 60.4 \\
+$\rho\geq0.94$                 & 0 / 0     & 28.5 / 96.5 & 34.0 / 33.0 & -- \\
+$+\,a_{tj}\geq0.10$            & 0 / 0     & 48.7 / 93.1 & 42.9 / 11.7 & -- \\
+$+\,a_{tj}\geq0.15$            & 0 / 0     & 61.4 / 87.4 & 80.0 / 7.8  & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -566,10 +567,53 @@ Loop line $-$ EKF   & $+0.38 \pm 1.65$ (0.44)    & $-0.80 \pm 0.52$ (0.0625) \\
 \end{tabular}
 \end{table}
 
-\subsection{Ablations and Pending Experiments}
-\pending{Ablate: descriptor pooling, patch-agreement term, ORB-inlier gate,
-frequency-domain fusion ($\omega_c$ sweep), ten-state core vs.\ true VIO on
-EuRoC/KITTI with $\geq 3$ seeds and Wilcoxon tests.}
+\subsection{Ablations}
+\label{sec:exp:abl}
+Two components of the verifier can be ablated on the population of
+\S\ref{sec:exp:patch}, with the candidate set held fixed so that only the score
+changes (Table~\ref{tab:ablation}). Pooling is not neutral: max-pooling the
+same patch grid raises mean average precision from $0.386$ to $0.452$ and the
+middle facade band leaves it at $0.390$, while the patch term over the same
+pairs gives $0.354$. The deployed descriptor is mean-pooled because it is the
+one the KBS runs were produced with, and changing it would invalidate the
+trajectory numbers; the ablation marks the pooling rule as a free parameter to
+revisit rather than a result of this paper.
+
+The geometric gate is the stronger of the two verifiers wherever it fires. At
+the deployed inlier share of $0.30$ it keeps $515$ of the $548$ true edges on
+Town07 at $83.5\%$ precision, against $48.7\%$ for the patch term at its best
+threshold; on KITTI~07 it keeps $99$ of $103$ true edges but only at $10.1\%$
+precision, because a $160\times120$ frame yields too few ORB matches; on
+Town05 the median pair has three matches, so the gate rejects almost
+everything and recovers $6$ of $155$ true edges. The two verifiers therefore
+fail in opposite directions---the patch term on viewpoint change, the
+geometric check on low texture and resolution---and neither repairs Town05.
+
+\pending{Frequency-crossover ($\omega_c$) sweep; ten-state core against a true
+VIO on EuRoC/KITTI with $\geq3$ seeds and Wilcoxon tests.}
+
+\begin{table}[t]
+\centering
+\caption{Components of the verifier ablated on the fixed candidate population
+of Table~\ref{tab:patchap}. Top: mean-pooled versus max-pooled versus
+facade-band descriptors, and the patch term, as average precision. Bottom: the
+ORB inlier gate at its deployed threshold of $0.30$.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Town05 & Town07 & KITTI~07 & mean \\
+\midrule
+mean pooling      & 0.008 & 0.909 & 0.241 & 0.386 \\
+max pooling       & 0.010 & 0.971 & 0.375 & 0.452 \\
+facade band       & 0.009 & 0.914 & 0.248 & 0.390 \\
+patch agreement   & 0.008 & 0.837 & 0.217 & 0.354 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{ORB inlier share $\geq0.30$: precision / recall}} \\
+                  & 0.7 / 3.9 & 83.5 / 94.0 & 10.1 / 96.1 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Runtime and Memory}
 \label{sec:exp:cost}

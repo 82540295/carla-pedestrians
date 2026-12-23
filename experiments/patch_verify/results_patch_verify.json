@@ -11649,6 +11649,14 @@
         }
       }
     },
+    "ap_macro": {
+      "pooled": 0.386,
+      "patch": 0.354,
+      "patch_p90": 0.3461,
+      "cascade": 0.3522,
+      "cascade_094": 0.3485
+    },
+    "ap_macro_note": "mean over sequences with at least one true edge",
     "residual_profile": [
       {
         "lo": 0.0,

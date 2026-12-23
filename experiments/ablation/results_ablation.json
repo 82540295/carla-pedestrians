@@ -1,0 +1,132 @@
+{
+  "pooling": {
+    "Town05": {
+      "n": 10000,
+      "n_pos": 155,
+      "ap": {
+        "mean": 0.0083,
+        "max": 0.0101,
+        "mid_band": 0.0087,
+        "patch": 0.0082
+      },
+      "operating_points": {},
+      "orb": {
+        "median_matches": 3.0,
+        "ap_inlier_share": 0.0002,
+        "threshold_030": {
+          "accepted": 843,
+          "tp": 6,
+          "precision": 0.0071,
+          "recall": 0.0387
+        }
+      }
+    },
+    "Town03": {
+      "n": 10000,
+      "n_pos": 0,
+      "ap": {
+        "mean": null,
+        "max": null,
+        "mid_band": null,
+        "patch": null
+      },
+      "operating_points": {},
+      "orb": {
+        "median_matches": 3.0,
+        "ap_inlier_share": null,
+        "threshold_030": {
+          "accepted": 3295,
+          "tp": 0,
+          "precision": 0.0,
+          "recall": null
+        }
+      }
+    },
+    "Town07": {
+      "n": 10000,
+      "n_pos": 548,
+      "ap": {
+        "mean": 0.9087,
+        "max": 0.9709,
+        "mid_band": 0.914,
+        "patch": 0.8365
+      },
+      "operating_points": {},
+      "orb": {
+        "median_matches": 2.0,
+        "ap_inlier_share": 0.8719,
+        "threshold_030": {
+          "accepted": 617,
+          "tp": 515,
+          "precision": 0.8347,
+          "recall": 0.9398
+        }
+      }
+    },
+    "KITTI07": {
+      "n": 2210,
+      "n_pos": 103,
+      "ap": {
+        "mean": 0.2409,
+        "max": 0.3747,
+        "mid_band": 0.2483,
+        "patch": 0.2172
+      },
+      "operating_points": {},
+      "orb": {
+        "median_matches": 7.0,
+        "ap_inlier_share": 0.2362,
+        "threshold_030": {
+          "accepted": 985,
+          "tp": 99,
+          "precision": 0.1005,
+          "recall": 0.9612
+        }
+      }
+    }
+  },
+  "orb": {},
+  "config": {
+    "frames_root": "D:\\NLM_2026\\data_1128\\NLM_Repro_Assets_20261128\\datasets",
+    "patch_cache": "D:\\bilm_tip\\cache\\patch_verify",
+    "pairs_dir": "D:\\bilm_tip\\carla-pedestrians\\experiments\\patch_verify\\pairs",
+    "stride": 5,
+    "json": "D:\\bilm_tip\\carla-pedestrians\\experiments\\ablation\\results_ablation.json",
+    "md": "D:\\bilm_tip\\carla-pedestrians\\experiments\\ablation\\ABLATION.md"
+  },
+  "pooled": {
+    "mean": {
+      "ap_pooled": 0.3823,
+      "n": 32210
+    },
+    "max": {
+      "ap_pooled": 0.4655,
+      "n": 32210
+    },
+    "mid_band": {
+      "ap_pooled": 0.1259,
+      "n": 32210
+    },
+    "patch": {
+      "ap_pooled": 0.0579,
+      "n": 32210
+    },
+    "orb_inlier": {
+      "ap_pooled": 0.2816,
+      "n": 32210
+    },
+    "orb_030": {
+      "accepted": 5740,
+      "tp": 620,
+      "precision": 0.108,
+      "recall": 0.7692
+    }
+  },
+  "ap_macro": {
+    "mean": 0.386,
+    "max": 0.4519,
+    "mid_band": 0.3903,
+    "patch": 0.354,
+    "orb_inlier": 0.3694
+  }
+}

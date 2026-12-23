@@ -11,7 +11,11 @@ Frames sampled every 5 frames, resized to 518x392, encoded by DINOv2-S (patch gr
 | Town03 | 10000 | 0 | – | – | – | – |
 | Town07 | 10000 | 548 | 0.909 | 0.837 | 0.829 | 0.837 |
 | KITTI07 | 2210 | 103 | 0.241 | 0.217 | 0.202 | 0.219 |
-| **all** | 32210 | 806 | 0.382 | 0.058 | 0.054 | 0.054 |
+| **macro** | – | – | 0.386 | 0.354 | 0.346 | 0.352 |
+
+macro = mean AP over the sequences with at least one true edge (Town05, Town07,
+KITTI 07); AP is a within-sequence ranking statistic, so sequences are not pooled
+
 
 ## 2. Shortlist re-ranking (recall@k over the top-10 shortlist)
 
