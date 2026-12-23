@@ -12,7 +12,7 @@ clean rebuild on top of the KBS submission snapshot:
 bilm/                     Pure-Python toolkit (sequence I/O, alignment, metrics, loop gates, VPR, stats, manifest)
 experiments/
   reproduce_kbs_numbers.py  Re-checks the frozen KBS numbers from the frames-free bundle
-  reproduce_report.json     Last run: PASS 190 / FAIL 0 / SKIP 6 / KNOWN_GAP 20
+  reproduce_report.json     Last run: PASS 218 / FAIL 0 / SKIP 1 / KNOWN_GAP 0
   reference/                Frozen reference numbers (expected_values, se3_metrics, final_metrics)
   vpr_bench/                Sequence-level VPR audit of the frozen descriptor (results + RESULTS.md)
   multiseed_stats/          Repeat-run statistics: Town05 5 repeats + closed-loop 6 repeats (MULTISEED.md)
@@ -44,8 +44,10 @@ per-run CSVs shipped in `experiments/multiseed_stats/data/`.
 
 The frames-free reproduction bundle (235.7 MB, 1026 files) is **not** committed; it
 lives on branch `repro-assets-kbs` under `neuro/kbs/repro_assets` (path at that
-time: `neuro/kbs/repro_assets`). See `docs/REPRODUCE_TIP.md` for extraction commands and
-the exact match/gap table.
+time: `neuro/kbs/repro_assets`). The local copy `D:\bilm_tip\assets\repro_assets` was
+patched on 2026-12-23 (Town05 full-system trajectory, 2026-12-01 KITTI09 re-run,
+manifest regenerated: 1066 files). See `docs/REPRODUCE_TIP.md` for extraction
+commands, the patch log (§5) and the exact match table.
 
 ## Building the manuscript
 
@@ -62,7 +64,7 @@ that must be produced before submission. See `docs/TIP_CHECKLIST.md`.
 | Item | State |
 |---|---|
 | `bilm` package + 36 unit tests | done, passing |
-| KBS number reproduction from bundle | 190 PASS, 0 FAIL, 6 SKIP, 20 KNOWN_GAP (see `docs/REPRODUCE_TIP.md`) |
+| KBS number reproduction from bundle | 218 PASS, 0 FAIL, 1 SKIP, 0 KNOWN_GAP (see `docs/REPRODUCE_TIP.md`) |
 | Sequence-level VPR audit on released bundle (paper Table III) | done — `experiments/vpr_bench/RESULTS.md` |
 | Repeat-run statistics: Town05 5 repeats + closed-loop 6 repeats (paper Table IV) | done — `experiments/multiseed_stats/MULTISEED.md` |
 | IEEEtran TIP skeleton (abstract 193 words, 5 pages draft) | compiles locally, no warnings |

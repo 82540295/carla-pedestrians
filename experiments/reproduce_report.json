@@ -2,17 +2,12 @@
   "data_root": "D:\\bilm_tip\\assets\\repro_assets\\datasets",
   "backup_root": "D:\\bilm_tip\\assets\\repro_assets\\baselines\\_p11_backup_20261014",
   "summary": {
-    "PASS": 190,
+    "PASS": 218,
     "FAIL": 0,
-    "SKIP": 6,
-    "KNOWN_GAP": 20
+    "SKIP": 1,
+    "KNOWN_GAP": 0
   },
-  "known_bundle_gaps": {
-    "Town05Data_IMU_Fusion/NLM-fullsystem": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)",
-    "KITTI09Data_IMU_Fusion/VO": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)",
-    "KITTI09Data_IMU_Fusion/EKF": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive",
-    "KITTI09Data_IMU_Fusion/NLM-loopline": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
-  },
+  "known_bundle_gaps": {},
   "checks": [
     {
       "id": "dataset/Town05Data_IMU_Fusion/frames",
@@ -541,38 +536,38 @@
     },
     {
       "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/se3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 46.37,
+      "status": "PASS",
+      "got": 32.67,
       "expected": 32.67,
-      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+      "detail": ""
     },
     {
       "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/se3_drift",
-      "status": "KNOWN_GAP",
-      "got": 11.26,
+      "status": "PASS",
+      "got": 4.51,
       "expected": 4.51,
-      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+      "detail": ""
     },
     {
       "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/sim3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 41.14,
+      "status": "PASS",
+      "got": 18.07,
       "expected": 18.07,
-      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+      "detail": ""
     },
     {
       "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/sim3_drift",
-      "status": "KNOWN_GAP",
-      "got": 14.3,
+      "status": "PASS",
+      "got": 4.58,
       "expected": 4.58,
-      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+      "detail": ""
     },
     {
       "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/sim3_fitted_scale",
-      "status": "KNOWN_GAP",
-      "got": 1.4229,
+      "status": "PASS",
+      "got": 1.5069,
       "expected": 1.5069,
-      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+      "detail": ""
     },
     {
       "id": "metrics/Town05Data_IMU_Fusion/ORB-only/se3_rmse",
@@ -1381,150 +1376,171 @@
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/VO/se3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 211.74,
+      "status": "PASS",
+      "got": 212.5,
       "expected": 212.5,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/VO/se3_drift",
-      "status": "KNOWN_GAP",
-      "got": 17.81,
-      "expected": 206.46,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+      "status": "PASS",
+      "got": 18.0,
+      "expected": 18.0,
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/VO/sim3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 206.28,
+      "status": "PASS",
+      "got": 207.83,
       "expected": 207.83,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/VO/sim3_drift",
-      "status": "KNOWN_GAP",
-      "got": 20.16,
-      "expected": 232.89,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+      "status": "PASS",
+      "got": 20.31,
+      "expected": 20.31,
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/VO/sim3_fitted_scale",
-      "status": "KNOWN_GAP",
-      "got": 2.0551,
+      "status": "PASS",
+      "got": 1.9801,
       "expected": 1.9801,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/EKF/se3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 54.77,
+      "status": "PASS",
+      "got": 57.07,
       "expected": 57.07,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/EKF/se3_drift",
-      "status": "KNOWN_GAP",
-      "got": 8.28,
-      "expected": 9.55,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "status": "PASS",
+      "got": 8.05,
+      "expected": 8.05,
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/EKF/sim3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 42.34,
+      "status": "PASS",
+      "got": 40.13,
       "expected": 40.13,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/EKF/sim3_drift",
-      "status": "KNOWN_GAP",
-      "got": 6.74,
-      "expected": 7.29,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "status": "PASS",
+      "got": 6.14,
+      "expected": 6.14,
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/EKF/sim3_fitted_scale",
-      "status": "KNOWN_GAP",
-      "got": 1.1853,
+      "status": "PASS",
+      "got": 1.2228,
       "expected": 1.2228,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/se3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 54.63,
+      "status": "PASS",
+      "got": 57.42,
       "expected": 57.42,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/se3_drift",
-      "status": "KNOWN_GAP",
-      "got": 8.28,
-      "expected": 9.98,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "status": "PASS",
+      "got": 8.73,
+      "expected": 8.73,
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/sim3_rmse",
-      "status": "KNOWN_GAP",
-      "got": 42.37,
+      "status": "PASS",
+      "got": 37.4,
       "expected": 37.4,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/sim3_drift",
-      "status": "KNOWN_GAP",
-      "got": 6.75,
-      "expected": 7.81,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "status": "PASS",
+      "got": 6.84,
+      "expected": 6.84,
+      "detail": ""
     },
     {
       "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
-      "status": "KNOWN_GAP",
-      "got": 1.1836,
+      "status": "PASS",
+      "got": 1.2425,
       "expected": 1.2425,
-      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+      "detail": ""
+    },
+    {
+      "id": "closed_loop/gt_len",
+      "status": "PASS",
+      "got": 881.5,
+      "expected": 881.5,
+      "detail": ""
+    },
+    {
+      "id": "closed_loop/frames",
+      "status": "PASS",
+      "got": 10000,
+      "expected": 10000,
+      "detail": ""
+    },
+    {
+      "id": "closed_loop/events",
+      "status": "PASS",
+      "got": 36,
+      "expected": 36,
+      "detail": ""
     },
     {
       "id": "closed_loop/terminal_final",
-      "status": "SKIP",
-      "got": null,
-      "expected": null,
-      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+      "status": "PASS",
+      "got": 55.92,
+      "expected": 55.92,
+      "detail": ""
     },
     {
       "id": "closed_loop/terminal_ekf",
-      "status": "SKIP",
-      "got": null,
-      "expected": null,
-      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+      "status": "PASS",
+      "got": 842.54,
+      "expected": 842.54,
+      "detail": ""
     },
     {
       "id": "closed_loop/terminal_pres2",
       "status": "SKIP",
       "got": null,
-      "expected": null,
-      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+      "expected": 565.31,
+      "detail": "artifact missing from the bundle"
     },
     {
       "id": "closed_loop/rmse_final",
-      "status": "SKIP",
-      "got": null,
-      "expected": null,
-      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+      "status": "PASS",
+      "got": 87.25,
+      "expected": 87.25,
+      "detail": ""
     },
     {
       "id": "closed_loop/rmse_ekf",
-      "status": "SKIP",
-      "got": null,
-      "expected": null,
-      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+      "status": "PASS",
+      "got": 477.76,
+      "expected": 477.76,
+      "detail": ""
     },
     {
       "id": "closed_loop/ratio",
-      "status": "SKIP",
-      "got": null,
-      "expected": null,
-      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+      "status": "PASS",
+      "got": 15.07,
+      "expected": 15.07,
+      "detail": ""
     }
   ]
 }

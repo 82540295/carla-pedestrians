@@ -63,15 +63,19 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 - [ ] **Efficiency**: parameters, FLOPs, CPU/GPU runtime per frame, memory.
 - [ ] **Scale head decision**: either retrain on real depth data (KITTI/DDAD) and compare
       with Metric3D / ZoeDepth, or drop the scale claim and state it as a limitation.
-- [ ] **KITTI 09 6.8% claim**: re-export the post-2026-12-01 artifact so the released
-      bundle supports it (currently KNOWN_GAP, see `docs/REPRODUCE_TIP.md`).
-- [ ] **Re-export Town05 NLM-fullsystem** trajectory artifact (currently a loop-line copy).
+- [x] **KITTI 09 6.8% claim**: the 2026-12-01 re-run was restored into the local bundle
+      on 2026-12-23; loop line 37.40 vs EKF 40.13 now reproduces (`docs/REPRODUCE_TIP.md` §5).
+- [x] **Town05 NLM-fullsystem** trajectory restored into the local bundle (18.07 m; the
+      previous copy was the loop line at 41.14 m).
+- [x] **Closed-loop benchmark** cells now computed from the bundle: `a_final/trajectories.mat`
+      (`exp_trajectory`, `imu_aided_traj`) + `loop_constraint_events.mat`; only the pre-S2
+      trajectory (`terminal_pres2`) is not in the frames-free bundle (1 SKIP).
 
 ## E. Code and reproducibility (this workspace)
 
 - [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, vpr, stats, CLI).
 - [x] 36 unit tests pass (`python -m unittest discover -s tests`).
-- [x] `experiments/reproduce_kbs_numbers.py`: PASS 190 / FAIL 0 / SKIP 6 / KNOWN_GAP 20.
+- [x] `experiments/reproduce_kbs_numbers.py`: PASS 218 / FAIL 0 / SKIP 1 / KNOWN_GAP 0 (bundle patched 2026-12-23).
 - [x] Frozen reference numbers copied to `experiments/reference/`.
 - [x] `experiments/vpr_bench/run_sequence_vpr.py` + `results_sequence_vpr.json` + `RESULTS.md`.
 - [x] `experiments/multiseed_stats/compute_multiseed.py` + `results_multiseed.json` + `MULTISEED.md`

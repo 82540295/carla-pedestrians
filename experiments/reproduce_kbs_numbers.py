@@ -12,9 +12,13 @@ compares against the frozen reference numbers in ``experiments/reference/``:
   B. Full metric grid (``se3_metrics.json``): for all six sequences and every
      configuration whose trajectory artifact is under the bundle, the five fields
      ``se3_rmse, se3_drift, sim3_rmse, sim3_drift, sim3_fitted_scale``.
-  C. Closed-loop benchmark (``expected_values.json -> closed_loop``): only when the
-     required artifacts (``fusion_pose.txt`` and ``a_final/exp_trajectory_preS2.txt``)
-     are present; they are not in the released frames-free bundle, so those checks SKIP.
+  C. Closed-loop benchmark (``expected_values.json -> closed_loop``): ground-truth
+     length / frame count / accepted loop events, terminal and RMSE error of the final
+     loop line (``a_final/trajectories.mat:exp_trajectory``) and of the EKF core
+     (``imu_aided_traj`` of the same file, or ``fusion_pose.txt`` when present), and the
+     EKF/final error ratio. The pre-S2 trajectory (``a_final/exp_trajectory_preS2.txt``)
+     is not part of the released frames-free bundle, so ``terminal_pres2`` is the only
+     cell that still SKIPs.
 
 Status vocabulary
 -----------------
@@ -46,19 +50,10 @@ TOL_SCALE = 0.0011   # fitted Sim(3) scale, stored with 4 decimals
 TOL_LEN = 0.5        # ground-truth path length (metres)
 
 #: Cells where the released frames-free bundle is known to disagree with the frozen
-#: reference numbers. Anything else that disagrees is a real FAIL.
-KNOWN_BUNDLE_GAPS = {
-    ("Town05Data_IMU_Fusion", "NLM-fullsystem"):
-        "bundle holds a copy of the loop-line run; the full-system trajectory is carried "
-        "from the original run tree (REPRODUCE.md, asset-bundle coverage table)",
-    ("KITTI09Data_IMU_Fusion", "VO"):
-        "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the "
-        "raw drive (note on the KITTI09 row of se3_metrics.json)",
-    ("KITTI09Data_IMU_Fusion", "EKF"):
-        "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive",
-    ("KITTI09Data_IMU_Fusion", "NLM-loopline"):
-        "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive",
-}
+#: reference numbers. Empty since the 2026-12-23 bundle patch: the Town05 full-system
+#: trajectory and the 2026-12-01 KITTI09 re-run were restored from the original run tree
+#: (see docs/REPRODUCE_TIP.md, "Bundle patches"). Anything that disagrees is now a FAIL.
+KNOWN_BUNDLE_GAPS: Dict[tuple, str] = {}
 
 _FIELDS = ("se3_rmse", "se3_drift", "sim3_rmse", "sim3_drift", "sim3_fitted_scale")
 
@@ -180,33 +175,41 @@ def run_checks(data_root: str, backup_root: Optional[str], reference_dir: str) -
                         known_gap=KNOWN_BUNDLE_GAPS.get((seq, config)),
                     )
 
-    # ── C. closed-loop benchmark (artifacts not in the frames-free bundle) ────────
+    # ── C. closed-loop benchmark (Town01 turnaround) ──────────────────────────────
     cl = expected["closed_loop"]
     cl_dir = os.path.join(data_root, cl["seq"])
-    required = [
-        os.path.join(cl_dir, "ground_truth.txt"),
-        os.path.join(cl_dir, "fusion_pose.txt"),
-        os.path.join(cl_dir, "a_final", "exp_trajectory.txt"),
-        os.path.join(cl_dir, "a_final", "exp_trajectory_preS2.txt"),
-    ]
-    missing = [os.path.relpath(p, data_root) for p in required if not os.path.exists(p)]
-    if missing:
-        for name in ("terminal_final", "terminal_ekf", "terminal_pres2", "rmse_final", "rmse_ekf", "ratio"):
-            rec.add(f"closed_loop/{name}", "SKIP", detail="artifact missing from the bundle: " + ", ".join(missing))
-    else:
-        gt = seqio.load_ground_truth(cl_dir)
-        ekf = seqio.load_fusion_pose(cl_dir)
-        final = seqio.load_mat_trajectory(os.path.join(cl_dir, "a_final", "trajectories.mat"))
-        if final is None:
-            final = _load_txt_traj(os.path.join(cl_dir, "a_final", "exp_trajectory.txt"))
-        pre = _load_txt_traj(os.path.join(cl_dir, "a_final", "exp_trajectory_preS2.txt"))
-        for label, traj in (("final", final), ("ekf", ekf), ("pres2", pre)):
-            m = metrics.anchored_metrics(traj, gt)
-            rec.value(f"closed_loop/terminal_{label}", _round(m["terminal"], 2), cl["terminal"][label])
-        rec.value("closed_loop/rmse_final", _round(metrics.anchored_metrics(final, gt)["rmse"], 2), cl["rmse"]["final"])
-        rec.value("closed_loop/rmse_ekf", _round(metrics.anchored_metrics(ekf, gt)["rmse"], 2), cl["rmse"]["ekf"])
-        ratio = metrics.anchored_metrics(ekf, gt)["terminal"] / metrics.anchored_metrics(final, gt)["terminal"]
-        rec.value("closed_loop/ratio", _round(ratio, 2), cl["ratio"])
+    names = ("gt_len", "frames", "events", "terminal_final", "terminal_ekf",
+             "terminal_pres2", "rmse_final", "rmse_ekf", "ratio")
+    gt = seqio.load_ground_truth(cl_dir)
+    if gt is None:
+        for name in names:
+            rec.add(f"closed_loop/{name}", "SKIP", detail="ground_truth.txt missing from the bundle")
+        return rec
+    a_final = os.path.join(cl_dir, "a_final")
+    mat = os.path.join(a_final, "trajectories.mat")
+    final = seqio.load_mat_trajectory(mat)
+    if final is None:
+        final = _load_txt_traj(os.path.join(a_final, "exp_trajectory.txt"))
+    ekf = seqio.load_fusion_pose(cl_dir)
+    if ekf is None:
+        ekf = seqio.load_mat_trajectory(mat, "imu_aided_traj")
+    pre = _load_txt_traj(os.path.join(a_final, "exp_trajectory_preS2.txt"))
+    events = seqio.load_loop_event_frames(os.path.join(a_final, "loop_constraint_events.mat"))
+
+    rec.value("closed_loop/gt_len", round(metrics.geometry.path_length(gt), 1), cl["gt_len_m"], tol=TOL_LEN)
+    rec.value("closed_loop/frames", len(gt), cl["frames"], tol=0.011)
+    rec.value("closed_loop/events", None if events is None else len(events), cl["events"], tol=0.011)
+
+    m_final = None if final is None else metrics.anchored_metrics(final, gt)
+    m_ekf = None if ekf is None else metrics.anchored_metrics(ekf, gt)
+    m_pre = None if pre is None else metrics.anchored_metrics(pre, gt)
+    rec.value("closed_loop/terminal_final", None if m_final is None else _round(m_final["terminal"], 2), cl["terminal"]["final"])
+    rec.value("closed_loop/terminal_ekf", None if m_ekf is None else _round(m_ekf["terminal"], 2), cl["terminal"]["ekf"])
+    rec.value("closed_loop/terminal_pres2", None if m_pre is None else _round(m_pre["terminal"], 2), cl["terminal"]["pres2"])
+    rec.value("closed_loop/rmse_final", None if m_final is None else _round(m_final["rmse"], 2), cl["rmse"]["final"])
+    rec.value("closed_loop/rmse_ekf", None if m_ekf is None else _round(m_ekf["rmse"], 2), cl["rmse"]["ekf"])
+    ratio = None if (m_ekf is None or m_final is None) else m_ekf["terminal"] / m_final["terminal"]
+    rec.value("closed_loop/ratio", None if ratio is None else _round(ratio, 2), cl["ratio"])
     return rec
 
 
