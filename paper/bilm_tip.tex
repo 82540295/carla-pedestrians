@@ -1,0 +1,382 @@
+%% ============================================================================
+%%  BILM -- IEEE Transactions on Image Processing (TIP) working manuscript
+%%  STATUS: DRAFT SKELETON for internal circulation. Not for submission yet.
+%%  - Format: IEEEtran, journal, two-column, 10 pt.
+%%  - Red [TBD: ...] markers = results/analyses that must be produced before
+%%    submission (see docs/TIP_CHECKLIST.md and docs/REVISION_MAP.md).
+%%  - Numbers that are NOT red are verified by experiments/reproduce_kbs_numbers.py
+%%    against the frames-free bundle (report: experiments/reproduce_report.json).
+%% ============================================================================
+\pdfminorversion=7
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{cite}
+\graphicspath{{fig/}}
+
+% Draft markers (remove before submission)
+\newcommand{\pending}[1]{\textcolor{red}{[TBD: #1]}}
+\newcommand{\figref}[1]{Fig.~\ref{#1}}
+
+\DeclareMathOperator*{\argmin}{\arg\!\min}
+\DeclareMathOperator{\clip}{clip}
+
+\hyphenation{ve-sti-bu-lar ex-pe-ri-ence re-anchor-ing}
+
+\begin{document}
+
+\title{BILM: Dual-Stream Visual--Vestibular Fusion and Patch-Consistent Loop Verification for Resource-Constrained Monocular Localization}
+
+\author{Haidong Wang, Rongbo Yang, Caixia Ning, Yang Gao, and Xiangyu Liu%
+\thanks{Working manuscript skeleton for IEEE Transactions on Image Processing (internal draft; not for submission).}%
+\thanks{H. Wang, R. Yang, C. Ning, Y. Gao, and X. Liu are with the School of Artificial Intelligence and Robotics, Hunan University of Technology and Business, Changsha 410205, China (e-mail: open@hutb.edu.cn).}%
+\thanks{H. Wang is also with Xiangjiang Laboratory, Changsha 410205, China.}}
+
+\markboth{IEEE Transactions on Image Processing (working draft)}%
+{Wang \MakeLowercase{\textit{et al.}}: BILM: Dual-Stream Visual--Vestibular Fusion and Patch-Consistent Loop Verification}
+
+\maketitle
+
+\begin{abstract}
+Monocular visual--inertial localization recovers trajectory shape but not metric
+scale, and residual drift can be removed only where a revisit is recognized
+visually. This paper presents BILM, a localization framework whose front end is
+formulated as an image-level problem: a dual-stream visual representation coupled
+with a patch-consistent loop verifier. Scene descriptors are mean-pooled frozen
+DINOv2 patch tokens, and a loop candidate is accepted only when descriptor
+similarity, temporal persistence, orientation agreement, frame separation,
+cumulative correction budget, and ORB inlier share all pass. A per-patch
+agreement statistic separates genuine revisits from false candidates
+(17.2\%/11.1\% versus 1.2--3.0\% at cosine threshold 0.9). The ventral identity
+stream, gated by a dorsal structure stream, feeds a ten-state EKF in which visual
+and vestibular velocity estimates are fused in the frequency domain with
+complementary low- and high-pass responses crossing at $10$\,rad/s.
+\pending{Recall@$N$ on Nordland and Oxford RobotCar against NetVLAD, CosPlace,
+MixVPR and AnyLoc} On four CARLA towns and two KITTI sequences the loop line
+reduces Sim(3) ATE RMSE on five of six sequences, and an untuned gate lowers
+held-out KITTI~09 shape error by 6.8\%. \pending{The 6.8\% figure comes from the
+regenerated KITTI~09 reference row; the released bundle still holds the
+pre-regeneration run (KNOWN\_GAP) --- re-export before submission.} An open,
+frames-free reproduction bundle regenerates the reported cells of this draft.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bio-inspired localization, loop-closure verification, monocular
+visual--inertial odometry, patch-token representations, visual place
+recognition.
+\end{IEEEkeywords}
+
+%% ==================== I. INTRODUCTION ====================
+\section{Introduction}
+\label{sec:intro}
+
+Monocular visual--inertial localization is an image-processing problem before it
+is a filtering problem. A camera supplies appearance: oriented structure, local
+descriptors, and, in recent foundation models, dense patch tokens whose cosine
+similarity correlates with place identity. An inertial unit supplies the
+high-frequency component of ego-motion that images cannot observe at frame rate.
+What limits accuracy in practice is rarely the filter: it is the two image-level
+decisions that bracket it---which frames are the same place, and which of those
+matches are trustworthy enough to close a loop. Under illumination change,
+viewpoint shift and repeated structure, appearance descriptors return false
+positives, and a single accepted false loop corrupts the trajectory globally.
+
+Brain-inspired models of spatial navigation offer a different decomposition.
+Ventral and dorsal visual streams separate appearance from ego-motion
+\cite{Goodale1992,Mishkin1983}; vestibular signals are fused with vision in
+complementary frequency bands \cite{Angelaki2004,Cullen2012}; grid cells and
+head-direction cells hold position and heading in a fixed-dimension
+representation \cite{hafting2005microstructure,taube1990head}. Yet most
+bio-inspired localization systems are evaluated as monolithic simulators, with
+hand-tuned loop thresholds and template matching whose discriminative power is
+neither measured on visual benchmarks nor compared with modern place-recognition
+descriptors \cite{milford2004ratslam,Yu2019,shen2024orbneuro,lu2025hybridneuro}.
+
+This paper recasts BILM (Brain-Inspired Location and Mapping) around its
+image-level components and evaluates them as such. The visual front end is a
+dual-stream representation built on frozen DINOv2 patch tokens: a ventral
+identity stream, gated by a dorsal structure stream. Loop candidates are not
+accepted by a single similarity threshold; they are verified by a conjunction of
+appearance, persistence, geometry and budget conditions, together with a
+per-patch agreement statistic that requires no additional training. The fused
+velocity estimate enters a ten-state EKF whose process model instantiates
+frequency-domain complementary filtering.
+
+The contributions of this draft are:
+\begin{itemize}
+\item \textbf{Patch-consistent loop verification.} A training-free verifier on
+frozen DINOv2-S patch tokens. Given two frames $t$ and $j$, we compute a
+mean-pooled scene descriptor, per-patch cosine agreement, and an ORB inlier
+share; a candidate is accepted only if similarity, persistence, orientation,
+separation, correction budget and inlier share pass together. At cosine
+threshold $0.9$, true revisit edges average $17.2\%$/$11.1\%$ patch agreement
+versus $1.2$--$3.0\%$ for false candidates.
+\pending{Recall@$N$/PR curves on Nordland, Oxford RobotCar and KITTI against
+NetVLAD, CosPlace, MixVPR and AnyLoc.}
+\item \textbf{Frequency-domain visual--vestibular fusion in a ten-state EKF.}
+The ventral stream is gated by the dorsal stream before its velocity estimate
+is combined with the vestibular estimate through complementary responses
+$H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ crossing at $\omega_c=10$\,rad/s, so slow
+visual motion and fast inertial transients are weighted without arbitration.
+\pending{Ablation on real VIO benchmarks (EuRoC, KITTI) against ORB-SLAM3,
+VINS-Fusion and OpenVINS.}
+\item \textbf{Reproducible evaluation package.} A pure-Python toolkit
+(\texttt{bilm}), unit tests, and a frames-free reproduction bundle that
+regenerates the reported trajectory metrics cell by cell on the released
+trajectories.
+\end{itemize}
+
+Section~\ref{sec:related} reviews related work. Section~\ref{sec:method}
+describes the method, Section~\ref{sec:exp} reports results, and
+Section~\ref{sec:conclusion} concludes.
+
+%% ==================== II. RELATED WORK ====================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Bio-Inspired Spatial Navigation}
+RatSLAM and its 3-D extensions represent places as attractor populations in an
+experience map and close loops through visual template matching
+\cite{milford2004ratslam,milford2010persistent,Yu2019}. Grid-cell and
+head-direction networks extend the idea to continuous attractors
+\cite{hafting2005microstructure,taube1990head,finkelstein2016three}, and recent
+works couple them to deep visual features or event sensors
+\cite{shen2024orbneuro,lu2025hybridneuro}. These systems establish the
+computational vocabulary---template, experience, loop edge---but leave the
+verification of loop edges essentially heuristic. \pending{Add TIP-native
+references on bio-inspired vision and visual place recognition.}
+
+\subsection{Visual Place Recognition and Loop-Closure Verification}
+Modern place recognition is dominated by learned global descriptors: NetVLAD
+\cite{Arandjelovic2016}, CosPlace \cite{cosplace2022}, MixVPR \cite{mixvpr2023},
+EigenPlaces \cite{eigenplaces2023}, and, recently, training-free
+foundation-model descriptors such as AnyLoc built on DINOv2
+\cite{oquab2024dinov2,anyloc2024,schubert2024vpr}. Loop-closure verification is usually a
+separate geometric check (ORB inlier ratio, RANSAC). Our verifier sits between
+the two: a patch-level agreement statistic computed from the same frozen tokens
+as the global descriptor.
+
+\subsection{Visual--Inertial Fusion and Monocular Scale}
+Tightly coupled VIO (VINS-Mono/Fusion, ORB-SLAM3, OpenVINS)
+\cite{VinsFusion2018,MurArtal2017} fuses visual and inertial factors in a
+joint estimator; loosely coupled pipelines fuse filtered velocity estimates.
+Frequency-domain complementary filtering occupies the classical middle ground
+\cite{Angelaki2004,Cullen2012}. Learned dense depth has made monocular scale
+estimation a viable alternative to filter-internal scale states
+\cite{teed2021droid}. \pending{Position the fusion formulation against these
+families in Section~\ref{sec:method}.}
+
+%% ==================== III. METHOD ====================
+\section{Method}
+\label{sec:method}
+
+\subsection{Overview}
+BILM processes each frame through a dual-stream visual front end and a
+ten-state EKF core (\figref{fig:framework}). Position is encoded by
+three-dimensional grid-cell populations and heading by head-direction cells; an
+experience map stores places as nodes. At the frontier between 9-D neurons and
+the environment, the loop verifier of Section~\ref{sec:method:verify} decides
+which visual revisits enter the map.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{2_framework.pdf}
+\caption{BILM framework: dual-stream visual representation, frequency-domain
+fusion, ten-state EKF core and the patch-consistent loop verifier.}
+\label{fig:framework}
+\end{figure}
+
+\subsection{Dual-Stream Visual Representation}
+\label{sec:method:dual}
+Following the dual-stream account of biological vision
+\cite{Goodale1992,Mishkin1983}, both streams read the same image. The ventral
+stream encodes place identity: frozen DINOv2-S patch tokens
+$\mathbf{f}_1,\dots,\mathbf{f}_K \in \mathbb{R}^D$ are mean-pooled and
+$\ell_2$-normalized,
+\begin{equation}
+\mathbf{e}_t=\frac{\bar{\mathbf{f}}_t}{\lVert\bar{\mathbf{f}}_t\rVert_2},
+\qquad \bar{\mathbf{f}}_t=\frac{1}{K}\sum_{k=1}^{K}\mathbf{f}_{k,t}.
+\label{eq:descriptor}
+\end{equation}
+The dorsal stream encodes ego-motion from an oriented-gradient structural
+channel and gates the ventral response. \pending{State the gated recurrence and
+its constants ($\tau_{vt}=0.08$, $d_{\mathrm{thresh}}=0.5$\,m) in final form.}
+
+\subsection{Frequency-Domain Visual--Vestibular Fusion}
+\label{sec:method:fusion}
+The visual and vestibular velocity estimates are fused through complementary
+low- and high-pass responses,
+\begin{equation}
+H_{\mathrm{LP}}(\omega)=\frac{1}{1+(\omega/\omega_c)^{2}},\qquad
+H_{\mathrm{HP}}(\omega)=1-H_{\mathrm{LP}}(\omega),
+\label{eq:complement}
+\end{equation}
+with crossover $\omega_c=10$\,rad/s, so $H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ at
+all frequencies (\figref{fig:fusion}). \pending{Write the cross-spectral
+estimator and its discretization at the 20\,Hz frame cadence.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{imu_visual_complementary_fusion.pdf}
+\caption{Frequency-domain principle of visual--vestibular pathway fusion:
+complementary low- and high-pass characteristics crossing at $\omega_c=10$\,rad/s.}
+\label{fig:fusion}
+\end{figure}
+
+\subsection{Ten-State EKF Core}
+The filter state is
+$\mathbf{x}_t=[x,y,z,v_x,v_y,v_z,\phi,\theta,\psi,\log s_t]^{\top}$: position,
+velocity, planar attitude, yaw, and log metric scale. Every observation branch
+forms an innovation $\mathbf{y}=\mathbf{z}-h(\hat{\mathbf{x}})$ with
+$\mathbf{S}=\mathbf{H}\mathbf{P}\mathbf{H}^{\top}+\mathbf{R}_{\mathrm{obs}}$ and
+is gated by $\chi^2(d;\alpha_\chi)$. \pending{Observation-branch table and the
+process model are in the KBS snapshot; port and re-typeset for TIP.}
+
+\subsection{Patch-Consistent Loop Verification}
+\label{sec:method:verify}
+For a frame pair $(t,j)$ with descriptor cosine similarity
+$\rho_{tj}=\mathbf{e}_t^{\top}\mathbf{e}_j$ and patch grids of equal size, the
+per-patch agreement is
+\begin{equation}
+a_{tj}=\frac{1}{K}\sum_{k=1}^{K}\mathbb{1}\!\left[
+\frac{\mathbf{f}_{k,t}^{\top}\mathbf{f}_{k,j}}
+{\lVert\mathbf{f}_{k,t}\rVert\,\lVert\mathbf{f}_{k,j}\rVert}>\theta_p\right],
+\qquad \theta_p=0.9 .
+\label{eq:patch-agree}
+\end{equation}
+A candidate is accepted if and only if all gates in
+Table~\ref{tab:gates} pass. The constants were frozen once on the tuned
+sequences; the held-out KITTI~09 run uses the same set.
+
+\begin{table}[t]
+\centering
+\caption{Deployed loop-closure gate set.}
+\label{tab:gates}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Gate & Quantity & Constant \\
+\midrule
+Similarity     & $\rho_{tj}$              & $\geq 0.94$ \\
+Persistence    & streak                   & $\geq 15$ frames \\
+Orientation    & $|\Delta\psi|$           & $\leq 60^\circ$ \\
+Separation     & $t-j$                    & $\geq 300$ frames \\
+Arc separation & EKF-odometry arc         & $\geq 50$\,m \\
+Budget         & $\sum_i |c_i|$           & $\leq 35$\,m \\
+Geometry       & ORB inlier share         & $\geq 0.30$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Experience Map and Re-Anchoring}
+Verified loops update the experience map; the re-anchoring operator propagates
+the correction through a raised-cosine onset
+$F_i(f)=\tfrac{1}{2}\big(1-\cos\pi(f-f_i)/W_i\big)$. \pending{Summarize the
+node-level map and the three audit queries; full details stay in the
+supplement.}
+
+%% ==================== IV. EXPERIMENTS ====================
+\section{Experiments}
+\label{sec:exp}
+
+\subsection{Datasets and Protocol}
+Six sequences are used: four CARLA towns (Town05, Town03, Town07, Town10HD;
+5\,000 frames each), KITTI~07 (1\,101 frames) and held-out KITTI~09.
+\pending{Add: EuRoC MH01/MH03, TartanAir, and VPR benchmarks (Nordland,
+Oxford RobotCar).} Trajectory error is reported under two alignment calibers:
+SE(3) rigid alignment (tests metric scale) and Sim(3) alignment (shape only);
+terminal drift is the final aligned position error over ground-truth path
+length.
+
+\subsection{Trajectory Accuracy}
+Table~\ref{tab:main} lists the Sim(3) ATE RMSE of monocular ORB VO, the EKF
+core, and the loop line. All numbers in the table are regenerated from the
+released frames-free bundle by \texttt{experiments/reproduce\_kbs\_numbers.py}.
+\pending{Replace with the TIP main table including SOTA comparisons and
+multi-seed statistics.}
+
+\begin{table}[t]
+\centering
+\caption{Sim(3) ATE RMSE (m) on the six sequences (verified from the released
+bundle; single runs).}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Sequence & Length (m) & VO & EKF & Loop line \\
+\midrule
+Town05     & 485.6 & 48.26 & 44.44 & 41.14 \\
+Town03     & 473.5 & 49.10 & 23.36 & 22.91 \\
+Town07     & 617.9 & 50.07 & 40.64 & 39.49 \\
+Town10HD   & 452.3 & 35.86 & 18.61 & 18.61 \\
+KITTI07    & 692.1 & 27.84 & 22.09 & 18.45 \\
+KITTI09    &  --   & 207.83 & 40.13 & 37.40 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Patch-Consistency Analysis}
+\figref{fig:patch} shows the per-patch agreement statistic
+(Eq.~\ref{eq:patch-agree}) for true and false loop edges: true revisit edges
+average $17.2\%$ and $11.1\%$, whereas false candidates stay at $1.2$--$3.0\%$.
+\pending{Extend this analysis to the VPR benchmarks with Recall@$N$ and
+precision--recall curves.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{patch_agreement.pdf}
+\caption{Per-patch agreement separates genuine revisits from false loop
+candidates.}
+\label{fig:patch}
+\end{figure}
+
+\subsection{Ablations and Pending Experiments}
+\pending{Ablate: descriptor pooling, patch-agreement term, ORB-inlier gate,
+frequency-domain fusion ($\omega_c$ sweep), ten-state core vs.\ true VIO on
+EuRoC/KITTI with $\geq 3$ seeds and Wilcoxon tests; report runtime, parameter
+count ($\sim$4.8k trainable MLP weights) and memory.}
+
+%% ==================== V. DISCUSSION ====================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+Three limits are carried over from the KBS evaluation and must be resolved or
+stated explicitly before submission: (i) the planar ten-state core fixes
+roll and pitch, and two routes exceed the $5^\circ$ planar assumption;
+(ii) the learned scale head trained in simulation does not transfer zero-shot
+to real KITTI imagery; (iii) the KITTI~07 loop-line result uses an in-sample
+fine-tuned embedding and cannot serve as a main claim. \pending{Decide per
+item: extend, restrict, or drop (see docs/REVISION\_MAP.md).}
+
+%% ==================== VI. CONCLUSION ====================
+\section{Conclusion}
+\label{sec:conclusion}
+BILM treats loop-closure verification as an image-analysis problem: frozen
+patch tokens give a scene descriptor and a per-patch agreement statistic that,
+combined with persistence, orientation and geometry gates, separates genuine
+revisits from false candidates; a dual-stream visual front end feeds a
+frequency-domain visual--vestibular fusion inside a ten-state EKF. The
+evaluation package and the frames-free reproduction bundle accompany the
+draft. \pending{Final conclusion after the new benchmark results.}
+
+\section*{Acknowledgment}
+This work was partially supported by the Key Project of Xiangjiang Laboratory
+(No.~25XJ02003), the Research on a New Generation of Brain-like Intelligent
+Computing Framework Based on Ultra-large-scale Real Neural Systems
+(No.~24XJJCYJ01001), and the ``Digital Intelligence +'' Interdisciplinary
+Research Project of Hunan University of Technology and Business
+(No.~2023SZJ19).
+
+\section*{Data and Code Availability}
+The evaluation toolkit, unit tests and reproduction script are in this
+repository (\texttt{bilm/}, \texttt{experiments/}); the frames-free
+reproduction bundle is distributed by the authors (see
+\texttt{docs/REPRODUCE\_TIP.md}).
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

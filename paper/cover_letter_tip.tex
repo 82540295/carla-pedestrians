@@ -1,0 +1,49 @@
+%% Cover letter draft for IEEE Transactions on Image Processing (working draft)
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{parskip}
+\usepackage{xcolor}
+\newcommand{\pending}[1]{\textcolor{red}{[TBD: #1]}}
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{flushright}
+\pending{Date}\\
+Changsha, China
+\end{flushright}
+
+\noindent Dear Editor-in-Chief,
+
+We are pleased to submit our manuscript entitled \textbf{``BILM: Dual-Stream
+Visual--Vestibular Fusion and Patch-Consistent Loop Verification for
+Resource-Constrained Monocular Localization''} for consideration as a regular
+paper in \emph{IEEE Transactions on Image Processing}.
+
+The paper addresses loop-closure verification and visual--inertial fusion as
+image-level problems. Our main contributions are: (i) a training-free,
+patch-consistent loop verifier built on frozen DINOv2 patch tokens, which
+separates genuine revisits from false loop candidates through descriptor
+similarity, per-patch agreement, persistence, orientation and geometry gates;
+(ii) a dual-stream visual representation fused with vestibular measurements in
+the frequency domain inside a ten-state EKF; and (iii) an open evaluation package
+with a frames-free reproduction bundle. \pending{Add the headline VPR and VIO
+benchmark numbers once the new experiments are complete.}
+
+This manuscript is original, has not been published previously, and is not under
+consideration for publication elsewhere. \pending{State the relation to / status
+of the Knowledge-Based Systems submission explicitly if required by the editor.}
+All authors have approved the submission and declare no conflict of interest.
+
+\pending{Suggested reviewers: ...}
+
+Thank you for your consideration.
+
+\vspace{1em}
+\noindent Sincerely,\\
+Haidong Wang (corresponding author), on behalf of all authors\\
+School of Artificial Intelligence and Robotics,\\
+Hunan University of Technology and Business, Changsha 410205, China\\
+E-mail: open@hutb.edu.cn
+
+\end{document}

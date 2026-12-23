@@ -1,0 +1,1530 @@
+{
+  "data_root": "D:\\bilm_tip\\assets\\repro_assets\\datasets",
+  "backup_root": "D:\\bilm_tip\\assets\\repro_assets\\baselines\\_p11_backup_20261014",
+  "summary": {
+    "PASS": 190,
+    "FAIL": 0,
+    "SKIP": 6,
+    "KNOWN_GAP": 20
+  },
+  "known_bundle_gaps": {
+    "Town05Data_IMU_Fusion/NLM-fullsystem": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)",
+    "KITTI09Data_IMU_Fusion/VO": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)",
+    "KITTI09Data_IMU_Fusion/EKF": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive",
+    "KITTI09Data_IMU_Fusion/NLM-loopline": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+  },
+  "checks": [
+    {
+      "id": "dataset/Town05Data_IMU_Fusion/frames",
+      "status": "PASS",
+      "got": 5000,
+      "expected": 5000,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town05Data_IMU_Fusion/gt_len_m",
+      "status": "PASS",
+      "got": 485.6,
+      "expected": 485.6,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 41.14,
+      "expected": 41.14,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 14.3,
+      "expected": 14.3,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 44.44,
+      "expected": 44.44,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 13.26,
+      "expected": 13.26,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 48.26,
+      "expected": 48.26,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 24.16,
+      "expected": 24.16,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/nodes",
+      "status": "PASS",
+      "got": 175,
+      "expected": 175,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/templates",
+      "status": "PASS",
+      "got": 175,
+      "expected": 175,
+      "detail": ""
+    },
+    {
+      "id": "table/Town05Data_IMU_Fusion/loop_edges",
+      "status": "PASS",
+      "got": 7,
+      "expected": 7,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town03Data_IMU_Fusion/frames",
+      "status": "PASS",
+      "got": 5000,
+      "expected": 5000,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town03Data_IMU_Fusion/gt_len_m",
+      "status": "PASS",
+      "got": 473.5,
+      "expected": 473.5,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 22.91,
+      "expected": 22.91,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 5.03,
+      "expected": 5.03,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 23.36,
+      "expected": 23.36,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 5.14,
+      "expected": 5.14,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 49.1,
+      "expected": 49.1,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 17.59,
+      "expected": 17.59,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/nodes",
+      "status": "PASS",
+      "got": 91,
+      "expected": 91,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/templates",
+      "status": "PASS",
+      "got": 91,
+      "expected": 91,
+      "detail": ""
+    },
+    {
+      "id": "table/Town03Data_IMU_Fusion/loop_edges",
+      "status": "PASS",
+      "got": 7,
+      "expected": 7,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town07Data_IMU_Fusion/frames",
+      "status": "PASS",
+      "got": 5000,
+      "expected": 5000,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town07Data_IMU_Fusion/gt_len_m",
+      "status": "PASS",
+      "got": 617.9,
+      "expected": 617.9,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 39.49,
+      "expected": 39.49,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 13.17,
+      "expected": 13.17,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 40.64,
+      "expected": 40.64,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 12.82,
+      "expected": 12.82,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 50.07,
+      "expected": 50.07,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 14.35,
+      "expected": 14.35,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/nodes",
+      "status": "PASS",
+      "got": 270,
+      "expected": 270,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/templates",
+      "status": "PASS",
+      "got": 270,
+      "expected": 270,
+      "detail": ""
+    },
+    {
+      "id": "table/Town07Data_IMU_Fusion/loop_edges",
+      "status": "PASS",
+      "got": 7,
+      "expected": 7,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town10HDData_IMU_Fusion/frames",
+      "status": "PASS",
+      "got": 5000,
+      "expected": 5000,
+      "detail": ""
+    },
+    {
+      "id": "dataset/Town10HDData_IMU_Fusion/gt_len_m",
+      "status": "PASS",
+      "got": 452.3,
+      "expected": 452.3,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 18.61,
+      "expected": 18.61,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 1.57,
+      "expected": 1.57,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 18.61,
+      "expected": 18.61,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 1.57,
+      "expected": 1.57,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 35.86,
+      "expected": 35.86,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 15.58,
+      "expected": 15.58,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/nodes",
+      "status": "PASS",
+      "got": 481,
+      "expected": 481,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/templates",
+      "status": "PASS",
+      "got": 481,
+      "expected": 481,
+      "detail": ""
+    },
+    {
+      "id": "table/Town10HDData_IMU_Fusion/loop_edges",
+      "status": "PASS",
+      "got": 1,
+      "expected": 1,
+      "detail": ""
+    },
+    {
+      "id": "dataset/KITTI07Data_IMU_Fusion/frames",
+      "status": "PASS",
+      "got": 1101,
+      "expected": 1101,
+      "detail": ""
+    },
+    {
+      "id": "dataset/KITTI07Data_IMU_Fusion/gt_len_m",
+      "status": "PASS",
+      "got": 692.1,
+      "expected": 692.1,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 18.45,
+      "expected": 18.45,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 9.71,
+      "expected": 9.71,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 22.09,
+      "expected": 22.09,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 8.33,
+      "expected": 8.33,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 27.84,
+      "expected": 27.84,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 9.86,
+      "expected": 9.86,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/nodes",
+      "status": "PASS",
+      "got": 964,
+      "expected": 964,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/templates",
+      "status": "PASS",
+      "got": 964,
+      "expected": 964,
+      "detail": ""
+    },
+    {
+      "id": "table/KITTI07Data_IMU_Fusion/loop_edges",
+      "status": "PASS",
+      "got": 11,
+      "expected": 11,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/VO/se3_rmse",
+      "status": "PASS",
+      "got": 53.86,
+      "expected": 53.86,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/VO/se3_drift",
+      "status": "PASS",
+      "got": 16.34,
+      "expected": 16.34,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 48.26,
+      "expected": 48.26,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 24.16,
+      "expected": 24.16,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/VO/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.5497,
+      "expected": 1.5497,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF/se3_rmse",
+      "status": "PASS",
+      "got": 49.4,
+      "expected": 49.4,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF/se3_drift",
+      "status": "PASS",
+      "got": 10.43,
+      "expected": 10.43,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 44.44,
+      "expected": 44.44,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 13.26,
+      "expected": 13.26,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.4459,
+      "expected": 1.4459,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF+scale/se3_rmse",
+      "status": "PASS",
+      "got": 33.26,
+      "expected": 33.26,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF+scale/se3_drift",
+      "status": "PASS",
+      "got": 4.39,
+      "expected": 4.39,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF+scale/sim3_rmse",
+      "status": "PASS",
+      "got": 20.1,
+      "expected": 20.1,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF+scale/sim3_drift",
+      "status": "PASS",
+      "got": 4.66,
+      "expected": 4.66,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/EKF+scale/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.4913,
+      "expected": 1.4913,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-loopline/se3_rmse",
+      "status": "PASS",
+      "got": 46.37,
+      "expected": 46.37,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-loopline/se3_drift",
+      "status": "PASS",
+      "got": 11.26,
+      "expected": 11.26,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 41.14,
+      "expected": 41.14,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 14.3,
+      "expected": 14.3,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.4229,
+      "expected": 1.4229,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/se3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 46.37,
+      "expected": 32.67,
+      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/se3_drift",
+      "status": "KNOWN_GAP",
+      "got": 11.26,
+      "expected": 4.51,
+      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/sim3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 41.14,
+      "expected": 18.07,
+      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/sim3_drift",
+      "status": "KNOWN_GAP",
+      "got": 14.3,
+      "expected": 4.58,
+      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/NLM-fullsystem/sim3_fitted_scale",
+      "status": "KNOWN_GAP",
+      "got": 1.4229,
+      "expected": 1.5069,
+      "detail": "bundle holds a copy of the loop-line run; the full-system trajectory is carried from the original run tree (REPRODUCE.md, asset-bundle coverage table)"
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/ORB-only/se3_rmse",
+      "status": "PASS",
+      "got": 49.58,
+      "expected": 49.58,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/ORB-only/se3_drift",
+      "status": "PASS",
+      "got": 10.39,
+      "expected": 10.39,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/ORB-only/sim3_rmse",
+      "status": "PASS",
+      "got": 44.72,
+      "expected": 44.72,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/ORB-only/sim3_drift",
+      "status": "PASS",
+      "got": 13.18,
+      "expected": 13.18,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town05Data_IMU_Fusion/ORB-only/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.4421,
+      "expected": 1.4421,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/VO/se3_rmse",
+      "status": "PASS",
+      "got": 49.15,
+      "expected": 49.15,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/VO/se3_drift",
+      "status": "PASS",
+      "got": 17.2,
+      "expected": 17.2,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 49.1,
+      "expected": 49.1,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 17.59,
+      "expected": 17.59,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/VO/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.9496,
+      "expected": 0.9496,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF/se3_rmse",
+      "status": "PASS",
+      "got": 23.53,
+      "expected": 23.53,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF/se3_drift",
+      "status": "PASS",
+      "got": 5.03,
+      "expected": 5.03,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 23.36,
+      "expected": 23.36,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 5.14,
+      "expected": 5.14,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.9566,
+      "expected": 0.9566,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF+scale/se3_rmse",
+      "status": "PASS",
+      "got": 17.47,
+      "expected": 17.47,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF+scale/se3_drift",
+      "status": "PASS",
+      "got": 0.59,
+      "expected": 0.59,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF+scale/sim3_rmse",
+      "status": "PASS",
+      "got": 16.07,
+      "expected": 16.07,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF+scale/sim3_drift",
+      "status": "PASS",
+      "got": 3.44,
+      "expected": 3.44,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/EKF+scale/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.1193,
+      "expected": 1.1193,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-loopline/se3_rmse",
+      "status": "PASS",
+      "got": 23.05,
+      "expected": 23.05,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-loopline/se3_drift",
+      "status": "PASS",
+      "got": 4.98,
+      "expected": 4.98,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 22.91,
+      "expected": 22.91,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 5.03,
+      "expected": 5.03,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.9617,
+      "expected": 0.9617,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-fullsystem/se3_rmse",
+      "status": "PASS",
+      "got": 17.31,
+      "expected": 17.31,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-fullsystem/se3_drift",
+      "status": "PASS",
+      "got": 0.24,
+      "expected": 0.24,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-fullsystem/sim3_rmse",
+      "status": "PASS",
+      "got": 15.31,
+      "expected": 15.31,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-fullsystem/sim3_drift",
+      "status": "PASS",
+      "got": 4.11,
+      "expected": 4.11,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/NLM-fullsystem/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.1433,
+      "expected": 1.1433,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/ORB-only/se3_rmse",
+      "status": "PASS",
+      "got": 23.05,
+      "expected": 23.05,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/ORB-only/se3_drift",
+      "status": "PASS",
+      "got": 4.98,
+      "expected": 4.98,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/ORB-only/sim3_rmse",
+      "status": "PASS",
+      "got": 22.91,
+      "expected": 22.91,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/ORB-only/sim3_drift",
+      "status": "PASS",
+      "got": 5.03,
+      "expected": 5.03,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town03Data_IMU_Fusion/ORB-only/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.9617,
+      "expected": 0.9617,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/VO/se3_rmse",
+      "status": "PASS",
+      "got": 50.13,
+      "expected": 50.13,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/VO/se3_drift",
+      "status": "PASS",
+      "got": 14.83,
+      "expected": 14.83,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 50.07,
+      "expected": 50.07,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 14.35,
+      "expected": 14.35,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/VO/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.9501,
+      "expected": 0.9501,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF/se3_rmse",
+      "status": "PASS",
+      "got": 42.85,
+      "expected": 42.85,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF/se3_drift",
+      "status": "PASS",
+      "got": 17.43,
+      "expected": 17.43,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 40.64,
+      "expected": 40.64,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 12.82,
+      "expected": 12.82,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.8032,
+      "expected": 0.8032,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF+scale/se3_rmse",
+      "status": "PASS",
+      "got": 29.21,
+      "expected": 29.21,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF+scale/se3_drift",
+      "status": "PASS",
+      "got": 13.92,
+      "expected": 13.92,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF+scale/sim3_rmse",
+      "status": "PASS",
+      "got": 27.9,
+      "expected": 27.9,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF+scale/sim3_drift",
+      "status": "PASS",
+      "got": 11.57,
+      "expected": 11.57,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/EKF+scale/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.879,
+      "expected": 0.879,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-loopline/se3_rmse",
+      "status": "PASS",
+      "got": 42.87,
+      "expected": 42.87,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-loopline/se3_drift",
+      "status": "PASS",
+      "got": 18.86,
+      "expected": 18.86,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 39.49,
+      "expected": 39.49,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 13.17,
+      "expected": 13.17,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.7715,
+      "expected": 0.7715,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-fullsystem/se3_rmse",
+      "status": "PASS",
+      "got": 31.51,
+      "expected": 31.51,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-fullsystem/se3_drift",
+      "status": "PASS",
+      "got": 15.22,
+      "expected": 15.22,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-fullsystem/sim3_rmse",
+      "status": "PASS",
+      "got": 28.75,
+      "expected": 28.75,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-fullsystem/sim3_drift",
+      "status": "PASS",
+      "got": 11.65,
+      "expected": 11.65,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/NLM-fullsystem/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.8289,
+      "expected": 0.8289,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/ORB-only/se3_rmse",
+      "status": "PASS",
+      "got": 41.87,
+      "expected": 41.87,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/ORB-only/se3_drift",
+      "status": "PASS",
+      "got": 17.55,
+      "expected": 17.55,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/ORB-only/sim3_rmse",
+      "status": "PASS",
+      "got": 39.99,
+      "expected": 39.99,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/ORB-only/sim3_drift",
+      "status": "PASS",
+      "got": 13.28,
+      "expected": 13.28,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town07Data_IMU_Fusion/ORB-only/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.8188,
+      "expected": 0.8188,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/VO/se3_rmse",
+      "status": "PASS",
+      "got": 58.04,
+      "expected": 58.04,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/VO/se3_drift",
+      "status": "PASS",
+      "got": 16.63,
+      "expected": 16.63,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 35.86,
+      "expected": 35.86,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 15.58,
+      "expected": 15.58,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/VO/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.9393,
+      "expected": 1.9393,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF/se3_rmse",
+      "status": "PASS",
+      "got": 57.38,
+      "expected": 57.38,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF/se3_drift",
+      "status": "PASS",
+      "got": 19.0,
+      "expected": 19.0,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 18.61,
+      "expected": 18.61,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 1.57,
+      "expected": 1.57,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.6461,
+      "expected": 0.6461,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF+scale/se3_rmse",
+      "status": "PASS",
+      "got": 49.89,
+      "expected": 49.89,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF+scale/se3_drift",
+      "status": "PASS",
+      "got": 13.4,
+      "expected": 13.4,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF+scale/sim3_rmse",
+      "status": "PASS",
+      "got": 14.44,
+      "expected": 14.44,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF+scale/sim3_drift",
+      "status": "PASS",
+      "got": 2.92,
+      "expected": 2.92,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/EKF+scale/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.918,
+      "expected": 1.918,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-loopline/se3_rmse",
+      "status": "PASS",
+      "got": 57.38,
+      "expected": 57.38,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-loopline/se3_drift",
+      "status": "PASS",
+      "got": 19.01,
+      "expected": 19.01,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 18.61,
+      "expected": 18.61,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 1.57,
+      "expected": 1.57,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.646,
+      "expected": 0.646,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-fullsystem/se3_rmse",
+      "status": "PASS",
+      "got": 49.88,
+      "expected": 49.88,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-fullsystem/se3_drift",
+      "status": "PASS",
+      "got": 13.4,
+      "expected": 13.4,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-fullsystem/sim3_rmse",
+      "status": "PASS",
+      "got": 14.44,
+      "expected": 14.44,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-fullsystem/sim3_drift",
+      "status": "PASS",
+      "got": 2.92,
+      "expected": 2.92,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/NLM-fullsystem/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 1.9179,
+      "expected": 1.9179,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/ORB-only/se3_rmse",
+      "status": "PASS",
+      "got": 57.38,
+      "expected": 57.38,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/ORB-only/se3_drift",
+      "status": "PASS",
+      "got": 19.01,
+      "expected": 19.01,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/ORB-only/sim3_rmse",
+      "status": "PASS",
+      "got": 18.61,
+      "expected": 18.61,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/ORB-only/sim3_drift",
+      "status": "PASS",
+      "got": 1.57,
+      "expected": 1.57,
+      "detail": ""
+    },
+    {
+      "id": "metrics/Town10HDData_IMU_Fusion/ORB-only/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.646,
+      "expected": 0.646,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/VO/se3_rmse",
+      "status": "PASS",
+      "got": 38.35,
+      "expected": 38.35,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/VO/se3_drift",
+      "status": "PASS",
+      "got": 13.74,
+      "expected": 13.74,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "PASS",
+      "got": 27.84,
+      "expected": 27.84,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/VO/sim3_drift",
+      "status": "PASS",
+      "got": 9.86,
+      "expected": 9.86,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/VO/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.7668,
+      "expected": 0.7668,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/EKF/se3_rmse",
+      "status": "PASS",
+      "got": 30.45,
+      "expected": 30.45,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/EKF/se3_drift",
+      "status": "PASS",
+      "got": 11.21,
+      "expected": 11.21,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "PASS",
+      "got": 22.09,
+      "expected": 22.09,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "PASS",
+      "got": 8.33,
+      "expected": 8.33,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/EKF/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.8083,
+      "expected": 0.8083,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/NLM-loopline/se3_rmse",
+      "status": "PASS",
+      "got": 29.99,
+      "expected": 29.99,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/NLM-loopline/se3_drift",
+      "status": "PASS",
+      "got": 13.09,
+      "expected": 13.09,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "PASS",
+      "got": 18.45,
+      "expected": 18.45,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "PASS",
+      "got": 9.71,
+      "expected": 9.71,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.7905,
+      "expected": 0.7905,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/ORB-only/se3_rmse",
+      "status": "PASS",
+      "got": 29.82,
+      "expected": 29.82,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/ORB-only/se3_drift",
+      "status": "PASS",
+      "got": 11.74,
+      "expected": 11.74,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/ORB-only/sim3_rmse",
+      "status": "PASS",
+      "got": 21.45,
+      "expected": 21.45,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/ORB-only/sim3_drift",
+      "status": "PASS",
+      "got": 8.77,
+      "expected": 8.77,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI07Data_IMU_Fusion/ORB-only/sim3_fitted_scale",
+      "status": "PASS",
+      "got": 0.8103,
+      "expected": 0.8103,
+      "detail": ""
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/VO/se3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 211.74,
+      "expected": 212.5,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/VO/se3_drift",
+      "status": "KNOWN_GAP",
+      "got": 17.81,
+      "expected": 206.46,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/VO/sim3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 206.28,
+      "expected": 207.83,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/VO/sim3_drift",
+      "status": "KNOWN_GAP",
+      "got": 20.16,
+      "expected": 232.89,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/VO/sim3_fitted_scale",
+      "status": "KNOWN_GAP",
+      "got": 2.0551,
+      "expected": 1.9801,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive (note on the KITTI09 row of se3_metrics.json)"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/EKF/se3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 54.77,
+      "expected": 57.07,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/EKF/se3_drift",
+      "status": "KNOWN_GAP",
+      "got": 8.28,
+      "expected": 9.55,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/EKF/sim3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 42.34,
+      "expected": 40.13,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/EKF/sim3_drift",
+      "status": "KNOWN_GAP",
+      "got": 6.74,
+      "expected": 7.29,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/EKF/sim3_fitted_scale",
+      "status": "KNOWN_GAP",
+      "got": 1.1853,
+      "expected": 1.2228,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/se3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 54.63,
+      "expected": 57.42,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/se3_drift",
+      "status": "KNOWN_GAP",
+      "got": 8.28,
+      "expected": 9.98,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/sim3_rmse",
+      "status": "KNOWN_GAP",
+      "got": 42.37,
+      "expected": 37.4,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/sim3_drift",
+      "status": "KNOWN_GAP",
+      "got": 6.75,
+      "expected": 7.81,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "metrics/KITTI09Data_IMU_Fusion/NLM-loopline/sim3_fitted_scale",
+      "status": "KNOWN_GAP",
+      "got": 1.1836,
+      "expected": 1.2425,
+      "detail": "bundle holds the pre-2026-12-01 run; the reference row was regenerated from the raw drive"
+    },
+    {
+      "id": "closed_loop/terminal_final",
+      "status": "SKIP",
+      "got": null,
+      "expected": null,
+      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+    },
+    {
+      "id": "closed_loop/terminal_ekf",
+      "status": "SKIP",
+      "got": null,
+      "expected": null,
+      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+    },
+    {
+      "id": "closed_loop/terminal_pres2",
+      "status": "SKIP",
+      "got": null,
+      "expected": null,
+      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+    },
+    {
+      "id": "closed_loop/rmse_final",
+      "status": "SKIP",
+      "got": null,
+      "expected": null,
+      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+    },
+    {
+      "id": "closed_loop/rmse_ekf",
+      "status": "SKIP",
+      "got": null,
+      "expected": null,
+      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+    },
+    {
+      "id": "closed_loop/ratio",
+      "status": "SKIP",
+      "got": null,
+      "expected": null,
+      "detail": "artifact missing from the bundle: Town01Turnaround_IMU_Fusion\\fusion_pose.txt, Town01Turnaround_IMU_Fusion\\a_final\\exp_trajectory_preS2.txt"
+    }
+  ]
+}

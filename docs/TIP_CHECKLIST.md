@@ -1,0 +1,78 @@
+# TIP submission checklist (living document)
+
+Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially done.
+
+## A. Eligibility and compliance (settle first)
+
+- [ ] **Resolve the KBS submission status.** IEEE requires the manuscript not to be under
+      review elsewhere. Withdraw the KBS submission or wait for its decision before
+      submitting to TIP; treat the TIP version as a substantially extended work
+      (new contributions + new experiments, not a reformat).
+- [ ] Confirm authorship/affiliation and ORCID for all five authors in ScholarOne.
+- [ ] IEEE copyright form + AI-generated-content disclosure (IEEE policy).
+- [ ] No self-plagiarism / text overlap with the KBS preprint (run iThenticate before upload).
+- [ ] Data and code availability statement (draft is in `paper/bilm_tip.tex`).
+- [ ] Cover letter (draft: `paper/cover_letter_tip.tex`).
+
+## B. Format (IEEE TIP)
+
+- [x] IEEEtran journal class, two-column, 10 pt (`paper/bilm_tip.tex`, `IEEEtran.cls`/`IEEEtran.bst` in `paper/`).
+- [x] Abstract word count: 193 words (limit 250).
+- [x] Index Terms present (alphabetical).
+- [x] Compiles locally with pdflatex + bibtex, 0 warnings (4-page skeleton, 6.4 MB).
+- [ ] Final page count ≤ 14 pages including references (check against the current
+      Information for Authors page limit; overlength charges apply beyond it).
+- [ ] All `[TBD: ...]` markers removed (`grep -c '\\pending' paper/bilm_tip.tex` = 0).
+- [ ] Figure fonts legible at two-column width; quantitative figures dominate schematic ones.
+- [ ] References: cite recent TIP papers on VPR / depth / VIO; check citation style.
+- [ ] Remove the working-draft draft markers and the "working manuscript skeleton" footnote.
+
+## C. Positioning and claims
+
+- [x] Title re-framed around image-level contributions.
+- [x] "Structural rather than competitive" removed; three quantitative contributions listed.
+- [x] KBS-only artifacts removed from the manuscript (knowledge-layer headline, CRediT, highlights, response letter).
+- [ ] Every contribution bullet backed by a table/figure produced before submission:
+  - [ ] #1 patch-consistent verification → VPR benchmark table (Recall@N / PR curves).
+  - [ ] #2 frequency-domain fusion → ablation + real VIO comparison table.
+  - [ ] #3 reproducible package → reproduction report referenced in the Data availability section.
+- [ ] Claims carried from KBS cleaned per `docs/REVISION_MAP.md` §2 (closed-loop wording, in-sample KITTI 07, scale head).
+
+## D. Experiments to add (the bulk of the work)
+
+- [ ] **VPR benchmark**: Nordland, Oxford RobotCar (or Pittsburgh / St Lucia), KITTI —
+      compare descriptor against NetVLAD, CosPlace, MixVPR, EigenPlaces, AnyLoc-DINOv2;
+      report Recall@1/5/10, PR curves; include the patch-agreement verifier as
+      second-stage (precision/recall vs single-threshold cosine).
+- [ ] **Real VIO/SLAM comparison**: KITTI odometry (00/02/05/07/08/09), EuRoC (MH01/MH03) —
+      ORB-SLAM3, VINS-Mono/Fusion, OpenVINS, DROID-SLAM under the same protocol.
+- [ ] **Multi-seed statistics**: ≥3–5 seeds for every headline cell, mean±std, Wilcoxon
+      tests; state clearly what is single-run.
+- [ ] **Ablations**: dual-stream gating; patch-agreement term; ORB-inlier gate;
+      frequency crossover ω_c sweep; planar vs 6-DoF discussion.
+- [ ] **Efficiency**: parameters, FLOPs, CPU/GPU runtime per frame, memory.
+- [ ] **Scale head decision**: either retrain on real depth data (KITTI/DDAD) and compare
+      with Metric3D / ZoeDepth, or drop the scale claim and state it as a limitation.
+- [ ] **KITTI 09 6.8% claim**: re-export the post-2026-12-01 artifact so the released
+      bundle supports it (currently KNOWN_GAP, see `docs/REPRODUCE_TIP.md`).
+- [ ] **Re-export Town05 NLM-fullsystem** trajectory artifact (currently a loop-line copy).
+
+## E. Code and reproducibility (this workspace)
+
+- [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, CLI).
+- [x] 22 unit tests pass (`python -m unittest discover -s tests`).
+- [x] `experiments/reproduce_kbs_numbers.py`: PASS 190 / FAIL 0 / SKIP 6 / KNOWN_GAP 20.
+- [x] Frozen reference numbers copied to `experiments/reference/`.
+- [x] `legacy/` isolation; licence-encumbered modules removed from the tip branch.
+- [x] `pyproject.toml`, `requirements.txt`, `docs/REPRODUCE_TIP.md`, new `README.md`.
+- [ ] CI: LaTeX compile of `paper/bilm_tip.tex` + `python -m unittest` on push.
+- [ ] New experiment harness for D (VPR adapters, baseline wrappers, multi-seed runner).
+- [ ] Data-availability text finalised (bundle URL / request procedure).
+
+## F. Pre-submission checklist (fill on the final PDF)
+
+- [ ] `grep -c pending paper/bilm_tip.tex` = 0; all tables/figures referenced.
+- [ ] Abstract ≤ 250 words; Index Terms; corresponding author e-mail.
+- [ ] Page limit; no overfull boxes; figures embedded, fonts not garbled.
+- [ ] Similarity check; cover letter; suggested reviewers.
+- [ ] `experiments/reproduce_report.json` regenerated with the final bundle.

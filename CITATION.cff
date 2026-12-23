@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the manuscript below."
-title: "NeuroLocMap: Brain-Inspired 4-DoF Localization-Mapping with Hippocampal--Entorhinal Spatial Representations"
+title: "BILM: Dual-Stream Visual-Vestibular Fusion and Patch-Consistent Loop Verification for Resource-Constrained Monocular Localization"
 type: software
 authors:
   - family-names: "Wang"
     given-names: "Haidong"
-    affiliation: "Hunan University of Technology and Business"
+    affiliation: "Hunan University of Technology and Business; Xiangjiang Laboratory"
   - family-names: "Yang"
     given-names: "Rongbo"
     affiliation: "Hunan University of Technology and Business"
@@ -18,13 +18,15 @@ authors:
   - family-names: "Liu"
     given-names: "Xiangyu"
     affiliation: "Hunan University of Technology and Business"
-repository-code: "https://github.com/OpenHUTB/carla-pedestrians"
+repository-code: "https://github.com/82540295/carla-pedestrians"
 license: MIT
-version: "1.0.0"
-date-released: "2026-11-28"
+version: "2.0.0-tip-draft"
+date-released: "2026-12-23"
 keywords:
-  - brain-inspired SLAM
-  - spatial cells
-  - visual-inertial odometry
-  - loop closure
+  - visual-inertial localization
+  - loop-closure verification
+  - visual place recognition
+  - patch-token representations
+  - frequency-domain fusion
   - CARLA
+  - KITTI
