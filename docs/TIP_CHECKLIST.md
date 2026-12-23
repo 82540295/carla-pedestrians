@@ -51,10 +51,17 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
       precision/recall at the deployed gate → `PR_PATCH.md`, paper Table III + Fig. 4.
       Finding: not a better retrieval score (AP 0.382 cosine vs 0.058 patch), but a same-viewpoint
       precision filter (Town07 28.5% → 48.7% precision at 93.1% recall).
-- [ ] **VPR benchmark**: Nordland, Oxford RobotCar (or Pittsburgh / St Lucia), KITTI —
-      compare descriptor against NetVLAD, CosPlace, MixVPR, EigenPlaces, AnyLoc-DINOv2;
-      report Recall@1/5/10, PR curves.
-      *Blocker: no external VPR dataset or model weights on this machine, and Hugging Face is unreachable.*
+- [~] **VPR benchmark**: trained descriptors against the frozen one, plus a cross-season set.
+      *Done / in progress (`experiments/vpr_external/`):* `run_descriptor_compare.py` scores
+      CosPlace and EigenPlaces (ResNet50, 2048-d, `torch.hub`) against the frozen DINOv2-S on
+      the six sequences of the paper under the Table IV protocol (stride 5, ≥50 m back,
+      10 m positivity), and re-encoding reproduces the shipped embeddings at cosine 1.000000.
+      `fetch_nordland.py` + `--protocol nordland` implement the cross-season protocol
+      (gallery/query seasons, place tolerance, verification stage on the top-10 shortlist).
+      *Host limits (2026-12-23):* `huggingface.co` returns 502 and the mirror CDN is throttled to
+      ~0.1 MiB/s, so the 11 GB/season Nordland tarballs cannot be fetched here; GitHub release
+      assets need a proxy (see `fetch_weights.py`). Oxford RobotCar needs registration.
+      → Protocol A (six sequences) is the deliverable; Protocol B stays blocked on data access.
 - [ ] **Real VIO/SLAM comparison**: KITTI odometry (00/02/05/07/08/09), EuRoC (MH01/MH03) —
       ORB-SLAM3, VINS-Mono/Fusion, OpenVINS, DROID-SLAM under the same protocol.
 - [~] **Multi-seed statistics**: repeat sets with frozen parameters now reported

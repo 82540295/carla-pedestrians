@@ -466,6 +466,58 @@ KITTI09  & 25  & 100.0 & 100.0 & 100.0 \\
 \end{tabular}
 \end{table}
 
+\subsection{Trained Descriptors as an Alternative Front End}
+\label{sec:exp:desc}
+The frozen descriptor is a design choice, not a claim, so we score it against a
+network trained for place recognition: CosPlace ResNet50 at 2048 dimensions,
+evaluated at its own $320\times320$ geometry, on exactly the same frames
+(every fifth frame, same prefix, same 10\,m ball). Both descriptors are
+L2-normalised and scored by cosine; re-encoding the frames reproduces the
+shipped DINOv2-S embeddings at cosine 1.000000 on all six sequences, so the two
+columns are directly comparable (Table~\ref{tab:desc}). Subsampling cuts the
+query count relative to Table~\ref{tab:vpr} and the table reports it.
+
+The trained descriptor wins on the same-view sequences: $67.1/96.0/96.0$
+against $63.2/72.4/90.8$ on Town07, $100\%$ against $62.5\%$ at $N=1$ on
+KITTI~07, and $33.3\%$ against $0.0\%$ R@1 on Town03; on KITTI~09 both saturate.
+On Town05 both fail at
+$N=1$, but the frozen descriptor keeps $56.0\%$ at $N=10$ where CosPlace keeps
+$12.0\%$: the sequence whose revisit is a second pass from a different approach
+is also the one on which a descriptor trained on street-level imagery collapses
+its shortlist. That is the same asymmetry as Table~\ref{tab:vpr}, and it is the
+reason the verifier, not the retriever, carries the decision. Because the
+verification stage consumes patch tokens rather than a single vector, it can be
+attached to either front end unchanged; we report the frozen one because it
+requires no training data, exposes a patch grid, and keeps the per-frame cost of
+Table~\ref{tab:cost}. A full cross-season benchmark on Nordland is left out of
+this draft: the released seasons are 11\,GB per season on a CDN that this
+measurement host reaches at $0.1$\,MiB/s, and the protocol is implemented and
+documented in \texttt{experiments/vpr\_external} for a host with the bandwidth.
+
+\begin{table}[t]
+\centering
+\caption{Front end swap under one protocol: the frozen DINOv2-S descriptor
+against CosPlace (ResNet50, 2048-d, SF-XL), every fifth frame, prefix $\ge50$\,m,
+positive within 10\,m. Recall in \%. Query counts differ from
+Table~\ref{tab:vpr} because of the subsampling.}
+\label{tab:desc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{DINOv2-S (frozen)} & \multicolumn{3}{c}{CosPlace ResNet50} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Sequence & Queries & R@1 & R@5 & R@10 & R@1 & R@5 & R@10 \\
+\midrule
+Town05   & 25 & 0.0  & 8.0  & 56.0 & 0.0  & 8.0  & 12.0 \\
+Town03   & 6  & 0.0  & 0.0  & 0.0  & 33.3 & 50.0 & 66.7 \\
+Town07   & 76 & 63.2 & 72.4 & 90.8 & 67.1 & 96.0 & 96.0 \\
+Town10HD & 0  & --   & --   & --   & --   & --   & --   \\
+KITTI~07 & 16 & 62.5 & 75.0 & 75.0 & 100.0 & 100.0 & 100.0 \\
+KITTI~09 & 5  & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Repeat Runs and Paired Tests}
 \label{sec:exp:repeats}
 The town rows of Table~\ref{tab:main} are archived single runs. Three repeat sets
@@ -656,7 +708,7 @@ Verifier, amortised per frame    & --       & 0.19\,M  & 1.4--2.0\,ms \\
 %% ==================== V. DISCUSSION ====================
 \section{Discussion and Limitations}
 \label{sec:discussion}
-Four limits are carried over from the KBS evaluation and must be resolved or
+Five limits are carried over from the KBS evaluation and must be resolved or
 stated explicitly before submission: (i) the planar ten-state core fixes
 roll and pitch, and two routes exceed the $5^\circ$ planar assumption;
 (ii) the learned scale head trained in simulation does not transfer zero-shot
@@ -664,7 +716,12 @@ to real KITTI imagery; (iii) the KITTI~07 loop-line result uses an in-sample
 fine-tuned embedding and cannot serve as a main claim; (iv) the patch term is a
 same-viewpoint test, with a median agreement of $3.7\%$ beyond $5$\,m of
 residual, so it prunes the candidates the descriptor already proposes and
-cannot rescue a retrace filmed from another lane (\S\ref{sec:exp:patch}).
+cannot rescue a retrace filmed from another lane (\S\ref{sec:exp:patch});
+(v) the frozen front end is not the strongest retriever---a trained VPR
+descriptor retrieves better on three of the five sequences with queries and
+ties on a fourth (Table~\ref{tab:desc})---so the contribution claimed here is
+the verification stage and the closure protocol, with the front end treated as
+replaceable.
 \pending{Decide per
 item: extend, restrict, or drop (see docs/REVISION\_MAP.md).}
 
