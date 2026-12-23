@@ -53,10 +53,11 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 - [ ] **Real VIO/SLAM comparison**: KITTI odometry (00/02/05/07/08/09), EuRoC (MH01/MH03) —
       ORB-SLAM3, VINS-Mono/Fusion, OpenVINS, DROID-SLAM under the same protocol.
 - [~] **Multi-seed statistics**: repeat sets with frozen parameters now reported
-      (paper Table IV, `experiments/multiseed_stats/`): Town05 route 5 complete repeats
-      (seeds 2003, 2005–2008) and closed-loop Town01 turnaround 6 repeats, mean ± std +
+      (paper Tables IV–V, `experiments/multiseed_stats/`): Town05 route 5 complete repeats
+      (seeds 2003, 2005–2008), closed-loop Town01 turnaround 6 repeats, and Town03 /
+      Town10HD 4 traffic seeds each (P2 repeat set, seeds 1–4), mean ± std +
       one-sided paired Wilcoxon signed-rank tests. Still pending: ≥3–5 seeds for every
-      headline cell (Town03/07/10HD and the real drives are single runs), and the runner
+      headline cell (Town07 and the real drives are single runs), and the runner
       for new seeds.
 - [ ] **Ablations**: dual-stream gating; patch-agreement term; ORB-inlier gate;
       frequency crossover ω_c sweep; planar vs 6-DoF discussion.
@@ -79,7 +80,7 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 - [x] Frozen reference numbers copied to `experiments/reference/`.
 - [x] `experiments/vpr_bench/run_sequence_vpr.py` + `results_sequence_vpr.json` + `RESULTS.md`.
 - [x] `experiments/multiseed_stats/compute_multiseed.py` + `results_multiseed.json` + `MULTISEED.md`
-      (Town05 5 repeats, closed-loop 6 repeats, paired Wilcoxon).
+      (Town05 5 repeats, closed-loop 6 repeats, Town03/Town10HD P2 repeats 4+4, paired Wilcoxon).
 - [x] `legacy/` isolation; licence-encumbered modules removed from the tip branch.
 - [x] `pyproject.toml`, `requirements.txt`, `docs/REPRODUCE_TIP.md`, new `README.md`.
 - [ ] CI: LaTeX compile of `paper/bilm_tip.tex` + `python -m unittest` on push.

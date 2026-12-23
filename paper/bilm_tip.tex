@@ -386,11 +386,13 @@ KITTI09  & 25  & 100.0 & 100.0 & 100.0 \\
 
 \subsection{Repeat Runs and Paired Tests}
 \label{sec:exp:repeats}
-The town rows of Table~\ref{tab:main} are archived single runs. Two repeat sets
-re-run the same route with every parameter frozen and only the traffic seed
+The town rows of Table~\ref{tab:main} are archived single runs. Three repeat sets
+re-run a route with every parameter frozen and only the traffic seed
 changed: five complete repeats of the Town05 route (seeds 2003 and 2005--2008;
-three further seeds aborted before 5\,000 frames and are not scored) and six
-repeats of the closed-loop Town01 turnaround. Table~\ref{tab:repeats} reports
+three further seeds aborted before 5\,000 frames and are not scored), six
+repeats of the closed-loop Town01 turnaround, and four repeats each of the
+Town03 and Town10HD fixed-start routes (seeds 1--4). Table~\ref{tab:repeats}
+and Table~\ref{tab:p2repeats} report
 the per-run spread and the paired one-sided Wilcoxon signed-rank tests
 (exact null distribution; all numbers regenerate from
 \texttt{experiments/multiseed\_stats}).
@@ -413,6 +415,19 @@ at $371.40\pm303.60$\,m, so the operator rather than the field carries the
 recovery. The loop line is also below EKF+scale in all six repeats
 ($p=0.0156$), while EKF+scale does not separate from the core on this route
 ($+18.71\pm45.21$\,m, $p=0.84$).
+
+The third set re-runs the Town03 and Town10HD fixed-start routes with four
+traffic seeds each (seeds 1--4, 5\,000 frames, 20 vehicles and 20 pedestrians).
+In this batch the depth-scale replay left the EKF trajectory identical to the
+core output, so only VO, EKF and the loop line with re-anchoring off are
+scored (Table~\ref{tab:p2repeats}). On Town10HD the loop line is below the
+EKF core in all four repeats, $-0.80\pm0.52$\,m ($p=0.0625$, the smallest
+attainable for $n=4$); on Town03 it is not, $+0.38\pm1.65$\,m, better in 3 of
+4 ($p=0.44$). With four repeats no test can fall below $0.0625$, so this set
+is reported as spread and direction rather than as significance, and read
+together with the Town05 result it locates the loop-line contribution on the
+fixed-start routes as small and town-dependent. Both towns reproduce the
+EKF-over-VO margin in all four repeats ($p=0.0625$).
 
 \begin{table}[t]
 \centering
@@ -442,6 +457,30 @@ EKF core       & 765.84 $\pm$ 24.57 & 771.74 [731.49--796.42] \\
 EKF+scale      & 784.55 $\pm$ 58.82 & 766.13 [725.61--865.09] \\
 Loop line (S2off) & 371.40 $\pm$ 303.60 & 257.03 [202.97--986.19] \\
 Loop line (S2on)  & 15.23 $\pm$ 23.11  & 6.69 [3.04--62.27] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Second fixed-start repeat set: Town03 and Town10HD, 4 traffic seeds
+each (seeds 1--4, 5\,000 frames), Sim(3) ATE RMSE (m). The depth-scale replay
+left the EKF trajectory unchanged in this batch, so EKF+scale is not listed;
+the loop line runs with re-anchoring off (S2off). Last two rows: paired
+difference $a-b$ (m) with the one-sided Wilcoxon $p$ in brackets; at $n=4$
+the smallest attainable $p$ is $0.0625$.}
+\label{tab:p2repeats}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Town03 & Town10HD \\
+\midrule
+VO                  & 47.21 $\pm$ 2.45 & 41.23 $\pm$ 9.06 \\
+EKF                 & 24.18 $\pm$ 8.21 & 12.83 $\pm$ 2.97 \\
+Loop line (S2off)   & 24.56 $\pm$ 9.74 & 12.02 $\pm$ 3.16 \\
+\midrule
+EKF $-$ VO          & $-23.03 \pm 7.22$ (0.0625) & $-28.41 \pm 9.01$ (0.0625) \\
+Loop line $-$ EKF   & $+0.38 \pm 1.65$ (0.44)    & $-0.80 \pm 0.52$ (0.0625) \\
 \bottomrule
 \end{tabular}
 \end{table}

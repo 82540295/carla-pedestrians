@@ -48,3 +48,41 @@ Paired differences (m):
 | EKF+scale − EKF core | 6 | +18.71 ± 45.21 | +14.14 | [-26.8, +68.8] | 2/6 | 15.0 | 0.8438 |
 
 Recovery factor (EKF core terminal drift ÷ loop-line terminal drift, same run): median 115.0×, range 11.7–257.0×.
+
+## 3. Town03 / Town10HD fixed-start repeats (P2 repeat set, 4 seeds each, 2026-12-07)
+
+Traffic 20 vehicles / 20 pedestrians, fixed start pose, 5 000 frames per run; only the
+traffic seed (1–4) changes. Sim(3) ATE RMSE (m). The depth-scale replay left the EKF
+trajectory unchanged in this batch (`fusion_pose_scaled == fusion_pose`), so EKF+scale is
+not a separate column; the loop line runs with the re-anchoring operator off (S2off).
+
+### Town03, 4 repeats (t03_s1, t03_s2, t03_s3, t03_s4)
+
+| Method | n | Mean ± std | Median | Min–max |
+|---|---:|---:|---:|---:|
+| VO | 4 | 47.21 ± 2.45 | 48.01 | 43.65–49.19 |
+| EKF | 4 | 24.18 ± 8.21 | 22.70 | 15.84–35.49 |
+| Loop line (S2off) | 4 | 24.56 ± 9.74 | 22.27 | 15.38–38.33 |
+
+Paired differences (m):
+
+| Comparison (a − b) | n | Mean ± std | Median | a < b | W | one-sided p |
+|---|---:|---:|---:|---:|---:|---:|
+| Loop line (S2off) − EKF | 4 | +0.38 ± 1.65 | -0.36 | 3/4 | 4.0 | 0.4375 |
+| EKF − VO | 4 | -23.03 ± 7.22 | -25.98 | 4/4 | 0.0 | 0.0625 |
+
+### Town10HD, 4 repeats (t10_s1, t10_s2, t10_s3, t10_s4)
+
+| Method | n | Mean ± std | Median | Min–max |
+|---|---:|---:|---:|---:|
+| VO | 4 | 41.23 ± 9.06 | 38.57 | 34.17–53.62 |
+| EKF | 4 | 12.83 ± 2.97 | 12.86 | 9.22–16.38 |
+| Loop line (S2off) | 4 | 12.02 ± 3.16 | 11.68 | 8.65–16.07 |
+
+Paired differences (m):
+
+| Comparison (a − b) | n | Mean ± std | Median | a < b | W | one-sided p |
+|---|---:|---:|---:|---:|---:|---:|
+| Loop line (S2off) − EKF | 4 | -0.80 ± 0.52 | -0.70 | 4/4 | 0.0 | 0.0625 |
+| EKF − VO | 4 | -28.41 ± 9.01 | -25.77 | 4/4 | 0.0 | 0.0625 |
+

@@ -2,7 +2,8 @@
   "sources": {
     "town05_repeats": "data/town05_repeats.csv",
     "town05_repeats_run_log": "data/town05_repeats_run_log.csv",
-    "closed_loop": "data/closed_loop_turnaround_n6.csv"
+    "closed_loop": "data/closed_loop_turnaround_n6.csv",
+    "p2_repeats": "data/p2_town03_town10_repeats.csv"
   },
   "town05_repeats": {
     "seeds": [
@@ -341,6 +342,250 @@
       "min": 11.746716349146991,
       "median": 115.01781652008194,
       "max": 257.00647441319063
+    }
+  },
+  "p2_repeats": {
+    "maps": [
+      "Town03",
+      "Town10HD"
+    ],
+    "by_map": {
+      "Town03": {
+        "n": 4,
+        "runs": [
+          "t03_s1",
+          "t03_s2",
+          "t03_s3",
+          "t03_s4"
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "frames": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "gt_len_m": [
+          604.1,
+          475.1,
+          473.0,
+          558.6
+        ],
+        "methods": {
+          "vo": {
+            "column": "vo_sim3",
+            "per_seed": [
+              43.65,
+              47.83,
+              48.19,
+              49.19
+            ],
+            "summary": {
+              "n": 4,
+              "mean": 47.214999999999996,
+              "std": 2.4453152489334915,
+              "median": 48.01,
+              "min": 43.65,
+              "max": 49.19
+            }
+          },
+          "ekf": {
+            "column": "ekf_sim3",
+            "per_seed": [
+              15.84,
+              35.49,
+              23.18,
+              22.23
+            ],
+            "summary": {
+              "n": 4,
+              "mean": 24.185,
+              "std": 8.211254471760087,
+              "median": 22.705,
+              "min": 15.84,
+              "max": 35.49
+            }
+          },
+          "loopline": {
+            "column": "loopline_sim3",
+            "per_seed": [
+              15.38,
+              38.33,
+              22.57,
+              21.97
+            ],
+            "summary": {
+              "n": 4,
+              "mean": 24.5625,
+              "std": 9.739155935363872,
+              "median": 22.27,
+              "min": 15.38,
+              "max": 38.33
+            }
+          }
+        },
+        "paired": [
+          {
+            "a": "loopline",
+            "b": "ekf",
+            "n": 4,
+            "n_a_lt_b": 3,
+            "mean_diff": 0.37749999999999906,
+            "std_diff": 1.647915349767698,
+            "median_diff": -0.3600000000000003,
+            "stat": 4.0,
+            "p": 0.4375,
+            "bootstrap_median_ci": {
+              "lo": -0.6099999999999994,
+              "hi": 2.8399999999999963,
+              "n_boot": 10000,
+              "alpha": 0.05,
+              "seed": 0
+            }
+          },
+          {
+            "a": "ekf",
+            "b": "vo",
+            "n": 4,
+            "n_a_lt_b": 4,
+            "mean_diff": -23.029999999999998,
+            "std_diff": 7.222414185483043,
+            "median_diff": -25.985,
+            "stat": 0.0,
+            "p": 0.0625,
+            "bootstrap_median_ci": {
+              "lo": -27.81,
+              "hi": -12.339999999999996,
+              "n_boot": 10000,
+              "alpha": 0.05,
+              "seed": 0
+            }
+          }
+        ]
+      },
+      "Town10HD": {
+        "n": 4,
+        "runs": [
+          "t10_s1",
+          "t10_s2",
+          "t10_s3",
+          "t10_s4"
+        ],
+        "seeds": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "frames": [
+          5000,
+          5000,
+          5000,
+          5000
+        ],
+        "gt_len_m": [
+          506.0,
+          625.5,
+          453.8,
+          439.8
+        ],
+        "methods": {
+          "vo": {
+            "column": "vo_sim3",
+            "per_seed": [
+              42.35,
+              53.62,
+              34.79,
+              34.17
+            ],
+            "summary": {
+              "n": 4,
+              "mean": 41.2325,
+              "std": 9.05692506685722,
+              "median": 38.57,
+              "min": 34.17,
+              "max": 53.62
+            }
+          },
+          "ekf": {
+            "column": "ekf_sim3",
+            "per_seed": [
+              16.38,
+              12.2,
+              9.22,
+              13.51
+            ],
+            "summary": {
+              "n": 4,
+              "mean": 12.827499999999999,
+              "std": 2.971748923894255,
+              "median": 12.855,
+              "min": 9.22,
+              "max": 16.38
+            }
+          },
+          "loopline": {
+            "column": "loopline_sim3",
+            "per_seed": [
+              16.07,
+              10.68,
+              8.65,
+              12.69
+            ],
+            "summary": {
+              "n": 4,
+              "mean": 12.022499999999999,
+              "std": 3.162481884006083,
+              "median": 11.684999999999999,
+              "min": 8.65,
+              "max": 16.07
+            }
+          }
+        },
+        "paired": [
+          {
+            "a": "loopline",
+            "b": "ekf",
+            "n": 4,
+            "n_a_lt_b": 4,
+            "mean_diff": -0.8049999999999997,
+            "std_diff": 0.5201602317235208,
+            "median_diff": -0.6950000000000003,
+            "stat": 0.0,
+            "p": 0.0625,
+            "bootstrap_median_ci": {
+              "lo": -1.5199999999999996,
+              "hi": -0.3099999999999987,
+              "n_boot": 10000,
+              "alpha": 0.05,
+              "seed": 0
+            }
+          },
+          {
+            "a": "ekf",
+            "b": "vo",
+            "n": 4,
+            "n_a_lt_b": 4,
+            "mean_diff": -28.405,
+            "std_diff": 9.006325554853099,
+            "median_diff": -25.770000000000003,
+            "stat": 0.0,
+            "p": 0.0625,
+            "bootstrap_median_ci": {
+              "lo": -41.42,
+              "hi": -20.660000000000004,
+              "n_boot": 10000,
+              "alpha": 0.05,
+              "seed": 0
+            }
+          }
+        ]
+      }
     }
   }
 }
