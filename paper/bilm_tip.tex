@@ -113,9 +113,14 @@ mean-pooled scene descriptor, per-patch cosine agreement, and an ORB inlier
 share; a candidate is accepted only if similarity, persistence, orientation,
 separation, correction budget and inlier share pass together. At cosine
 threshold $0.9$, true revisit edges average $17.2\%$/$11.1\%$ patch agreement
-versus $1.2$--$3.0\%$ for false candidates.
-\pending{Recall@$N$/PR curves on Nordland, Oxford RobotCar and KITTI against
-NetVLAD, CosPlace, MixVPR and AnyLoc.}
+versus $1.2$--$3.0\%$ for false candidates. Scored over $32\,210$ candidate
+pairs the statistic turns out to be a same-viewpoint test rather than a
+retrieval score: its median agreement falls from $34.9\%$ below $1$\,m of
+residual to $3.7\%$ beyond $5$\,m, and as a second stage at the deployed
+cosine gate it lifts precision on Town07 from $28.5\%$ to $48.7\%$ while
+keeping $93.1\%$ of the true edges.
+\pending{PR curves against NetVLAD, CosPlace, MixVPR and AnyLoc on Nordland
+and Oxford RobotCar.}
 \item \textbf{Frequency-domain visual--vestibular fusion in a ten-state EKF.}
 The ventral stream is gated by the dorsal stream before its velocity estimate
 is combined with the vestibular estimate through complementary responses
@@ -319,11 +324,10 @@ KITTI09    &  --   & 207.83 & 40.13 & 37.40 \\
 \end{table}
 
 \subsection{Patch-Consistency Analysis}
+\label{sec:exp:patch}
 \figref{fig:patch} shows the per-patch agreement statistic
 (Eq.~\ref{eq:patch-agree}) for true and false loop edges: true revisit edges
 average $17.2\%$ and $11.1\%$, whereas false candidates stay at $1.2$--$3.0\%$.
-\pending{Extend this analysis to the VPR benchmarks with Recall@$N$ and
-precision--recall curves.}
 
 \begin{figure}[t]
 \centering
@@ -331,6 +335,83 @@ precision--recall curves.}
 \caption{Per-patch agreement separates genuine revisits from false loop
 candidates.}
 \label{fig:patch}
+\end{figure}
+
+Five edges cannot say how often the statistic fires, so the same statistic is
+scored over the whole candidate population of four sequences. Frames are
+sampled every five frames, resized to $518\times392$ and re-encoded with the
+frozen DINOv2-S encoder, which reproduces the shipped embeddings to a cosine
+of $1.00000$. Each query is compared with its ten nearest frames that lie at
+least $50$\,m earlier along the ground-truth path and within $60^\circ$ of
+heading, the arc and orientation gates of Table~\ref{tab:gates}, and a
+candidate is a true loop edge when the two ground-truth positions are within
+$10$\,m. The population holds $32\,210$ pairs with $806$ true edges
+(Town05 $155$, Town03 $0$, Town07 $548$, KITTI~07 $103$). The streak gate
+cannot be evaluated on strided frames, so the population is a superset of what
+the deployed conjunction sees.
+
+Table~\ref{tab:patchap} gives average precision. As a ranking score the patch
+term does not beat the pooled cosine: $0.382$ against $0.058$ pooled over the
+four sequences, $0.909$ against $0.837$ on Town07, where the descriptor already
+succeeds, $0.241$ against $0.217$ on KITTI~07, and $0.008$ for both on Town05,
+where the true revisit never enters the shortlist. The term is not a better
+retrieval score; it is a same-viewpoint test, and the residual profile of
+\figref{fig:patchpr}(a) shows why. For true edges the median agreement is
+$34.9\%$ at residuals below $1$\,m and $34.5\%$ between $1$ and $2$\,m, falls
+to $24.7\%$ at $2$--$3$\,m and $18.4\%$ at $3$--$5$\,m, and reaches $3.7\%$
+between $5$ and $10$\,m, where $329$ of the $806$ true edges sit. The $17.2\%$
+and $11.1\%$ of \figref{fig:patch} are the near edges ($1.0$ and $4.5$\,m),
+that is, the top of this curve rather than its bulk.
+
+Read as a second stage the term behaves as a precision filter
+(\figref{fig:patchpr}(b)). On Town07 the deployed cosine threshold of $0.94$
+accepts $1\,856$ candidates, $529$ of them true (precision $28.5\%$, recall
+$96.5\%$ of the true edges in the shortlist). Requiring an agreement of $0.10$
+drops $44\%$ of the accepted candidates and $19$ of the $529$ true edges, and
+lifts precision to $48.7\%$ at $93.1\%$ recall; $0.15$ gives $61.4\%$ at
+$87.4\%$ and $0.20$ gives $83.6\%$ at $76.5\%$. On KITTI~07 the same thresholds
+give $34.0\%\to42.9\%$ at $0.10$ (recall $33.0\%\to11.7\%$) and $80.0\%$ at
+$0.15$, because the real retrace runs $5$--$10$\,m off the original pass
+(\figref{fig:patchpr}(a), last bin), where the statistic cannot fire. On
+Town05 no true edge reaches $0.94$ at all, so no verifier downstream of the
+cosine can recover them.
+
+\begin{table}[t]
+\centering
+\caption{Patch agreement as a verifier over the whole candidate population
+(top-10 shortlist per query, $50$\,m arc separation, $60^\circ$ heading gate,
+true edge $<10$\,m). Top: average precision of the three scores. Bottom:
+precision/recall of the deployed cosine gate alone and with the patch term
+added, Town03 excluded because it has no true edge.}
+\label{tab:patchap}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Town05 & Town07 & KITTI~07 & All \\
+\midrule
+Candidates        & 10\,000 & 10\,000 & 2\,210 & 32\,210 \\
+True edges        & 155     & 548     & 103    & 806 \\
+AP cosine         & 0.008   & 0.909   & 0.241  & 0.382 \\
+AP patch $a_{tj}$ & 0.008   & 0.837   & 0.217  & 0.058 \\
+AP cascade        & 0.000   & 0.879   & 0.167  & 0.068 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{precision / recall at the gate}} \\
+$\rho\geq0.94$                 & 0 / 0     & 28.5 / 96.5 & 34.0 / 33.0 & 7.4 / 69.9 \\
+$+\,a_{tj}\geq0.10$            & 0 / 0     & 48.7 / 93.1 & 42.9 / 11.7 & 8.5 / 64.8 \\
+$+\,a_{tj}\geq0.15$            & 0 / 0     & 61.4 / 87.4 & 80.0 / 7.8  & 9.4 / 60.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_pr_patch.pdf}
+\caption{Patch agreement as a verifier. (a) Median and interquartile range of
+the agreement of true loop edges, binned by their ground-truth residual; the
+counts are printed under each point. (b) Precision of the candidates accepted
+by the deployed cosine gate and by the same gate with the patch term added,
+with recall printed above each bar.}
+\label{fig:patchpr}
 \end{figure}
 
 \subsection{Sequence-Level Place-Recognition Audit}
@@ -499,7 +580,11 @@ stated explicitly before submission: (i) the planar ten-state core fixes
 roll and pitch, and two routes exceed the $5^\circ$ planar assumption;
 (ii) the learned scale head trained in simulation does not transfer zero-shot
 to real KITTI imagery; (iii) the KITTI~07 loop-line result uses an in-sample
-fine-tuned embedding and cannot serve as a main claim. \pending{Decide per
+fine-tuned embedding and cannot serve as a main claim; (iv) the patch term is a
+same-viewpoint test, with a median agreement of $3.7\%$ beyond $5$\,m of
+residual, so it prunes the candidates the descriptor already proposes and
+cannot rescue a retrace filmed from another lane (\S\ref{sec:exp:patch}).
+\pending{Decide per
 item: extend, restrict, or drop (see docs/REVISION\_MAP.md).}
 
 %% ==================== VI. CONCLUSION ====================

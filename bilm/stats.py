@@ -10,17 +10,20 @@ distributions and avoids normal-theory approximations:
   differences ``a - b`` (one-sided ``alternative="less"`` tests "``a`` smaller
   than ``b``");
 - :func:`bootstrap_median_ci` -- percentile bootstrap confidence interval for
-  the median of paired differences (seeded, deterministic).
+  the median of paired differences (seeded, deterministic);
+- :func:`pr_curve` / :func:`average_precision` -- precision/recall sweep and
+  area under it for a scalar verifier score (no interpolation assumptions, so
+  the numbers match a step-wise PR plot).
 """
 
 from __future__ import annotations
 
-from typing import Dict, Sequence
+from typing import Dict, Sequence, Tuple
 
 import numpy as np
 from scipy.stats import wilcoxon
 
-__all__ = ["summarize", "paired_wilcoxon", "bootstrap_median_ci"]
+__all__ = ["summarize", "paired_wilcoxon", "bootstrap_median_ci", "pr_curve", "average_precision"]
 
 _NAN = float("nan")
 
@@ -96,3 +99,56 @@ def bootstrap_median_ci(
     med = np.median(d[idx], axis=1)
     lo, hi = np.percentile(med, [100.0 * alpha / 2.0, 100.0 * (1.0 - alpha / 2.0)])
     return {"lo": float(lo), "hi": float(hi), "n_boot": int(n_boot), "alpha": float(alpha), "seed": int(seed)}
+
+
+def _ranked(scores: Sequence[float] | np.ndarray, labels: Sequence[int] | np.ndarray):
+    scores = np.asarray(scores, dtype=float).ravel()
+    labels = np.asarray(labels).ravel().astype(bool)
+    if scores.shape != labels.shape:
+        raise ValueError("scores and labels must have the same length")
+    finite = np.isfinite(scores)
+    scores, labels = scores[finite], labels[finite]
+    order = np.argsort(-scores, kind="mergesort")
+    return scores[order], labels[order]
+
+
+def pr_curve(
+    scores: Sequence[float] | np.ndarray, labels: Sequence[int] | np.ndarray
+) -> Dict[str, np.ndarray]:
+    """Step-wise precision/recall sweep of a scalar score.
+
+    ``labels`` marks the positive (true revisit) candidates.  The curve is
+    evaluated at every distinct score value, with a leading operating point at
+    ``(recall, precision) = (0, 1)``; the plot is a step function, so
+    :func:`average_precision` uses the same step convention instead of
+    trapezoidal interpolation.
+    """
+    s, y = _ranked(scores, labels)
+    n_pos = int(y.sum())
+    tp = np.cumsum(y)
+    fp = np.cumsum(~y)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        precision = tp / np.maximum(tp + fp, 1)
+        recall = tp / n_pos if n_pos else np.full(tp.shape, _NAN)
+    keep = np.r_[True, s[1:] != s[:-1]]
+    precision, recall, thr = precision[keep], recall[keep], s[keep]
+    return {
+        "threshold": np.r_[np.inf, thr],
+        "precision": np.r_[1.0, precision],
+        "recall": np.r_[0.0, recall],
+        "n_pos": n_pos,
+        "n_total": int(y.size),
+    }
+
+
+def average_precision(
+    scores: Sequence[float] | np.ndarray, labels: Sequence[int] | np.ndarray
+) -> float:
+    """Area under the step-wise PR curve (``nan`` when there is no positive)."""
+    c = pr_curve(scores, labels)
+    if c["n_pos"] == 0:
+        return _NAN
+    rec, prec = c["recall"], c["precision"]
+    dr = np.diff(rec)
+    mask = dr > 0
+    return float(np.sum(dr[mask] * prec[1:][mask]))

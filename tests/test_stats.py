@@ -72,5 +72,32 @@ class TestBootstrap(unittest.TestCase):
         self.assertGreaterEqual(c1["hi"], float(np.median(d)))
 
 
+class TestPRCurve(unittest.TestCase):
+    def test_perfect_ranking_has_unit_ap(self):
+        scores = [0.9, 0.8, 0.1, 0.2]
+        labels = [1, 1, 0, 0]
+        self.assertAlmostEqual(stats.average_precision(scores, labels), 1.0)
+
+    def test_worst_ranking_ap_matches_precision_of_positives(self):
+        scores = [0.9, 0.8, 0.1, 0.2]
+        labels = [0, 0, 1, 1]
+        # positives land at ranks 3 and 4: AP = 0.5 * 1/3 + 0.5 * 1/2 = 5/12
+        self.assertAlmostEqual(stats.average_precision(scores, labels), 5.0 / 12.0, places=9)
+
+    def test_curve_starts_at_origin_and_ends_at_full_recall(self):
+        c = stats.pr_curve([0.4, 0.6, 0.5], [0, 1, 0])
+        self.assertEqual(c["recall"][0], 0.0)
+        self.assertEqual(c["precision"][0], 1.0)
+        self.assertAlmostEqual(c["recall"][-1], 1.0)
+        self.assertEqual(c["n_pos"], 1)
+
+    def test_no_positives_is_nan(self):
+        self.assertTrue(np.isnan(stats.average_precision([0.1, 0.2], [0, 0])))
+
+    def test_nan_scores_are_dropped(self):
+        ap = stats.average_precision([0.9, np.nan, 0.1], [1, 1, 0])
+        self.assertAlmostEqual(ap, 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()

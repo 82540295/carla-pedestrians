@@ -21,7 +21,7 @@ from claims).
 
 | KBS claim / evidence | TIP fate | Evidence status |
 |---|---|---|
-| Patch agreement separates true/false revisits: 17.2% / 11.1% vs 1.2–3.0% at cosine 0.9 | **PROMOTE** to contribution #1 (core image-analysis claim) | PARTIAL: sequence-level audit of the frozen descriptor on the released bundle added (paper Table III, `experiments/vpr_bench/`); external VPR benchmarks (Nordland, Oxford RobotCar, KITTI) still TODO; currently one audit on KBS data only |
+| Patch agreement separates true/false revisits: 17.2% / 11.1% vs 1.2–3.0% at cosine 0.9 | **PROMOTE** to contribution #1 (core image-analysis claim), but restated as a population result | MEASURED on 32 210 candidate pairs / 806 true edges (`experiments/patch_verify/`, paper Table III + Fig. 4): AP 0.382 cosine vs 0.058 patch (not a better retrieval score); median agreement 34.9% (<1 m residual) → 3.7% (5–10 m), so the two KBS numbers are the near-viewpoint end of the curve; as a second stage on Town07 precision 28.5% → 48.7% at 93.1% recall. TODO: external VPR baselines (Nordland, Oxford RobotCar) — no data on this machine |
 | Frequency-domain fusion: $H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$, crossover $\omega_c=10$ rad/s | **PROMOTE** to contribution #2 | TODO: full derivation, $\omega_c$ sweep ablation, real-VIO comparison |
 | Dual-stream visual representation (ventral identity / dorsal structure) | KEEP as part of contributions #1–#2 | TODO: quantitative support (gating ablation) |
 | Closed-loop benchmark: terminal drift 765.84 m → median 6.69 m, six repeated runs (Town01Turnaround) | DEMOTE to supplementary / one paragraph; call them "six repeated runs with fixed start pose", **not** "all six pairs" | TODO: reword; bundle cannot re-run it (see §3 SKIP) |

@@ -1,26 +1,40 @@
-# `fig/` assets
+# `fig/` assets for `bilm_tip.tex`
 
-This directory holds the seven figures the paper actually compiles, the drawing sources (`.pptx`), and a few early drafts. `NeuroSLAM_KBS.tex` only references the seven PDFs in the first table; everything else here is unused.
+Four PDFs are compiled into the TIP manuscript; everything else in this
+directory is carried over from the KBS submission and is not referenced.
 
-## Referenced by the paper (7)
+## Referenced by `bilm_tip.tex`
 
-| Label | File | Defined in |
+| Label | File | Source |
 |---|---|---|
-| `fig:3D_grid_cell_network` | `fig/3d_grid_cell_network.pdf` | `sec_method_expanded.tex` |
-| `fig:ablation_and_vt` | `fig/ablation_unified.pdf` | `experiment_section.tex` |
-| `fig:imu_visual_fusion` | `fig/imu_visual_complementary_fusion.pdf` | `sec_method_expanded.tex` |
-| `fig:kitti_input_output` | `fig/KITTI_07_input_output_visualization.pdf` | `experiment_section.tex` |
-| `fig:performance_summary` | `fig/performance_summary.pdf` | `experiment_section.tex` |
-| `fig:representative_performance` | `fig/representative_performance.pdf` | `experiment_section.tex` |
-| `fig:system_overview` | `fig/2_framework.pdf` | `sec_method_expanded.tex` |
+| `fig:framework` | `2_framework.pdf` | method schematic, carried over from the KBS bundle |
+| `fig:fusion` | `imu_visual_complementary_fusion.pdf` | frequency-domain fusion schematic, carried over |
+| `fig:patch` | `patch_agreement.pdf` | per-patch cosine maps of two true and two false edges (KBS Fig. 4) |
+| `fig:patchpr` | `fig_pr_patch.pdf` | **generated** by `experiments/patch_verify/run_patch_verify.py` (`--fig`) |
+
+## Regenerating `fig_pr_patch.pdf`
+
+```bash
+python experiments/patch_verify/run_patch_verify.py \
+    --frames-root <frames>/datasets --model <dinov2-small> \
+    --json experiments/patch_verify/results_patch_verify.json \
+    --md experiments/patch_verify/PR_PATCH.md \
+    --fig experiments/patch_verify/fig_pr_patch.pdf
+cp experiments/patch_verify/fig_pr_patch.pdf paper/fig/fig_pr_patch.pdf
+```
+
+Panel (a) is the median patch agreement of true loop edges binned by
+ground-truth residual; panel (b) is the precision of the deployed cosine gate
+and of the same gate with the patch term added. Numbers in Table III of the
+manuscript come from the same JSON.
 
 ## Not compiled
 
-- `1_abstract.pdf` (0.8 MB) — graphical-abstract candidate, uploaded separately through the submission system and not typeset in the manuscript.
-- `ekf_curve_KITTI07 / MH_03 / Town01 / Town02 / Town03 / Town05 / Town07 / Town10HD.pdf` and `vt_growth_all_datasets.pdf` — per-sequence curves from earlier drafts, no longer used (Town01/02 are not in the final tables either).
-- Drawing sources `.pptx` (5 files, ~21.8 MB total) live in `docs/src/` and are ignored here via `neuro/kbs/fig/**/*.pptx` in `.gitignore`; rebuild the PDFs from there.
-
-## Rebuilding
-
-The four result figures are produced by `../regen_figures.py`, which needs the trajectories under `neuro/data/`.
-The three method figures and `1_abstract.pdf` are MATLAB/PPT exports; their rebuild scripts are not shipped.
+- `1_abstract.pdf` — graphical-abstract candidate, uploaded separately.
+- `ekf_curve_*.pdf`, `vt_growth_all_datasets.pdf`, `performance_summary.pdf`,
+  `representative_performance.pdf`, `ablation_unified.pdf`,
+  `3d_grid_cell_network.pdf`, `KITTI_07_input_output_visualization.pdf`,
+  `loop_residual.pdf`, `mono_inertial_subfig.pdf` — KBS-era figures, kept for
+  provenance.
+- Drawing sources (`.pptx`) are git-ignored; the PDFs above are the shipped
+  artefacts.

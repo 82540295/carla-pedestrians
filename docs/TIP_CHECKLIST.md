@@ -45,10 +45,15 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 - [x] **Sequence-level VPR audit on the released bundle** (`bilm.vpr`, `experiments/vpr_bench/run_sequence_vpr.py`):
       recall@1/5/10 of the frozen DINOv2-S descriptor on the six sequences, event-level
       cosine-threshold sweep, in-sample fine-tuned reference → `RESULTS.md`, paper Table III.
+- [x] **Patch-agreement verifier as a scored population** (`experiments/patch_verify/run_patch_verify.py`):
+      frames re-encoded with DINOv2-S (matches the shipped embeddings to cosine 1.00000), top-10
+      shortlist per query, 32 210 pairs / 806 true edges; AP, PR curves, residual profile and
+      precision/recall at the deployed gate → `PR_PATCH.md`, paper Table III + Fig. 4.
+      Finding: not a better retrieval score (AP 0.382 cosine vs 0.058 patch), but a same-viewpoint
+      precision filter (Town07 28.5% → 48.7% precision at 93.1% recall).
 - [ ] **VPR benchmark**: Nordland, Oxford RobotCar (or Pittsburgh / St Lucia), KITTI —
       compare descriptor against NetVLAD, CosPlace, MixVPR, EigenPlaces, AnyLoc-DINOv2;
-      report Recall@1/5/10, PR curves; include the patch-agreement verifier as
-      second-stage (precision/recall vs single-threshold cosine).
+      report Recall@1/5/10, PR curves.
       *Blocker: no external VPR dataset or model weights on this machine, and Hugging Face is unreachable.*
 - [ ] **Real VIO/SLAM comparison**: KITTI odometry (00/02/05/07/08/09), EuRoC (MH01/MH03) —
       ORB-SLAM3, VINS-Mono/Fusion, OpenVINS, DROID-SLAM under the same protocol.
@@ -75,12 +80,14 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 ## E. Code and reproducibility (this workspace)
 
 - [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, vpr, stats, CLI).
-- [x] 36 unit tests pass (`python -m unittest discover -s tests`).
+- [x] 41 unit tests pass (`python -m unittest discover -s tests`).
 - [x] `experiments/reproduce_kbs_numbers.py`: PASS 218 / FAIL 0 / SKIP 1 / KNOWN_GAP 0 (bundle patched 2026-12-23).
 - [x] Frozen reference numbers copied to `experiments/reference/`.
 - [x] `experiments/vpr_bench/run_sequence_vpr.py` + `results_sequence_vpr.json` + `RESULTS.md`.
 - [x] `experiments/multiseed_stats/compute_multiseed.py` + `results_multiseed.json` + `MULTISEED.md`
       (Town05 5 repeats, closed-loop 6 repeats, Town03/Town10HD P2 repeats 4+4, paired Wilcoxon).
+- [x] `experiments/patch_verify/run_patch_verify.py` + `results_patch_verify.json` + `PR_PATCH.md`
+      + `fig_pr_patch.pdf` (patch verifier population study).
 - [x] `legacy/` isolation; licence-encumbered modules removed from the tip branch.
 - [x] `pyproject.toml`, `requirements.txt`, `docs/REPRODUCE_TIP.md`, new `README.md`.
 - [ ] CI: LaTeX compile of `paper/bilm_tip.tex` + `python -m unittest` on push.
