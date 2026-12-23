@@ -66,7 +66,10 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
       for new seeds.
 - [ ] **Ablations**: dual-stream gating; patch-agreement term; ORB-inlier gate;
       frequency crossover ω_c sweep; planar vs 6-DoF discussion.
-- [ ] **Efficiency**: parameters, FLOPs, CPU/GPU runtime per frame, memory.
+- [x] **Efficiency**: parameters, FLOPs, CPU latency per frame, amortised verifier cost and
+      memory → `experiments/efficiency/`, paper Table VII (§IV-G): 22.06 M frozen params,
+      31.93 GMAC/frame, 0.40 MMAC per verified candidate, verifier 1–2% of the encoder.
+      *No GPU on the measuring host, so GPU latency is not reported.*
 - [ ] **Scale head decision**: either retrain on real depth data (KITTI/DDAD) and compare
       with Metric3D / ZoeDepth, or drop the scale claim and state it as a limitation.
 - [x] **KITTI 09 6.8% claim**: the 2026-12-01 re-run was restored into the local bundle
@@ -88,6 +91,8 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
       (Town05 5 repeats, closed-loop 6 repeats, Town03/Town10HD P2 repeats 4+4, paired Wilcoxon).
 - [x] `experiments/patch_verify/run_patch_verify.py` + `results_patch_verify.json` + `PR_PATCH.md`
       + `fig_pr_patch.pdf` (patch verifier population study).
+- [x] `experiments/efficiency/run_efficiency.py` + `results_efficiency.json` + `EFFICIENCY.md`
+      (encoder/verifier cost, amortised to 1–2% of the encoder per frame).
 - [x] `legacy/` isolation; licence-encumbered modules removed from the tip branch.
 - [x] `pyproject.toml`, `requirements.txt`, `docs/REPRODUCE_TIP.md`, new `README.md`.
 - [ ] CI: LaTeX compile of `paper/bilm_tip.tex` + `python -m unittest` on push.

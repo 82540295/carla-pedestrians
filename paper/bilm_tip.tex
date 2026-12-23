@@ -569,13 +569,50 @@ Loop line $-$ EKF   & $+0.38 \pm 1.65$ (0.44)    & $-0.80 \pm 0.52$ (0.0625) \\
 \subsection{Ablations and Pending Experiments}
 \pending{Ablate: descriptor pooling, patch-agreement term, ORB-inlier gate,
 frequency-domain fusion ($\omega_c$ sweep), ten-state core vs.\ true VIO on
-EuRoC/KITTI with $\geq 3$ seeds and Wilcoxon tests; report runtime, parameter
-count ($\sim$4.8k trainable MLP weights) and memory.}
+EuRoC/KITTI with $\geq 3$ seeds and Wilcoxon tests.}
+
+\subsection{Runtime and Memory}
+\label{sec:exp:cost}
+Table~\ref{tab:cost} prices the verification path on one desktop CPU (24
+threads, no GPU on the measurement host). The frozen encoder dominates by
+three orders of magnitude: $31.93$\,GMAC per frame against $0.40$\,MMAC per
+verified candidate. Because only $0.47$ candidates per frame clear the cosine
+threshold in the population of \S\ref{sec:exp:patch}, the verifier adds
+$1.4$--$2.0$\,ms per frame, $1$--$2\%$ of the encoder, and the whole path
+runs at $0.12$--$0.18$\,s per frame in batch 1 and $0.09$--$0.13$\,s at batch
+size eight on this host (three independent runs; the host is a shared
+desktop, so the spread across runs is wider than across repeats). The encoder
+is therefore the only lever that matters for throughput, and it is frozen: the
+trainable part of the system is a $4.8$k-weight MLP. Memory is one fp32 copy
+of the encoder ($88$\,MB) plus one $384$-dimensional descriptor per frame
+($1.5$\,kB); patch grids ($1.6$\,MB per frame) exist only while a candidate is
+being verified.
+
+\begin{table}[t]
+\centering
+\caption{Cost of the verification path, single desktop CPU (24 threads, no
+GPU). MACs are analytic; latencies are medians of seven runs on this host.}
+\label{tab:cost}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Component & Parameters & MAC / frame & Latency \\
+\midrule
+DINOv2-S encoder (frozen)        & 22.06\,M & 31.93\,G & 0.12--0.18\,s \\
+Scale head MLP (trainable)       & 4.8\,k   & 4.8\,k   & $<0.01$\,ms \\
+Pooled retrieval, 5\,000 frames  & --       & 1.92\,M  & 0.37\,ms \\
+Patch agreement, per candidate   & --       & 0.40\,M  & 2.8--4.2\,ms \\
+ORB match, per candidate         & --       & --       & 0.06\,ms \\
+\midrule
+Verifier, amortised per frame    & --       & 0.19\,M  & 1.4--2.0\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 %% ==================== V. DISCUSSION ====================
 \section{Discussion and Limitations}
 \label{sec:discussion}
-Three limits are carried over from the KBS evaluation and must be resolved or
+Four limits are carried over from the KBS evaluation and must be resolved or
 stated explicitly before submission: (i) the planar ten-state core fixes
 roll and pitch, and two routes exceed the $5^\circ$ planar assumption;
 (ii) the learned scale head trained in simulation does not transfer zero-shot

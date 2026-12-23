@@ -1,0 +1,66 @@
+{
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.12.10",
+    "torch_threads": 24,
+    "note": "CPU only; the torch build on this host has no CUDA"
+  },
+  "encoder": {
+    "params_total_m": 22.06,
+    "macs_gflop": 31.93,
+    "flops_gflop": 63.86,
+    "tokens": 1037,
+    "embed_dim": 384,
+    "batch1": {
+      "median_ms": 177.75,
+      "min_ms": 176.49,
+      "max_ms": 180.38,
+      "repeat": 7
+    },
+    "batch8": {
+      "median_ms": 1059.12,
+      "min_ms": 1045.7,
+      "max_ms": 1079.18,
+      "repeat": 7
+    },
+    "batch8_per_frame_ms": 132.39,
+    "threads": 24
+  },
+  "patch_agreement": {
+    "median_ms": 4.2,
+    "min_ms": 3.65,
+    "max_ms": 4.69,
+    "repeat": 20,
+    "macs_mflop": 0.398
+  },
+  "retrieval": {
+    "median_ms": 0.37,
+    "min_ms": 0.33,
+    "max_ms": 0.45,
+    "repeat": 20,
+    "gallery": 5000,
+    "macs_mflop": 1.92
+  },
+  "orb": {
+    "median_ms": 0.06,
+    "min_ms": 0.06,
+    "max_ms": 0.15,
+    "repeat": 10,
+    "keypoints": [
+      136,
+      226
+    ],
+    "image_size": [
+      160,
+      120
+    ],
+    "descriptor_bits": 256
+  },
+  "amortised": {
+    "accepted_candidates_per_frame": 0.4707,
+    "verifier_ms_per_frame": 2.01,
+    "total_ms_per_frame": 179.76,
+    "total_ms_per_frame_batch8": 134.4
+  }
+}
