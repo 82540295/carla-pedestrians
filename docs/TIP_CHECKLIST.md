@@ -78,14 +78,16 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
       max pooling +0.06 macro AP, ORB gate 83.5% precision / 94.0% recall on Town07 but
       3 matches on the median Town05 pair. *Remaining:* ω_c sweep (needs MATLAB re-runs) and
       the VIO comparison (blocked on external data).
-- [x] **Front end vs verifier, separated**: CosPlace/EigenPlaces compared with the frozen
+- [x] **Front end vs verifier, separated**: CosPlace and EigenPlaces compared with the frozen
       descriptor on the same frames and protocol (`experiments/vpr_external/`, paper Table V),
-      then the *same* verifier run on both candidate populations (`run_gate_transfer.py`,
-      paper Table VI). Result: the cosine threshold does not transport (0.94 keeps 96.5% of
-      Town07 true edges for DINOv2-S, 3.2% for CosPlace) while the patch term does (it is
-      computed from DINOv2 tokens on both sides); §V (v) scopes the contribution to the
-      verifier and the closed-loop protocol. *Remaining:* EigenPlaces column (two 110 MB
-      checkpoints, blocked by CDN speed), Nordland (see above).
+      then the *same* verifier run on all three candidate populations
+      (`run_gate_transfer.py`, paper Table VI). Result: threshold-free the patch term transports
+      (AP 0.87 inside CosPlace's Town07 population, 0.65 inside EigenPlaces' one), thresholded
+      it does not (0.94 admits 1 856 / 18 / 0 of Town07's 10 000 pairs, recalls 96.5 / 3.2 / 0),
+      and on Town05 the deployed threshold admits nothing under either trained descriptor while
+      EigenPlaces' shortlist holds 97.2% of the revisits. Written honestly: EigenPlaces beats the
+      frozen front end on four of five sequences, so §IV-E/§V (v) claim the decision layer only.
+      *Remaining:* Nordland (blocked by CDN speed; weights now all local).
 - [x] **Efficiency**: parameters, FLOPs, CPU latency per frame, amortised verifier cost and
       memory → `experiments/efficiency/`, paper Table X (§IV-H): 22.06 M frozen params,
       31.93 GMAC/frame, 0.40 MMAC per verified candidate, verifier 1–2% of the encoder.

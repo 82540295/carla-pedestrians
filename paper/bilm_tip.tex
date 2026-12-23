@@ -468,52 +468,66 @@ KITTI09  & 25  & 100.0 & 100.0 & 100.0 \\
 
 \subsection{Trained Descriptors as an Alternative Front End}
 \label{sec:exp:desc}
-The frozen descriptor is a design choice, not a claim, so we score it against a
-network trained for place recognition: CosPlace ResNet50 at 2048 dimensions,
-evaluated at its own $320\times320$ geometry, on exactly the same frames
-(every fifth frame, same prefix, same 10\,m ball). Both descriptors are
-L2-normalised and scored by cosine; re-encoding the frames reproduces the
-shipped DINOv2-S embeddings at cosine 1.000000 on all six sequences, so the two
-columns are directly comparable (Table~\ref{tab:desc}). Subsampling cuts the
-query count relative to Table~\ref{tab:vpr} and the table reports it.
+The frozen descriptor is a design choice, not a claim, so we score it against
+two networks trained for place recognition---CosPlace and EigenPlaces, both
+ResNet50 at 2048 dimensions and evaluated at their own $320\times320$
+geometry---on exactly the same frames (every fifth frame, same prefix, same
+10\,m ball). All three are L2-normalised and scored by cosine; re-encoding the
+frames reproduces the shipped DINOv2-S embeddings at cosine 1.000000 on all six
+sequences, so the rows are directly comparable
+(Table~\ref{tab:desc}). Subsampling cuts the query count relative to
+Table~\ref{tab:vpr} and the table reports it.
 
-The trained descriptor wins on the same-view sequences: $67.1/96.0/96.0$
-against $63.2/72.4/90.8$ on Town07, $100\%$ against $62.5\%$ at $N=1$ on
-KITTI~07, and $33.3\%$ against $0.0\%$ R@1 on Town03; on KITTI~09 both saturate.
-On Town05 both fail at
-$N=1$, but the frozen descriptor keeps $56.0\%$ at $N=10$ where CosPlace keeps
-$12.0\%$: the sequence whose revisit is a second pass from a different approach
-is also the one on which a descriptor trained on street-level imagery collapses
-its shortlist. That is the same asymmetry as Table~\ref{tab:vpr}, and it is the
-reason the verifier, not the retriever, carries the decision. Because the
-verification stage consumes patch tokens rather than a single vector, it can be
-attached to either front end unchanged; we report the frozen one because it
-requires no training data, exposes a patch grid, and keeps the per-frame cost of
-Table~\ref{tab:cost}. A full cross-season benchmark on Nordland is left out of
-this draft: the released seasons are 11\,GB per season on a CDN that this
-measurement host reaches at $0.1$\,MiB/s, and the protocol is implemented and
-documented in \texttt{experiments/vpr\_external} for a host with the bandwidth.
+Neither trained descriptor dominates the frozen one on every sequence. On the
+same-view revisits both do: Town07 reaches $93.4/97.4/98.7$ (EigenPlaces) and
+$67.1/96.0/96.0$ (CosPlace) against $63.2/72.4/90.8$ for the frozen descriptor,
+KITTI~07 reaches $100\%$ at $N=1$ for both against $62.5\%$, and KITTI~09
+saturates for all three. Town03 reverses: six queries, CosPlace $33.3\%$
+R@1, EigenPlaces $0.0\%$, frozen $0.0\%$---too few queries to read as anything
+but a spread.
+
+Town05 is the sequence that separates the three. Its revisit is a second pass
+that approaches from a different heading, and there the frozen descriptor keeps
+$56.0\%$ at $N=10$ where CosPlace keeps $12.0\%$ and EigenPlaces keeps
+$92.0\%$ at $N=1$ already. A single-view training objective (CosPlace) collapses
+its shortlist exactly where the appearance changes with the approach; a
+multi-view objective (EigenPlaces) does not. The failure is a property of the
+objective, not of training as such, and it is the same asymmetry
+Table~\ref{tab:vpr} shows without any trained network at all.
+
+Two consequences. The frozen descriptor is not the best retriever, and we do not
+claim it is: EigenPlaces beats it on four of the five sequences with queries and
+ties on the fifth. What this paper claims is the decision layer---the audit, the
+verifier, and the closed-loop protocol---which is why
+\S\ref{sec:exp:transfer} runs that layer on all three populations. And the front
+end is replaceable in the engineering sense: it must expose a descriptor, and a
+token grid if the patch term is used, but swapping it changes thresholds rather
+than the structure of the decision. A full cross-season benchmark on Nordland is
+left out of this draft: the released seasons are 11\,GB per season on a CDN that
+this host reaches slowly, and the protocol is implemented and documented in
+\texttt{experiments/vpr\_external} for a host with the bandwidth.
 
 \begin{table}[t]
 \centering
 \caption{Front end swap under one protocol: the frozen DINOv2-S descriptor
-against CosPlace (ResNet50, 2048-d, SF-XL), every fifth frame, prefix $\ge50$\,m,
-positive within 10\,m. Recall in \%. Query counts differ from
-Table~\ref{tab:vpr} because of the subsampling.}
+against CosPlace and EigenPlaces (ResNet50, 2048-d, SF-XL), every fifth frame,
+prefix $\ge50$\,m, positive within 10\,m. Cells are R@1\,/\,R@10 in \%;
+dimensions are 384, 2048 and 2048.}
 \label{tab:desc}
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrrrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-& & \multicolumn{3}{c}{DINOv2-S (frozen)} & \multicolumn{3}{c}{CosPlace ResNet50} \\
-\cmidrule(lr){3-5}\cmidrule(lr){6-8}
-Sequence & Queries & R@1 & R@5 & R@10 & R@1 & R@5 & R@10 \\
+& & \multicolumn{3}{c}{R@1\,/\,R@10 (\%)} \\
+\cmidrule(lr){3-5}
+Sequence & Queries & DINOv2-S & CosPlace & EigenPlaces \\
 \midrule
-Town05   & 25 & 0.0  & 8.0  & 56.0 & 0.0  & 8.0  & 12.0 \\
-Town03   & 6  & 0.0  & 0.0  & 0.0  & 33.3 & 50.0 & 66.7 \\
-Town07   & 76 & 63.2 & 72.4 & 90.8 & 67.1 & 96.0 & 96.0 \\
-Town10HD & 0  & --   & --   & --   & --   & --   & --   \\
-KITTI~07 & 16 & 62.5 & 75.0 & 75.0 & 100.0 & 100.0 & 100.0 \\
-KITTI~09 & 5  & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Town05   & 25 & 0.0 / 56.0  & 0.0 / 12.0  & 92.0 / 92.0  \\
+Town03   & 6  & 0.0 / 0.0   & 33.3 / 66.7 & 0.0 / 50.0   \\
+Town07   & 76 & 63.2 / 90.8 & 67.1 / 96.0 & 93.4 / 98.7  \\
+Town10HD & 0  & --          & --          & --           \\
+KITTI~07 & 16 & 62.5 / 75.0 & 100.0 / 100.0 & 100.0 / 100.0 \\
+KITTI~09 & 5  & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / 100.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -522,58 +536,72 @@ KITTI~09 & 5  & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
 \label{sec:exp:transfer}
 The previous two subsections move in opposite directions: a trained descriptor
 retrieves better, but the deployed gate was tuned on the frozen one. We
-therefore rebuild the candidate population of Table~\ref{tab:patchap} twice,
-once with each retriever scoring the ten candidates, and run the same
-verification stage over both (Table~\ref{tab:transfer}). The DINOv2-S rows
+therefore rebuild the candidate population of Table~\ref{tab:patchap} three
+times, once per retriever scoring the ten candidates, and run the same
+verification stage over all three (Table~\ref{tab:transfer}). The DINOv2-S rows
 reproduce Table~\ref{tab:patchap} exactly at the deployed threshold
 ($28.5\%$ precision at $96.5\%$ recall on Town07), so the label set is the one
-of that table; the CosPlace shortlist happens to cover $561$ of Town07's
-positives against $548$, which is why the two rows are not divided by quite the
-same number.
+of that table; the other two shortlists cover $561$ and $780$ of Town07's
+positives, which is why the rows are not divided by the same number.
 
-The cosine gate does not transport. On Town07 the 0.94 threshold admits $1\,856$
-pairs under the frozen descriptor and $18$ under CosPlace---$96.5\%$ of the true
-edges retained against $3.2\%$---and on KITTI~07 $34.3\%$ against $1.5\%$. The
-two cosines are not on a common scale, and a threshold copied from one
-descriptor to another discards almost every true edge. Recalibrated,
-CosPlace's own scale is the more conservative: at $0.90$ it admits $272$ pairs
-on Town07 of which all are true, while the frozen descriptor at the same
-threshold admits $7\,174$ at $7.6\%$ precision.
+Threshold-free, the patch term transports. Its average precision inside the
+CosPlace population is $0.87$ on Town07 against $0.84$ in the frozen one, and
+$0.65$ inside the EigenPlaces population---the same ranking quality measured on
+candidates it never proposed, because it is computed from DINOv2 tokens on both
+sides and never looks at the retriever's score. The cosine does not transport:
+inside the EigenPlaces population its own AP is $0.73$, but the values sit on a
+different scale.
 
-The patch term transports, because it is computed from DINOv2 patch tokens on
-both sides and does not look at the retriever's score. On the loose frozen
-population it is what makes the conjunction usable: adding agreement
-$\ge0.20$ to the 0.90 set lifts precision from $7.6\%$ to $75.8\%$ at $76.5\%$
-recall. On the already conservative CosPlace population it removes nothing and
-costs a little recall, and on KITTI~07 a $\ge0.10$ threshold drops recall to
-$6.1\%$ for the same reason as before---the real-drive positives sit $5$--$10$\,m
-apart, where agreement is near zero (\S\ref{sec:exp:patch}). The conclusion we
-take is procedural rather than architectural: the verifier is transportable, the
-\emph{thresholds} are not, and a system that swaps its front end must
-recalibrate the cosine gate---or, better, let the patch term carry precision and
-keep the cosine gate loose.
+Thresholded, the conjunction does not transport at all. On Town07 the deployed
+$0.94$ admits $1\,856$ of the $10\,000$ pairs under the frozen descriptor, $18$
+under CosPlace and none under EigenPlaces---$96.5\%$ of true edges retained
+against $3.2\%$ and $0\%$, out of $548$, $561$ and $780$. At $0.90$ the three
+admit $7\,174$, $272$ and $18$. Town05 makes the point without a margin:
+EigenPlaces' shortlist already holds $97.2\%$ of the revisit queries and its
+cosine ranks them at AP $0.37$---an order of magnitude above either
+competitor---yet both deployed thresholds admit zero pairs, because that
+descriptor's cosines live below $0.9$ by construction. A constant copied across
+front ends is not a conservative choice, it is a silent outage.
+
+The patch term is not a free pass either. On the already pure CosPlace
+population it can only cost recall ($47.4\%$ at $0.20$ against $48.5\%$ at the
+cosine gate alone), and on KITTI~07 a $0.10$ threshold drops recall to $6.1\%$
+for the same-view reason as \S\ref{sec:exp:patch}. The conclusion we take is
+procedural rather than architectural: the verifier is transportable, the
+\emph{operating point} is not, and a system that swaps its front end must
+recalibrate the cosine gate on its own scale---or drop it and let the patch term
+carry the decision, at the cost of a recall ceiling it cannot lift here
+(\S\ref{sec:discussion}).
 
 \begin{table}[t]
 \centering
-\caption{The same verifier on two candidate populations: the top-10 shortlist
-scored by the frozen DINOv2-S or by CosPlace, otherwise identical protocol
-(10\,000 pairs for Town07, 2\,210 for KITTI~07; $548$/$561$ and $99$/$132$ true
-edges). Cells give precision\,/\,recall in \%; accepted counts are in the text.
-The DINOv2-S $0.94$ row is the operating point of Table~\ref{tab:patchap}.}
+\caption{The same verifier on three candidate populations: the top-10 shortlist
+scored by the frozen DINOv2-S, by CosPlace or by EigenPlaces, identical protocol
+($10\,000$ pairs for the towns, $2\,210$ for KITTI~07). AP is within-population;
+P/R are at the deployed $0.94$ and at $0.90$ combined with agreement
+$\ge0.20$. The DINOv2-S rows are the operating points of
+Table~\ref{tab:patchap}.}
 \label{tab:transfer}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llcrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrr@{}}
 \toprule
-Sequence & Retriever & R@10 & $\cos\ge0.90$ & $\cos\ge0.94$ & $+a\ge0.20$ \\
+Sequence & Retriever & R@10 & AP$_{\cos}$ & AP$_{\mathrm{agr}}$ & $\cos\ge0.94$ & $0.90{+}a$ \\
 \midrule
-Town07   & DINOv2-S & 53.5 & 7.6 / 99.6 & 28.5 / 96.5 & 75.8 / 76.5 \\
-         & CosPlace & 55.6 & 100 / 48.5 & 100 / 3.2   & 100 / 47.4  \\
+Town05   & DINOv2-S    & 62.0 & 0.008 & 0.008 & 0.0 / 0.0   & 0.0 / 0.0 \\
+         & CosPlace    & 45.1 & 0.004 & 0.004 & 0.0 / 0.0   & 0.0 / 0.0 \\
+         & EigenPlaces & 97.2 & 0.372 & 0.028 & 0.0 / 0.0   & 0.0 / 0.0 \\
 \addlinespace
-KITTI~07 & DINOv2-S & 84.6 & 11.5 / 77.8 & 34.0 / 34.3 & 100 / 4.0  \\
-         & CosPlace & 96.2 & 100 / 6.1  & 100 / 1.5   & 100 / 3.0  \\
+Town07   & DINOv2-S    & 53.5 & 0.909 & 0.837 & 28.5 / 96.5 & 75.8 / 76.5 \\
+         & CosPlace    & 55.6 & 0.971 & 0.871 & 100 / 3.2   & 100 / 47.4 \\
+         & EigenPlaces & 95.1 & 0.734 & 0.649 & 0.0 / 0.0   & 100 / 2.3 \\
+\addlinespace
+KITTI~07 & DINOv2-S    & 84.6 & 0.252 & 0.226 & 34.0 / 34.3 & 100 / 4.0 \\
+         & CosPlace    & 96.2 & 0.588 & 0.194 & 100 / 1.5   & 100 / 3.0 \\
+         & EigenPlaces & 100.0 & 0.583 & 0.183 & 0.0 / 0.0   & 100 / 2.7 \\
 \bottomrule
 \end{tabular}
+\end{table}
 \end{table}
 
 \subsection{Repeat Runs and Paired Tests}
@@ -775,11 +803,11 @@ fine-tuned embedding and cannot serve as a main claim; (iv) the patch term is a
 same-viewpoint test, with a median agreement of $3.7\%$ beyond $5$\,m of
 residual, so it prunes the candidates the descriptor already proposes and
 cannot rescue a retrace filmed from another lane (\S\ref{sec:exp:patch});
-(v) the frozen front end is not the strongest retriever---a trained VPR
-descriptor retrieves better on three of the five sequences with queries and
-ties on a fourth (Table~\ref{tab:desc})---so the contribution claimed here is
-the verification stage and the closure protocol, with the front end treated as
-replaceable.
+(v) the frozen front end is not the strongest retriever---EigenPlaces beats it
+on four of the five sequences with queries and ties on the fifth, and it is the
+only front end here that retrieves the Town05 revisit at all
+(Table~\ref{tab:desc})---so the contribution claimed here is the verification
+stage and the closure protocol, with the front end treated as replaceable.
 \pending{Decide per
 item: extend, restrict, or drop (see docs/REVISION\_MAP.md).}
 

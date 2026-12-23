@@ -262,10 +262,17 @@ def main(argv=None) -> int:
 
 
 def write_markdown(results: dict, path: Path) -> None:
-    lines = ["# Gate transfer: same verifier on two candidate populations\n"]
+    retrievers = []
+    for block in results.values():
+        for ret in block["retrievers"]:
+            if ret not in retrievers:
+                retrievers.append(ret)
+    lines = [f"# Gate transfer: same verifier on {len(retrievers)} candidate populations\n"]
     lines.append(
-        "Top-10 shortlist per query from either retriever, same frames, same 50 m / 10 m protocol. "
-        "AP is within-sequence and macro-averaged over the sequences with true edges.\n"
+        "Top-10 shortlist per query from "
+        + ", ".join(retrievers)
+        + ", same frames, same 50 m / 10 m protocol. AP is within-sequence, so it is "
+        "read per row; the sequence means cover the sequences with true edges.\n"
     )
     lines.append("| sequence | retriever | queries | shortlist R@10 | AP cos | AP patch | AP cascade |")
     lines.append("|---|---|---:|---:|---:|---:|---:|")

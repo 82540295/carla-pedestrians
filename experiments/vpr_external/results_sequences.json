@@ -13,7 +13,7 @@
        "10": 0.56
       },
       "n_queries": 25,
-      "seconds": 0.1
+      "seconds": 0.0
      },
      "cosplace": {
       "dim": 2048,
@@ -23,7 +23,17 @@
        "10": 0.12
       },
       "n_queries": 25,
-      "seconds": 46.3
+      "seconds": 0.0
+     },
+     "eigenplaces": {
+      "dim": 2048,
+      "recall": {
+       "1": 0.92,
+       "5": 0.92,
+       "10": 0.92
+      },
+      "n_queries": 25,
+      "seconds": 60.7
      }
     },
     "shipped_available": true,
@@ -41,7 +51,7 @@
        "10": 0.0
       },
       "n_queries": 6,
-      "seconds": 0.1
+      "seconds": 0.0
      },
      "cosplace": {
       "dim": 2048,
@@ -51,7 +61,17 @@
        "10": 0.6667
       },
       "n_queries": 6,
-      "seconds": 49.8
+      "seconds": 0.0
+     },
+     "eigenplaces": {
+      "dim": 2048,
+      "recall": {
+       "1": 0.0,
+       "5": 0.3333,
+       "10": 0.5
+      },
+      "n_queries": 6,
+      "seconds": 64.3
      }
     },
     "shipped_available": true,
@@ -69,7 +89,7 @@
        "10": 0.9079
       },
       "n_queries": 76,
-      "seconds": 0.1
+      "seconds": 0.0
      },
      "cosplace": {
       "dim": 2048,
@@ -79,7 +99,17 @@
        "10": 0.9605
       },
       "n_queries": 76,
-      "seconds": 47.7
+      "seconds": 0.0
+     },
+     "eigenplaces": {
+      "dim": 2048,
+      "recall": {
+       "1": 0.9342,
+       "5": 0.9737,
+       "10": 0.9868
+      },
+      "n_queries": 76,
+      "seconds": 67.1
      }
     },
     "shipped_available": true,
@@ -97,7 +127,7 @@
        "10": NaN
       },
       "n_queries": 0,
-      "seconds": 0.1
+      "seconds": 0.0
      },
      "cosplace": {
       "dim": 2048,
@@ -107,7 +137,17 @@
        "10": NaN
       },
       "n_queries": 0,
-      "seconds": 49.7
+      "seconds": 0.1
+     },
+     "eigenplaces": {
+      "dim": 2048,
+      "recall": {
+       "1": NaN,
+       "5": NaN,
+       "10": NaN
+      },
+      "n_queries": 0,
+      "seconds": 74.8
      }
     },
     "shipped_available": true,
@@ -135,7 +175,17 @@
        "10": 1.0
       },
       "n_queries": 16,
-      "seconds": 12.9
+      "seconds": 0.0
+     },
+     "eigenplaces": {
+      "dim": 2048,
+      "recall": {
+       "1": 1.0,
+       "5": 1.0,
+       "10": 1.0
+      },
+      "n_queries": 16,
+      "seconds": 16.4
      }
     },
     "shipped_available": true,
@@ -163,7 +213,17 @@
        "10": 1.0
       },
       "n_queries": 5,
-      "seconds": 17.3
+      "seconds": 0.0
+     },
+     "eigenplaces": {
+      "dim": 2048,
+      "recall": {
+       "1": 1.0,
+       "5": 1.0,
+       "10": 1.0
+      },
+      "n_queries": 5,
+      "seconds": 25.8
      }
     },
     "shipped_available": true,
@@ -175,7 +235,8 @@
   "protocol": "sequences",
   "descriptors": [
    "dinov2s",
-   "cosplace"
+   "cosplace",
+   "eigenplaces"
   ],
   "dinov2": "D:/NLM_2026/dinov2-small",
   "data_root": "D:/NLM_2026/data_1128/NLM_Repro_Assets_20261128/datasets",
@@ -188,7 +249,7 @@
   "shortlist": 10,
   "gate": false,
   "cache": null,
-  "threads": 20,
-  "out": "experiments\\vpr_external"
+  "threads": 8,
+  "out": "experiments/vpr_external"
  }
 }

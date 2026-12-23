@@ -7,7 +7,8 @@
   "topk": 10,
   "retrievers": [
    "dinov2s",
-   "cosplace"
+   "cosplace",
+   "eigenplaces"
   ],
   "no_orb": true,
   "out": "D:\\bilm_tip\\carla-pedestrians\\experiments\\vpr_external"
@@ -22,7 +23,7 @@
      "ap_cosine": 0.0083,
      "ap_patch": 0.0082,
      "ap_cascade": 0.0079,
-     "patch_seconds": 93.7,
+     "patch_seconds": 68.6,
      "gate": {
       "cos>=0.9": {
        "accepted": 7776,
@@ -89,7 +90,7 @@
      "ap_cosine": 0.0043,
      "ap_patch": 0.0042,
      "ap_cascade": 0.0041,
-     "patch_seconds": 68.1,
+     "patch_seconds": 71.7,
      "gate": {
       "cos>=0.9": {
        "accepted": 0,
@@ -153,6 +154,77 @@
      "n_queries": 1000,
      "n_queries_with_positive": 71,
      "shortlist_recall": 0.4507
+    },
+    "eigenplaces": {
+     "n_pairs": 10000,
+     "n_true": 517,
+     "ap_cosine": 0.3717,
+     "ap_patch": 0.0275,
+     "ap_cascade": 0.0282,
+     "patch_seconds": 76.4,
+     "gate": {
+      "cos>=0.9": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.9+patch>=0.1": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.9+patch>=0.15": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.9+patch>=0.2": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.1": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.15": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.2": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     },
+     "profile": {
+      "3-5": {
+       "n": 69,
+       "median_agreement": 0.0068
+      },
+      "5-10": {
+       "n": 448,
+       "median_agreement": 0.0241
+      }
+     },
+     "n_queries": 1000,
+     "n_queries_with_positive": 71,
+     "shortlist_recall": 0.9718
     }
    }
   },
@@ -165,7 +237,7 @@
      "ap_cosine": NaN,
      "ap_patch": NaN,
      "ap_cascade": NaN,
-     "patch_seconds": 79.2,
+     "patch_seconds": 68.1,
      "gate": {
       "cos>=0.9": {
        "accepted": 5153,
@@ -227,7 +299,69 @@
      "ap_cosine": NaN,
      "ap_patch": NaN,
      "ap_cascade": NaN,
-     "patch_seconds": 67.0,
+     "patch_seconds": 68.5,
+     "gate": {
+      "cos>=0.9": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.9+patch>=0.1": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.9+patch>=0.15": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.9+patch>=0.2": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.1": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.15": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.2": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     },
+     "profile": {},
+     "n_queries": 1000,
+     "n_queries_with_positive": 5,
+     "shortlist_recall": 0.0
+    },
+    "eigenplaces": {
+     "n_pairs": 10000,
+     "n_true": 0,
+     "ap_cosine": NaN,
+     "ap_patch": NaN,
+     "ap_cascade": NaN,
+     "patch_seconds": 65.4,
      "gate": {
       "cos>=0.9": {
        "accepted": 0,
@@ -294,7 +428,7 @@
      "ap_cosine": 0.9087,
      "ap_patch": 0.8365,
      "ap_cascade": 0.8461,
-     "patch_seconds": 69.0,
+     "patch_seconds": 66.7,
      "gate": {
       "cos>=0.9": {
        "accepted": 7174,
@@ -377,7 +511,7 @@
      "ap_cosine": 0.9713,
      "ap_patch": 0.8705,
      "ap_cascade": 0.9158,
-     "patch_seconds": 61.7,
+     "patch_seconds": 64.7,
      "gate": {
       "cos>=0.9": {
        "accepted": 272,
@@ -453,6 +587,89 @@
      "n_queries": 1000,
      "n_queries_with_positive": 142,
      "shortlist_recall": 0.5563
+    },
+    "eigenplaces": {
+     "n_pairs": 10000,
+     "n_true": 780,
+     "ap_cosine": 0.7342,
+     "ap_patch": 0.6491,
+     "ap_cascade": 0.7022,
+     "patch_seconds": 63.3,
+     "gate": {
+      "cos>=0.9": {
+       "accepted": 18,
+       "true": 18,
+       "precision": 1.0,
+       "recall": 0.0231
+      },
+      "cos>=0.9+patch>=0.1": {
+       "accepted": 18,
+       "true": 18,
+       "precision": 1.0,
+       "recall": 0.0231
+      },
+      "cos>=0.9+patch>=0.15": {
+       "accepted": 18,
+       "true": 18,
+       "precision": 1.0,
+       "recall": 0.0231
+      },
+      "cos>=0.9+patch>=0.2": {
+       "accepted": 18,
+       "true": 18,
+       "precision": 1.0,
+       "recall": 0.0231
+      },
+      "cos>=0.94": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.1": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.15": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.2": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     },
+     "profile": {
+      "0-1": {
+       "n": 30,
+       "median_agreement": 0.3832
+      },
+      "1-2": {
+       "n": 256,
+       "median_agreement": 0.3446
+      },
+      "2-3": {
+       "n": 59,
+       "median_agreement": 0.2471
+      },
+      "3-5": {
+       "n": 110,
+       "median_agreement": 0.2008
+      },
+      "5-10": {
+       "n": 325,
+       "median_agreement": 0.0299
+      }
+     },
+     "n_queries": 1000,
+     "n_queries_with_positive": 142,
+     "shortlist_recall": 0.9507
     }
    }
   },
@@ -465,7 +682,7 @@
      "ap_cosine": 0.2516,
      "ap_patch": 0.226,
      "ap_cascade": 0.2283,
-     "patch_seconds": 15.3,
+     "patch_seconds": 15.0,
      "gate": {
       "cos>=0.9": {
        "accepted": 668,
@@ -548,7 +765,7 @@
      "ap_cosine": 0.5877,
      "ap_patch": 0.1937,
      "ap_cascade": 0.2345,
-     "patch_seconds": 14.8,
+     "patch_seconds": 14.9,
      "gate": {
       "cos>=0.9": {
        "accepted": 8,
@@ -624,6 +841,89 @@
      "n_queries": 221,
      "n_queries_with_positive": 26,
      "shortlist_recall": 0.9615
+    },
+    "eigenplaces": {
+     "n_pairs": 2210,
+     "n_true": 147,
+     "ap_cosine": 0.5826,
+     "ap_patch": 0.1827,
+     "ap_cascade": 0.2285,
+     "patch_seconds": 14.3,
+     "gate": {
+      "cos>=0.9": {
+       "accepted": 4,
+       "true": 4,
+       "precision": 1.0,
+       "recall": 0.0272
+      },
+      "cos>=0.9+patch>=0.1": {
+       "accepted": 4,
+       "true": 4,
+       "precision": 1.0,
+       "recall": 0.0272
+      },
+      "cos>=0.9+patch>=0.15": {
+       "accepted": 4,
+       "true": 4,
+       "precision": 1.0,
+       "recall": 0.0272
+      },
+      "cos>=0.9+patch>=0.2": {
+       "accepted": 4,
+       "true": 4,
+       "precision": 1.0,
+       "recall": 0.0272
+      },
+      "cos>=0.94": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.1": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.15": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      },
+      "cos>=0.94+patch>=0.2": {
+       "accepted": 0,
+       "true": 0,
+       "precision": 0.0,
+       "recall": 0.0
+      }
+     },
+     "profile": {
+      "0-1": {
+       "n": 12,
+       "median_agreement": 0.0241
+      },
+      "1-2": {
+       "n": 14,
+       "median_agreement": 0.0656
+      },
+      "2-3": {
+       "n": 11,
+       "median_agreement": 0.0135
+      },
+      "3-5": {
+       "n": 32,
+       "median_agreement": 0.0236
+      },
+      "5-10": {
+       "n": 78,
+       "median_agreement": 0.0058
+      }
+     },
+     "n_queries": 221,
+     "n_queries_with_positive": 26,
+     "shortlist_recall": 1.0
     }
    }
   }

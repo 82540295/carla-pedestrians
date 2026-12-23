@@ -32,6 +32,27 @@ Embeddings are cached per (sequence, stride, descriptor) under
 `D:/bilm_tip/cache/vpr_external`, so adding a descriptor to an existing run only
 costs that descriptor.
 
+### Fetching the weights (2026-12-23)
+
+`fetch_weights.py` walks a list of GitHub proxies with Range resumption and
+verifies the byte count, but on this Windows host `requests` fails GitHub TLS
+outright while `curl.exe` succeeds once Windows' certificate-revocation check is
+turned off for the transfer:
+
+```bash
+curl -L --ssl-no-revoke -o %USERPROFILE%\.cache\torch\hub\checkpoints\ResNet50_2048_eigenplaces.pth \
+  https://github.com/gmberton/EigenPlaces/releases/download/v1.0/ResNet50_2048_eigenplaces.pth
+```
+
+Releases and sizes (`api.github.com/repos/gmberton/<repo>/releases`):
+CosPlace `ResNet50_2048_cosplace.pth` 111 130 367 B, CosPlace
+`ResNet50_512_cosplace.pth` 98 541 311 B, EigenPlaces
+`ResNet50_2048_eigenplaces.pth` 111 138 056 B. A proxied transfer that ends
+larger than these numbers is a mirror that ignored `Range`; re-download rather
+than resume. Through `ghproxy.net` the assets arrive at 1-3 MB/s, direct at
+similar speed once the revocation check is off, so the whole set costs minutes,
+not the hour the Hugging Face CDN would.
+
 ## Protocol B — Nordland, cross-season
 
 `--protocol nordland` retrieves a query season against a gallery season with

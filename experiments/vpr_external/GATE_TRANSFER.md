@@ -1,17 +1,21 @@
-# Gate transfer: same verifier on two candidate populations
+# Gate transfer: same verifier on 3 candidate populations
 
-Top-10 shortlist per query from either retriever, same frames, same 50 m / 10 m protocol. AP is within-sequence and macro-averaged over the sequences with true edges.
+Top-10 shortlist per query from dinov2s, cosplace, eigenplaces, same frames, same 50 m / 10 m protocol. AP is within-sequence, so it is read per row; the sequence means cover the sequences with true edges.
 
 | sequence | retriever | queries | shortlist R@10 | AP cos | AP patch | AP cascade |
 |---|---|---:|---:|---:|---:|---:|
 | Town05 | dinov2s | 1000 | 62.0% | 0.008 | 0.008 | 0.008 |
 | Town05 | cosplace | 1000 | 45.1% | 0.004 | 0.004 | 0.004 |
+| Town05 | eigenplaces | 1000 | 97.2% | 0.372 | 0.028 | 0.028 |
 | Town03 | dinov2s | 1000 | 0.0% | nan | nan | nan |
 | Town03 | cosplace | 1000 | 0.0% | nan | nan | nan |
+| Town03 | eigenplaces | 1000 | 0.0% | nan | nan | nan |
 | Town07 | dinov2s | 1000 | 53.5% | 0.909 | 0.837 | 0.846 |
 | Town07 | cosplace | 1000 | 55.6% | 0.971 | 0.871 | 0.916 |
+| Town07 | eigenplaces | 1000 | 95.1% | 0.734 | 0.649 | 0.702 |
 | KITTI07 | dinov2s | 221 | 84.6% | 0.252 | 0.226 | 0.228 |
 | KITTI07 | cosplace | 221 | 96.2% | 0.588 | 0.194 | 0.234 |
+| KITTI07 | eigenplaces | 221 | 100.0% | 0.583 | 0.183 | 0.229 |
 
 ## Operating points
 
@@ -30,6 +34,19 @@ Top-10 shortlist per query from either retriever, same frames, same 50 m / 10 m 
 | cos>=0.94+patch>=0.2 | 1797 | 0 | 0.0% | 0.0% |
 
 ### Town05 / cosplace (10000 pairs, 76 true)
+
+| gate | accepted | true | precision | recall |
+|---|---:|---:|---:|---:|
+| cos>=0.9 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.9+patch>=0.1 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.9+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.9+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.1 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
+
+### Town05 / eigenplaces (10000 pairs, 517 true)
 
 | gate | accepted | true | precision | recall |
 |---|---:|---:|---:|---:|
@@ -68,6 +85,19 @@ Top-10 shortlist per query from either retriever, same frames, same 50 m / 10 m 
 | cos>=0.94+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
 | cos>=0.94+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
 
+### Town03 / eigenplaces (10000 pairs, 0 true)
+
+| gate | accepted | true | precision | recall |
+|---|---:|---:|---:|---:|
+| cos>=0.9 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.9+patch>=0.1 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.9+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.9+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.1 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
+
 ### Town07 / dinov2s (10000 pairs, 548 true)
 
 | gate | accepted | true | precision | recall |
@@ -94,6 +124,19 @@ Top-10 shortlist per query from either retriever, same frames, same 50 m / 10 m 
 | cos>=0.94+patch>=0.15 | 18 | 18 | 100.0% | 3.2% |
 | cos>=0.94+patch>=0.2 | 18 | 18 | 100.0% | 3.2% |
 
+### Town07 / eigenplaces (10000 pairs, 780 true)
+
+| gate | accepted | true | precision | recall |
+|---|---:|---:|---:|---:|
+| cos>=0.9 | 18 | 18 | 100.0% | 2.3% |
+| cos>=0.9+patch>=0.1 | 18 | 18 | 100.0% | 2.3% |
+| cos>=0.9+patch>=0.15 | 18 | 18 | 100.0% | 2.3% |
+| cos>=0.9+patch>=0.2 | 18 | 18 | 100.0% | 2.3% |
+| cos>=0.94 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.1 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
+
 ### KITTI07 / dinov2s (2210 pairs, 99 true)
 
 | gate | accepted | true | precision | recall |
@@ -119,3 +162,16 @@ Top-10 shortlist per query from either retriever, same frames, same 50 m / 10 m 
 | cos>=0.94+patch>=0.1 | 2 | 2 | 100.0% | 1.5% |
 | cos>=0.94+patch>=0.15 | 2 | 2 | 100.0% | 1.5% |
 | cos>=0.94+patch>=0.2 | 2 | 2 | 100.0% | 1.5% |
+
+### KITTI07 / eigenplaces (2210 pairs, 147 true)
+
+| gate | accepted | true | precision | recall |
+|---|---:|---:|---:|---:|
+| cos>=0.9 | 4 | 4 | 100.0% | 2.7% |
+| cos>=0.9+patch>=0.1 | 4 | 4 | 100.0% | 2.7% |
+| cos>=0.9+patch>=0.15 | 4 | 4 | 100.0% | 2.7% |
+| cos>=0.9+patch>=0.2 | 4 | 4 | 100.0% | 2.7% |
+| cos>=0.94 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.1 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.15 | 0 | 0 | 0.0% | 0.0% |
+| cos>=0.94+patch>=0.2 | 0 | 0 | 0.0% | 0.0% |
