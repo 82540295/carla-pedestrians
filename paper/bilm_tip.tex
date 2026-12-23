@@ -518,6 +518,64 @@ KITTI~09 & 5  & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
 \end{tabular}
 \end{table}
 
+\subsection{Transporting the Verifier Across Front Ends}
+\label{sec:exp:transfer}
+The previous two subsections move in opposite directions: a trained descriptor
+retrieves better, but the deployed gate was tuned on the frozen one. We
+therefore rebuild the candidate population of Table~\ref{tab:patchap} twice,
+once with each retriever scoring the ten candidates, and run the same
+verification stage over both (Table~\ref{tab:transfer}). The DINOv2-S rows
+reproduce Table~\ref{tab:patchap} exactly at the deployed threshold
+($28.5\%$ precision at $96.5\%$ recall on Town07), so the label set is the one
+of that table; the CosPlace shortlist happens to cover $561$ of Town07's
+positives against $548$, which is why the two rows are not divided by quite the
+same number.
+
+The cosine gate does not transport. On Town07 the 0.94 threshold admits $1\,856$
+pairs under the frozen descriptor and $18$ under CosPlace---$96.5\%$ of the true
+edges retained against $3.2\%$---and on KITTI~07 $34.3\%$ against $1.5\%$. The
+two cosines are not on a common scale, and a threshold copied from one
+descriptor to another discards almost every true edge. Recalibrated,
+CosPlace's own scale is the more conservative: at $0.90$ it admits $272$ pairs
+on Town07 of which all are true, while the frozen descriptor at the same
+threshold admits $7\,174$ at $7.6\%$ precision.
+
+The patch term transports, because it is computed from DINOv2 patch tokens on
+both sides and does not look at the retriever's score. On the loose frozen
+population it is what makes the conjunction usable: adding agreement
+$\ge0.20$ to the 0.90 set lifts precision from $7.6\%$ to $75.8\%$ at $76.5\%$
+recall. On the already conservative CosPlace population it removes nothing and
+costs a little recall, and on KITTI~07 a $\ge0.10$ threshold drops recall to
+$6.1\%$ for the same reason as before---the real-drive positives sit $5$--$10$\,m
+apart, where agreement is near zero (\S\ref{sec:exp:patch}). The conclusion we
+take is procedural rather than architectural: the verifier is transportable, the
+\emph{thresholds} are not, and a system that swaps its front end must
+recalibrate the cosine gate---or, better, let the patch term carry precision and
+keep the cosine gate loose.
+
+\begin{table}[t]
+\centering
+\caption{The same verifier on two candidate populations: the top-10 shortlist
+scored by the frozen DINOv2-S or by CosPlace, otherwise identical protocol
+(10\,000 pairs for Town07, 2\,210 for KITTI~07; $548$/$561$ and $99$/$132$ true
+edges). Cells give precision\,/\,recall in \%; accepted counts are in the text.
+The DINOv2-S $0.94$ row is the operating point of Table~\ref{tab:patchap}.}
+\label{tab:transfer}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcrrr@{}}
+\toprule
+Sequence & Retriever & R@10 & $\cos\ge0.90$ & $\cos\ge0.94$ & $+a\ge0.20$ \\
+\midrule
+Town07   & DINOv2-S & 53.5 & 7.6 / 99.6 & 28.5 / 96.5 & 75.8 / 76.5 \\
+         & CosPlace & 55.6 & 100 / 48.5 & 100 / 3.2   & 100 / 47.4  \\
+\addlinespace
+KITTI~07 & DINOv2-S & 84.6 & 11.5 / 77.8 & 34.0 / 34.3 & 100 / 4.0  \\
+         & CosPlace & 96.2 & 100 / 6.1  & 100 / 1.5   & 100 / 3.0  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Repeat Runs and Paired Tests}
 \label{sec:exp:repeats}
 The town rows of Table~\ref{tab:main} are archived single runs. Three repeat sets

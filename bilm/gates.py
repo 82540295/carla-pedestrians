@@ -29,6 +29,8 @@ __all__ = [
     "pool_patch_tokens",
     "patch_agreement",
     "raised_cosine_ramp",
+    "orb_inlier_share",
+    "orb_match_stats",
 ]
 
 _EPS = 1e-12
@@ -126,3 +128,58 @@ def raised_cosine_ramp(frames: np.ndarray, event_frame: int, width: int) -> np.n
         raise ValueError("width must be positive")
     phase = np.clip((frames - event_frame) / float(width), 0.0, 1.0)
     return 0.5 * (1.0 - np.cos(np.pi * phase))
+
+
+def orb_match_stats(
+    img_a,
+    img_b,
+    features_a: Optional[Tuple[list, np.ndarray]] = None,
+    features_b: Optional[Tuple[list, np.ndarray]] = None,
+    nfeatures: int = 1000,
+    ratio: float = 0.75,
+    ransac_thresh: float = 3.0,
+    min_matches: int = 8,
+) -> Tuple[int, float]:
+    """``(number of ratio-tested matches, RANSAC-homography inlier share)``.
+
+    One implementation for every table that reports the geometric gate: the ablation
+    (``experiments/ablation``) and the front-end transfer (``experiments/vpr_external``)
+    both import this, so a pair of frames scores the same wherever it appears. Passing
+    ``features_a``/``features_b`` as precomputed ``(keypoints, descriptors)`` skips
+    detection; otherwise the frames (grayscale ``uint8``) are detected at
+    ``nfeatures``.
+
+    Returns ``(0, 0.0)`` when either frame yields no usable descriptor or fewer than
+    ``min_matches`` ratio-tested matches survive --- the deployed gate reads a missing
+    measurement as a refusal.
+    """
+    import cv2
+
+    orb = cv2.ORB_create(nfeatures) if (features_a is None or features_b is None) else None
+
+    def _feats(img, pre):
+        if pre is not None:
+            return pre
+        kp, des = orb.detectAndCompute(img, None)
+        return (list(kp) if kp is not None else []), des
+
+    ka, da = _feats(img_a, features_a)
+    kb, db = _feats(img_b, features_b)
+    if da is None or db is None or len(ka) < min_matches or len(kb) < min_matches:
+        return 0, 0.0
+    bf = cv2.BFMatcher(cv2.NORM_HAMMING)
+    knn = bf.knnMatch(da, db, k=2)
+    good = [m for m, n in (p for p in knn if len(p) == 2) if m.distance < ratio * n.distance]
+    if len(good) < min_matches:
+        return len(good), 0.0
+    src = np.float32([ka[m.queryIdx].pt for m in good])
+    dst = np.float32([kb[m.trainIdx].pt for m in good])
+    _, mask = cv2.findHomography(src, dst, cv2.RANSAC, ransac_thresh)
+    if mask is None:
+        return len(good), 0.0
+    return len(good), float(mask.mean())
+
+
+def orb_inlier_share(img_a, img_b, **kwargs) -> float:
+    """Geometric-gate score alone (see :func:`orb_match_stats`)."""
+    return orb_match_stats(img_a, img_b, **kwargs)[1]

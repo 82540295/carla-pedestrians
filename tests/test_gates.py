@@ -72,5 +72,60 @@ class TestStatistics(unittest.TestCase):
         np.testing.assert_allclose(ramp, [0.0, 0.0, 0.5, 1.0], atol=1e-12)
 
 
+def _scene(seed: int, size=(120, 160)) -> np.ndarray:
+    """Deterministic multi-blob image; enough corners for ORB at 160x120."""
+    rng = np.random.default_rng(seed)
+    h, w = size
+    img = np.zeros((h, w), dtype=np.uint8)
+    yy, xx = np.mgrid[0:h, 0:w]
+    for _ in range(30):
+        cy, cx = rng.integers(10, h - 10), rng.integers(10, w - 10)
+        r = rng.integers(3, 9)
+        img[((yy - cy) ** 2 + (xx - cx) ** 2) < r * r] = rng.integers(180, 256)
+    img = (0.7 * img + 0.3 * rng.normal(128, 20, size=(h, w))).clip(0, 255).astype(np.uint8)
+    return img
+
+
+class TestOrbGate(unittest.TestCase):
+    """The geometric gate has a single implementation shared by both tables."""
+
+    def test_identical_frames_are_all_inliers(self):
+        img = _scene(0)
+        n, share = gates.orb_match_stats(img, img)
+        self.assertGreaterEqual(n, 8)
+        self.assertGreater(share, 0.9)
+
+    def test_translated_scene_keeps_high_inlier_share(self):
+        img = _scene(1)
+        shifted = np.roll(img, 6, axis=1)
+        _, share = gates.orb_match_stats(img, shifted)
+        self.assertGreater(share, 0.8)
+
+    def test_unrelated_scenes_score_low(self):
+        _, share = gates.orb_match_stats(_scene(2), _scene(3))
+        self.assertLess(share, 0.3)
+
+    def test_blank_frame_is_a_refusal(self):
+        blank = np.full((120, 160), 128, dtype=np.uint8)
+        self.assertEqual(gates.orb_match_stats(blank, _scene(4)), (0, 0.0))
+
+    def test_precomputed_features_match_detection(self):
+        import cv2
+
+        a, b = _scene(5), _scene(5)
+        orb = cv2.ORB_create(1000)
+        fa, fb = orb.detectAndCompute(a, None), orb.detectAndCompute(b, None)
+        detected = gates.orb_match_stats(a, b)
+        precomputed = gates.orb_match_stats(None, None, features_a=fa, features_b=fb)
+        self.assertEqual(detected[0], precomputed[0])
+        self.assertAlmostEqual(detected[1], precomputed[1], places=9)
+
+    def test_share_only_wrapper_agrees(self):
+        a, b = _scene(6), _scene(7)
+        self.assertAlmostEqual(
+            gates.orb_inlier_share(a, b), gates.orb_match_stats(a, b)[1], places=12
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

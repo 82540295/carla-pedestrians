@@ -71,33 +71,28 @@ def orb_features(frames: list):
 
 
 def orb_match_share(frames, qi, cj):
-    """Ratio-tested ORB matches and RANSAC-homography inlier share per pair."""
+    """Ratio-tested ORB matches and RANSAC-homography inlier share per pair.
+
+    Detection runs once per frame; the score itself comes from
+    :func:`bilm.gates.orb_match_stats`, i.e. the same code the front-end transfer
+    (``experiments/vpr_external/run_gate_transfer.py``) uses, so a pair of frames scores
+    the same in both tables.
+    """
     import cv2
 
+    from bilm.gates import orb_match_stats
+
     orb = cv2.ORB_create(1000)
-    kps, descs = [], []
+    feats = []
     for path in frames:
         img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
-        kp, des = orb.detectAndCompute(img, None)
-        kps.append(kp)
-        descs.append(des)
-    bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=False)
+        feats.append(orb.detectAndCompute(img, None))
     n_match = np.zeros(len(qi), dtype=np.float32)
     share = np.zeros(len(qi), dtype=np.float32)
     for k, (i, j) in enumerate(zip(qi, cj)):
-        da, db = descs[i], descs[j]
-        if da is None or db is None or len(da) < 8 or len(db) < 8:
-            continue
-        m = bf.knnMatch(da, db, k=2)
-        good = [p for p, q in (mm for mm in m if len(mm) == 2) if p.distance < 0.75 * q.distance]
-        n_match[k] = len(good)
-        if len(good) < 8:
-            continue
-        src = np.float32([kps[i][p.queryIdx].pt for p in good])
-        dst = np.float32([kps[j][p.trainIdx].pt for p in good])
-        H, mask = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
-        if mask is not None:
-            share[k] = float(mask.mean())
+        n, s = orb_match_stats(None, None, features_a=feats[i], features_b=feats[j])
+        n_match[k] = n
+        share[k] = s
     return n_match, share
 
 
