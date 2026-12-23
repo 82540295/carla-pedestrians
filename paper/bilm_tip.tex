@@ -795,33 +795,58 @@ Verifier, amortised per frame    & --       & 0.19\,M  & 1.4--2.0\,ms \\
 %% ==================== V. DISCUSSION ====================
 \section{Discussion and Limitations}
 \label{sec:discussion}
-Five limits are carried over from the KBS evaluation and must be resolved or
-stated explicitly before submission: (i) the planar ten-state core fixes
-roll and pitch, and two routes exceed the $5^\circ$ planar assumption;
-(ii) the learned scale head trained in simulation does not transfer zero-shot
-to real KITTI imagery; (iii) the KITTI~07 loop-line result uses an in-sample
-fine-tuned embedding and cannot serve as a main claim; (iv) the patch term is a
-same-viewpoint test, with a median agreement of $3.7\%$ beyond $5$\,m of
-residual, so it prunes the candidates the descriptor already proposes and
-cannot rescue a retrace filmed from another lane (\S\ref{sec:exp:patch});
-(v) the frozen front end is not the strongest retriever---EigenPlaces beats it
-on four of the five sequences with queries and ties on the fifth, and it is the
-only front end here that retrieves the Town05 revisit at all
-(Table~\ref{tab:desc})---so the contribution claimed here is the verification
-stage and the closure protocol, with the front end treated as replaceable.
-\pending{Decide per
-item: extend, restrict, or drop (see docs/REVISION\_MAP.md).}
+Five limits bound what this paper claims, and each is stated with the
+disposition we take rather than left for the reviewer to find.
+(i)~\emph{Planar core, restricted.} The ten-state EKF fixes roll and pitch, and
+two of the six routes exceed the $5^\circ$ planar assumption; the trajectory
+claims therefore cover the four CARLA towns, and the two steep segments are
+reported but not used to argue generality in terrain.
+(ii)~\emph{Simulation-trained scale head, dropped as a claim.} The head does not
+transfer zero-shot to real KITTI imagery, so the real-drive evaluation uses
+VO and EKF rows only, and the KBS scale numbers are not repeated as results.
+(iii)~\emph{In-sample embedding on KITTI~07, excluded.} The loop-line row there
+is fitted on the same sequence and serves as a reference, not as evidence.
+(iv)~\emph{Same-viewpoint verifier, restricted and quantified.} Median agreement
+falls to $3.7\%$ beyond $5$\,m of residual, so the patch term prunes the
+candidates a descriptor already proposes and cannot rescue a retrace filmed from
+another lane; on KITTI~07 a $0.10$ threshold cuts recall to $6.1\%$
+(\S\ref{sec:exp:patch}). It is a confirmation test, not a retrieval method.
+(v)~\emph{Frozen front end, scoped.} EigenPlaces beats it on four of the five
+sequences with queries and ties on the fifth, and it is the only front end here
+that retrieves the Town05 revisit at all (Table~\ref{tab:desc}); the
+contribution is the decision layer, with the front end treated as replaceable.
+
+What survives is therefore narrower and easier to check than the original
+framing: an audit that says a descriptor cannot decide alone
+(\S\ref{sec:exp:vpr}), a verifier scored as a detection problem on a fixed
+population (\S\ref{sec:exp:patch}), the same verifier measured across three
+front ends (\S\ref{sec:exp:transfer}), and a closed-loop protocol that turns the
+decisions into trajectories (\S\ref{sec:exp}). What does not survive: any claim
+that the frozen descriptor is the best retriever, any cross-season claim
+(Nordland is not measured here), and any real-drive accuracy claim beyond the
+KITTI~07 VO and EKF rows.
 
 %% ==================== VI. CONCLUSION ====================
 \section{Conclusion}
 \label{sec:conclusion}
-BILM treats loop-closure verification as an image-analysis problem: frozen
-patch tokens give a scene descriptor and a per-patch agreement statistic that,
-combined with persistence, orientation and geometry gates, separates genuine
-revisits from false candidates; a dual-stream visual front end feeds a
-frequency-domain visual--vestibular fusion inside a ten-state EKF. The
-evaluation package and the frames-free reproduction bundle accompany the
-draft. \pending{Final conclusion after the new benchmark results.}
+BILM verifies loop-closure candidates with frozen patch tokens: a descriptor
+proposes, and a per-patch agreement statistic decides, inside a gate set of
+persistence, orientation, arc separation and correction budget. On the $32\,210$
+candidate pairs assembled here the agreement score is a usable second stage
+rather than a better retrieval score---macro AP $0.354$ against the descriptor's
+$0.386$, and $28.5\%\rightarrow48.7\%$ precision at $93.1\%$ recall on Town07 at
+the deployed operating point---for $0.40$\,MMAC per candidate, $1$--$2\%$ of the
+encoder. The audit that precedes it is what makes the design defensible: cosine
+precision against oracle revisits never exceeds $8.3\%$ at any threshold
+(\S\ref{sec:exp:vpr}), and the same $0.94$ constant admits $1\,856$ of
+$10\,000$ candidate pairs under one front end and none under another
+(\S\ref{sec:exp:transfer}), so the decision has to be made by a statistic that
+does not depend on the retriever's scale. Closed loop, the resulting decisions
+move trajectories: EKF$+$scale lowers Sim(3) ATE by $17.02\pm4.93$\,m on Town05
+in all five repeats, and the loop line reaches $15.23\pm23.11$\,m against
+$765.84\pm24.57$\,m of EKF drift on the closed Town01 turnaround in all six.
+Open, and supported by the released protocol rather than by results here, are
+cross-season retrieval and a real-drive evaluation of the scale branch.
 
 \section*{Acknowledgment}
 This work was partially supported by the Key Project of Xiangjiang Laboratory
@@ -837,7 +862,6 @@ repository (\texttt{bilm/}, \texttt{experiments/}); the frames-free
 reproduction bundle is distributed by the authors (see
 \texttt{docs/REPRODUCE\_TIP.md}).
 
-\enlargethispage{3\baselineskip}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
