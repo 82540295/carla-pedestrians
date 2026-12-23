@@ -6,6 +6,14 @@ submission (235.7 MB, 1026 files). It is not committed to git; it lives on branc
 → `legacy/neuro/` move on `tip`). The local copy under `D:\bilm_tip\assets\repro_assets`
 was patched on 2026-12-23 (see §5) and now has 1066 files / 243.5 MB.
 
+> **The data no longer lives on this machine.** On 2026-12-23 the frames, the
+> feature caches and the bundle were mirrored to the private Tencent Code group
+> `tipshuju` (repos `shujuji`, `bilm-cache`, `bilm-assets`; 4.3 GB in total) and
+> the local copies were deleted to free the disk. `tools/mirror/README.md` has the
+> three clone commands, the checksum-verified cache restore, and the reason the
+> cache is stored in 90 MiB parts. Everything below still applies once the
+> mirrors are cloned back.
+
 ## 1. Get the bundle
 
 From a clone of this repository (works on Windows without filename-encoding issues):
