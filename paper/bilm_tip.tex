@@ -502,14 +502,13 @@ verifier, and the closed-loop protocol---which is why
 \S\ref{sec:exp:transfer} runs that layer on all three populations. And the front
 end is replaceable in the engineering sense: it must expose a descriptor, and a
 token grid if the patch term is used, but swapping it changes thresholds rather
-than the structure of the decision. We keep the frozen one as the shipped
-configuration because it needs no place-recognition training data, exposes the
-patch grid the verifier consumes, and costs the $31.93$\,GMAC per frame of
-Table~\ref{tab:cost}; the trained columns bound what that choice costs in recall.
-A full cross-season benchmark on Nordland is
-left out of this draft: the released seasons are 11\,GB per season on a CDN that
-this host reaches slowly, and the protocol is implemented and documented in
-\texttt{experiments/vpr\_external} for a host with the bandwidth.
+than the structure of the decision. We ship the frozen one because it needs no
+place-recognition training data, exposes the patch grid the verifier consumes,
+and costs the $31.93$\,GMAC per frame of Table~\ref{tab:cost}; the trained
+columns bound what that choice costs. A full cross-season benchmark on Nordland
+is left out: the seasons are 11\,GB each on a CDN this host reaches slowly, and
+the protocol is documented in \texttt{experiments/vpr\_external} for a host with
+the bandwidth.
 
 \begin{table}[t]
 \centering
@@ -595,11 +594,9 @@ Sequence & Retriever & R@10 & AP$_{\cos}$ & AP$_{\mathrm{agr}}$ & $\cos\ge0.94$ 
 Town05   & DINOv2-S    & 62.0 & 0.008 & 0.008 & 0.0 / 0.0   & 0.0 / 0.0 \\
          & CosPlace    & 45.1 & 0.004 & 0.004 & 0.0 / 0.0   & 0.0 / 0.0 \\
          & EigenPlaces & 97.2 & 0.372 & 0.028 & 0.0 / 0.0   & 0.0 / 0.0 \\
-\addlinespace
 Town07   & DINOv2-S    & 53.5 & 0.909 & 0.837 & 28.5 / 96.5 & 75.8 / 76.5 \\
          & CosPlace    & 55.6 & 0.971 & 0.871 & 100 / 3.2   & 100 / 47.4 \\
          & EigenPlaces & 95.1 & 0.734 & 0.649 & 0.0 / 0.0   & 100 / 2.3 \\
-\addlinespace
 KITTI~07 & DINOv2-S    & 84.6 & 0.252 & 0.226 & 34.0 / 34.3 & 100 / 4.0 \\
          & CosPlace    & 96.2 & 0.588 & 0.194 & 100 / 1.5   & 100 / 3.0 \\
          & EigenPlaces & 100.0 & 0.583 & 0.183 & 0.0 / 0.0   & 100 / 2.7 \\
@@ -840,6 +837,7 @@ repository (\texttt{bilm/}, \texttt{experiments/}); the frames-free
 reproduction bundle is distributed by the authors (see
 \texttt{docs/REPRODUCE\_TIP.md}).
 
+\enlargethispage{3\baselineskip}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
