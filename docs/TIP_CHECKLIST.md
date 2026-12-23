@@ -33,17 +33,23 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 - [x] "Structural rather than competitive" removed; three quantitative contributions listed.
 - [x] KBS-only artifacts removed from the manuscript (knowledge-layer headline, CRediT, highlights, response letter).
 - [ ] Every contribution bullet backed by a table/figure produced before submission:
-  - [ ] #1 patch-consistent verification → VPR benchmark table (Recall@N / PR curves).
+  - [~] #1 patch-consistent verification → VPR benchmark table (Recall@N / PR curves):
+        sequence-level audit of the frozen descriptor done (Table III, `experiments/vpr_bench/`),
+        external benchmarks still pending (see D).
   - [ ] #2 frequency-domain fusion → ablation + real VIO comparison table.
   - [ ] #3 reproducible package → reproduction report referenced in the Data availability section.
 - [ ] Claims carried from KBS cleaned per `docs/REVISION_MAP.md` §2 (closed-loop wording, in-sample KITTI 07, scale head).
 
 ## D. Experiments to add (the bulk of the work)
 
+- [x] **Sequence-level VPR audit on the released bundle** (`bilm.vpr`, `experiments/vpr_bench/run_sequence_vpr.py`):
+      recall@1/5/10 of the frozen DINOv2-S descriptor on the six sequences, event-level
+      cosine-threshold sweep, in-sample fine-tuned reference → `RESULTS.md`, paper Table III.
 - [ ] **VPR benchmark**: Nordland, Oxford RobotCar (or Pittsburgh / St Lucia), KITTI —
       compare descriptor against NetVLAD, CosPlace, MixVPR, EigenPlaces, AnyLoc-DINOv2;
       report Recall@1/5/10, PR curves; include the patch-agreement verifier as
       second-stage (precision/recall vs single-threshold cosine).
+      *Blocker: no external VPR dataset or model weights on this machine, and Hugging Face is unreachable.*
 - [ ] **Real VIO/SLAM comparison**: KITTI odometry (00/02/05/07/08/09), EuRoC (MH01/MH03) —
       ORB-SLAM3, VINS-Mono/Fusion, OpenVINS, DROID-SLAM under the same protocol.
 - [ ] **Multi-seed statistics**: ≥3–5 seeds for every headline cell, mean±std, Wilcoxon
@@ -59,14 +65,16 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 
 ## E. Code and reproducibility (this workspace)
 
-- [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, CLI).
-- [x] 22 unit tests pass (`python -m unittest discover -s tests`).
+- [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, vpr, CLI).
+- [x] 28 unit tests pass (`python -m unittest discover -s tests`).
 - [x] `experiments/reproduce_kbs_numbers.py`: PASS 190 / FAIL 0 / SKIP 6 / KNOWN_GAP 20.
 - [x] Frozen reference numbers copied to `experiments/reference/`.
+- [x] `experiments/vpr_bench/run_sequence_vpr.py` + `results_sequence_vpr.json` + `RESULTS.md`.
 - [x] `legacy/` isolation; licence-encumbered modules removed from the tip branch.
 - [x] `pyproject.toml`, `requirements.txt`, `docs/REPRODUCE_TIP.md`, new `README.md`.
 - [ ] CI: LaTeX compile of `paper/bilm_tip.tex` + `python -m unittest` on push.
-- [ ] New experiment harness for D (VPR adapters, baseline wrappers, multi-seed runner).
+- [~] New experiment harness for D (VPR adapters, baseline wrappers, multi-seed runner):
+      sequence-level VPR harness done; baseline wrappers and multi-seed runner pending.
 - [ ] Data-availability text finalised (bundle URL / request procedure).
 
 ## F. Pre-submission checklist (fill on the final PDF)

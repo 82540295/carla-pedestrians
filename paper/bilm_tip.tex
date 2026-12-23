@@ -334,6 +334,57 @@ candidates.}
 \label{fig:patch}
 \end{figure}
 
+\subsection{Sequence-Level Place-Recognition Audit}
+\label{sec:exp:vpr}
+Table~\ref{tab:vpr} audits the frozen ventral descriptor on its own, with no
+gate: each query frame is scored against the trajectory prefix that lies at
+least 50\,m earlier along the ground-truth path, and the query is a hit at $N$
+if one of the $N$ nearest prefix frames by cosine similarity is within 10\,m of
+it. Queries are the frames that have at least one such positive in their
+gallery. Town10HD has none (no frame returns within 10\,m of an earlier place)
+and KITTI~09 carries no revisit labels; the latter contributes only its 25
+loop-end queries. On Town07, KITTI~07 and KITTI~09 the revisit retraces the
+same street in the same view, and the frozen descriptor retrieves it
+(R@1 $=62.3$, $65.4$ and $100.0\%$). On
+Town05 and Town03 the revisit is a second pass filmed from a different
+approach, and R@1 drops to $0.8\%$ and $0.0\%$: the descriptor alone does not
+recognise the place. Scoring the same queries against the mined revisit labels
+shipped with the bundle reproduces these values on Town05, Town03 and KITTI~07
+and raises Town07 to $97.4\%$, where the mined label set is broader than the
+10\,m ball. This is a property of the untuned representation rather
+than of the protocol---the 128-d head of the KBS snapshot, fitted on these very
+sequences, scores $98.4\%$ and $48.1\%$ R@1 on the same queries (in-sample,
+quoted as a reference only and excluded from every comparison). The same
+asymmetry appears in the event-level sweep: merging the top-1 past frame of
+every query into candidate events yields up to 211 events per sequence, whose
+precision against oracle revisits (5\,m radius, $\ge 50$\,m arc separation)
+never exceeds $8.3\%$ at any threshold from $\tau=0.6$ to $0.94$
+(\texttt{experiments/vpr\_bench}). A cosine threshold by itself therefore
+cannot decide loop closure on these routes; that decision is the role of the
+verifier of Section~\ref{sec:method:verify}.
+
+\begin{table}[t]
+\centering
+\caption{Sequence-level audit of the frozen DINOv2-S descriptor: recall@$N$
+(\%) of past-frame retrieval within 10\,m (arc separation $\ge 50$\,m).
+Queries are frames with at least one positive in their gallery; ``--'' marks
+sequences with no eligible query.}
+\label{tab:vpr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Sequence & Queries & R@1 & R@5 & R@10 \\
+\midrule
+Town05   & 127 & 0.8  & 7.9  & 17.3 \\
+Town03   & 27  & 0.0  & 0.0  & 0.0  \\
+Town07   & 382 & 62.3 & 63.4 & 64.1 \\
+Town10HD & 0   & --   & --   & --   \\
+KITTI07  & 78  & 65.4 & 66.7 & 69.2 \\
+KITTI09  & 25  & 100.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Ablations and Pending Experiments}
 \pending{Ablate: descriptor pooling, patch-agreement term, ORB-inlier gate,
 frequency-domain fusion ($\omega_c$ sweep), ten-state core vs.\ true VIO on

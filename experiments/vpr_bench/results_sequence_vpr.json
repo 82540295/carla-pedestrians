@@ -1,0 +1,431 @@
+{
+  "data_root": "D:\\bilm_tip\\assets\\repro_assets\\datasets",
+  "taus": [
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    0.94
+  ],
+  "results": {
+    "Town05Data_IMU_Fusion": {
+      "status": "ok",
+      "n_frames": 5000,
+      "emb_dim": 384,
+      "gt_len_m": 485.6,
+      "revisit": {
+        "n_queries": 127,
+        "recall": {
+          "1": 0.007874015748031496,
+          "5": 0.07874015748031496,
+          "10": 0.1732283464566929
+        }
+      },
+      "temporal": {
+        "n_queries": 127,
+        "recall": {
+          "1": 0.007874015748031496,
+          "5": 0.07874015748031496,
+          "10": 0.1732283464566929
+        }
+      },
+      "event": {
+        "n_oracle": 1,
+        "table": [
+          {
+            "tau": 0.6,
+            "n_events": 191,
+            "tp": 1,
+            "precision": 0.005235602094240838,
+            "recall": 1.0
+          },
+          {
+            "tau": 0.7,
+            "n_events": 191,
+            "tp": 1,
+            "precision": 0.005235602094240838,
+            "recall": 1.0
+          },
+          {
+            "tau": 0.8,
+            "n_events": 191,
+            "tp": 1,
+            "precision": 0.005235602094240838,
+            "recall": 1.0
+          },
+          {
+            "tau": 0.9,
+            "n_events": 153,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.94,
+            "n_events": 86,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ]
+      },
+      "ft_insample_temporal": {
+        "n_queries": 127,
+        "recall": {
+          "1": 0.984251968503937,
+          "5": 0.984251968503937,
+          "10": 1.0
+        },
+        "note": "in-sample: 128-d head fitted on these sequences; reference only"
+      }
+    },
+    "Town03Data_IMU_Fusion": {
+      "status": "ok",
+      "n_frames": 5000,
+      "emb_dim": 384,
+      "gt_len_m": 473.5,
+      "revisit": {
+        "n_queries": 27,
+        "recall": {
+          "1": 0.0,
+          "5": 0.0,
+          "10": 0.0
+        }
+      },
+      "temporal": {
+        "n_queries": 27,
+        "recall": {
+          "1": 0.0,
+          "5": 0.0,
+          "10": 0.0
+        }
+      },
+      "event": {
+        "n_oracle": 0,
+        "table": [
+          {
+            "tau": 0.6,
+            "n_events": 159,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.7,
+            "n_events": 159,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.8,
+            "n_events": 159,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.9,
+            "n_events": 104,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.94,
+            "n_events": 63,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          }
+        ]
+      },
+      "ft_insample_temporal": {
+        "n_queries": 27,
+        "recall": {
+          "1": 0.48148148148148145,
+          "5": 0.5185185185185185,
+          "10": 0.5555555555555556
+        },
+        "note": "in-sample: 128-d head fitted on these sequences; reference only"
+      }
+    },
+    "Town07Data_IMU_Fusion": {
+      "status": "ok",
+      "n_frames": 5000,
+      "emb_dim": 384,
+      "gt_len_m": 617.9,
+      "revisit": {
+        "n_queries": 382,
+        "recall": {
+          "1": 0.9738219895287958,
+          "5": 1.0,
+          "10": 1.0
+        }
+      },
+      "temporal": {
+        "n_queries": 382,
+        "recall": {
+          "1": 0.6230366492146597,
+          "5": 0.6335078534031413,
+          "10": 0.6413612565445026
+        }
+      },
+      "event": {
+        "n_oracle": 10,
+        "table": [
+          {
+            "tau": 0.6,
+            "n_events": 200,
+            "tp": 2,
+            "precision": 0.01,
+            "recall": 0.2
+          },
+          {
+            "tau": 0.7,
+            "n_events": 200,
+            "tp": 2,
+            "precision": 0.01,
+            "recall": 0.2
+          },
+          {
+            "tau": 0.8,
+            "n_events": 200,
+            "tp": 2,
+            "precision": 0.01,
+            "recall": 0.2
+          },
+          {
+            "tau": 0.9,
+            "n_events": 170,
+            "tp": 2,
+            "precision": 0.011764705882352941,
+            "recall": 0.2
+          },
+          {
+            "tau": 0.94,
+            "n_events": 55,
+            "tp": 2,
+            "precision": 0.03636363636363636,
+            "recall": 0.2
+          }
+        ]
+      },
+      "ft_insample_temporal": {
+        "n_queries": 382,
+        "recall": {
+          "1": 0.5392670157068062,
+          "5": 0.5680628272251309,
+          "10": 0.581151832460733
+        },
+        "note": "in-sample: 128-d head fitted on these sequences; reference only"
+      }
+    },
+    "Town10HDData_IMU_Fusion": {
+      "status": "ok",
+      "n_frames": 5000,
+      "emb_dim": 384,
+      "gt_len_m": 452.3,
+      "revisit": {
+        "n_queries": 0,
+        "recall": {
+          "1": NaN,
+          "5": NaN,
+          "10": NaN
+        }
+      },
+      "temporal": {
+        "n_queries": 0,
+        "recall": {
+          "1": NaN,
+          "5": NaN,
+          "10": NaN
+        }
+      },
+      "event": {
+        "n_oracle": 0,
+        "table": [
+          {
+            "tau": 0.6,
+            "n_events": 211,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.7,
+            "n_events": 211,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.8,
+            "n_events": 211,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.9,
+            "n_events": 209,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          },
+          {
+            "tau": 0.94,
+            "n_events": 97,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": NaN
+          }
+        ]
+      },
+      "ft_insample_temporal": {
+        "n_queries": 0,
+        "recall": {
+          "1": NaN,
+          "5": NaN,
+          "10": NaN
+        },
+        "note": "in-sample: 128-d head fitted on these sequences; reference only"
+      }
+    },
+    "KITTI07Data_IMU_Fusion": {
+      "status": "ok",
+      "n_frames": 1101,
+      "emb_dim": 384,
+      "gt_len_m": 692.1,
+      "revisit": {
+        "n_queries": 78,
+        "recall": {
+          "1": 0.6538461538461539,
+          "5": 0.6666666666666666,
+          "10": 0.6923076923076923
+        }
+      },
+      "temporal": {
+        "n_queries": 78,
+        "recall": {
+          "1": 0.6538461538461539,
+          "5": 0.6666666666666666,
+          "10": 0.6923076923076923
+        }
+      },
+      "event": {
+        "n_oracle": 2,
+        "table": [
+          {
+            "tau": 0.6,
+            "n_events": 82,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.7,
+            "n_events": 81,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.8,
+            "n_events": 77,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.9,
+            "n_events": 47,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.94,
+            "n_events": 12,
+            "tp": 1,
+            "precision": 0.08333333333333333,
+            "recall": 0.5
+          }
+        ]
+      },
+      "ft_insample_temporal": {
+        "n_queries": 78,
+        "recall": {
+          "1": 0.6282051282051282,
+          "5": 0.7051282051282052,
+          "10": 0.7435897435897436
+        },
+        "note": "in-sample: 128-d head fitted on these sequences; reference only"
+      }
+    },
+    "KITTI09Data_IMU_Fusion": {
+      "status": "ok",
+      "n_frames": 1591,
+      "emb_dim": 384,
+      "gt_len_m": 1705.1,
+      "revisit": null,
+      "temporal": {
+        "n_queries": 25,
+        "recall": {
+          "1": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        }
+      },
+      "event": {
+        "n_oracle": 1,
+        "table": [
+          {
+            "tau": 0.6,
+            "n_events": 108,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.7,
+            "n_events": 108,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.8,
+            "n_events": 105,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.9,
+            "n_events": 60,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          },
+          {
+            "tau": 0.94,
+            "n_events": 11,
+            "tp": 0,
+            "precision": 0.0,
+            "recall": 0.0
+          }
+        ]
+      },
+      "ft_insample_temporal": {
+        "n_queries": 25,
+        "recall": {
+          "1": 0.96,
+          "5": 1.0,
+          "10": 1.0
+        },
+        "note": "in-sample: 128-d head fitted on these sequences; reference only"
+      }
+    }
+  }
+}
