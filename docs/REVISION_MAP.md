@@ -30,7 +30,7 @@ from claims).
 | Scale head (4.8k-param MLP, simulation-trained) | **DROP** from headline claims; stated as limitation §V (zero-shot transfer to KITTI fails: predicts $s\approx0.3$ vs $\approx1.8$ needed) | TODO: decide extend (retrain on real depth) or drop |
 | Table of VO / EKF / loop-line metrics (six sequences, Sim(3)/SE(3)) | KEEP as TIP Table I | VERIFIED: 190 cells PASS from bundle (`experiments/reproduce_report.json`) |
 | External comparison: ORB-SLAM3 stereo (one Town03 run), OpenVINS (120 s), ORB-SLAM3 mono-inertial incomplete, VINS-Fusion collapse | **REPLACE** with a systematic same-protocol comparison on public data | TODO: ORB-SLAM3, VINS-Fusion/Mono, OpenVINS, DROID-SLAM on KITTI odometry + EuRoC, ≥3 seeds |
-| Four CARLA towns: single archived runs | ADD mean±std over ≥3–5 seeds + significance tests | TODO |
+| Four CARLA towns: single archived runs | ADD mean±std over ≥3–5 seeds + significance tests | PARTIAL: Town05 5 repeats + closed-loop Town01 6 repeats reported (paper Table IV, `experiments/multiseed_stats/`: scale branch −17.02±4.93 m 5/5 p=0.031; loop line vs EKF+scale +0.92±2.31 m p=0.78 → town loop margin not claimed; closed loop loop line 15.23±23.11 vs EKF 765.84±24.57 m, 6/6, p=0.0156). TODO: Town03/07/10HD and real drives remain single runs |
 | Ablation ladder on the four towns | KEEP / merge into the TIP ablation table | TODO: re-run after refactor |
 | "Trained once in simulation" (frozen DINOv2-S + DAv2, tiny MLP) | KEEP as complexity/runtime paragraph | TODO: runtime, FLOPs, parameter table |
 

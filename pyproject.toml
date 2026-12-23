@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bilm"
-version = "0.3.0"
+version = "0.4.0"
 description = "BILM research toolkit: sequence I/O, trajectory alignment, metrics and loop-verification gates"
 requires-python = ">=3.9"
 dependencies = [

@@ -295,9 +295,10 @@ length.
 \subsection{Trajectory Accuracy}
 Table~\ref{tab:main} lists the Sim(3) ATE RMSE of monocular ORB VO, the EKF
 core, and the loop line. All numbers in the table are regenerated from the
-released frames-free bundle by \texttt{experiments/reproduce\_kbs\_numbers.py}.
-\pending{Replace with the TIP main table including SOTA comparisons and
-multi-seed statistics.}
+released frames-free bundle by \texttt{experiments/reproduce\_kbs\_numbers.py};
+the repeat-run statistics are reported separately in
+Section~\ref{sec:exp:repeats}.
+\pending{Replace with the TIP main table including SOTA comparisons.}
 
 \begin{table}[t]
 \centering
@@ -381,6 +382,68 @@ Town07   & 382 & 62.3 & 63.4 & 64.1 \\
 Town10HD & 0   & --   & --   & --   \\
 KITTI07  & 78  & 65.4 & 66.7 & 69.2 \\
 KITTI09  & 25  & 100.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Repeat Runs and Paired Tests}
+\label{sec:exp:repeats}
+The town rows of Table~\ref{tab:main} are archived single runs. Two repeat sets
+re-run the same route with every parameter frozen and only the traffic seed
+changed: five complete repeats of the Town05 route (seeds 2003 and 2005--2008;
+three further seeds aborted before 5\,000 frames and are not scored) and six
+repeats of the closed-loop Town01 turnaround. Table~\ref{tab:repeats} reports
+the per-run spread and the paired one-sided Wilcoxon signed-rank tests
+(exact null distribution; all numbers regenerate from
+\texttt{experiments/multiseed\_stats}).
+
+On Town05 the repeats establish the scale branch: EKF+scale lowers Sim(3) ATE
+RMSE by $17.02\pm4.93$\,m against the EKF core in all five repeats ($p=0.031$,
+the smallest attainable for $n=5$), and the EKF core in turn beats VO in all
+five ($p=0.031$). The loop line adds nothing on top of the scale branch on this
+route---Full $-$ EKF+scale is $+0.92\pm2.31$\,m, better in 2 of 5 repeats,
+$p=0.78$---so the town loop-line margins are not claimed as established gains.
+
+The closed-loop turnaround is where the loop line separates. The EKF core
+accumulates $765.84\pm24.57$\,m of anchored terminal drift; the deployed loop
+line ends at $15.23\pm23.11$\,m (median $6.69$\,m, range $3.04$--$62.27$\,m),
+lower in all six repeats (paired median $-765.40$\,m, bootstrap 95\% CI
+$-783.6$ to $-702.9$\,m; one-sided $p=0.0156$, the smallest attainable for
+$n=6$), a recovery factor of $11.7$--$257.0\times$ (median $115\times$). The
+same runs with the re-anchoring operator disabled but the drift field kept end
+at $371.40\pm303.60$\,m, so the operator rather than the field carries the
+recovery. The loop line is also below EKF+scale in all six repeats
+($p=0.0156$), while EKF+scale does not separate from the core on this route
+($+18.71\pm45.21$\,m, $p=0.84$).
+
+\begin{table}[t]
+\centering
+\caption{Repeat runs with frozen parameters (traffic seed only). Top: Town05
+fixed-start route, 5 repeats, Sim(3) ATE RMSE (m). Bottom: closed-loop Town01
+turnaround, 6 repeats, anchored full-Sim(3) terminal drift (m; 400-frame skip,
+500-frame anchor). Mean $\pm$ sample std, median and [min--max]. S2off:
+re-anchoring operator disabled, drift field kept; S2on: deployed loop line.}
+\label{tab:repeats}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{Town05, 5 repeats, Sim(3) ATE RMSE (m)}} \\
+\midrule
+Method & Mean $\pm$ std & Median [min--max] \\
+\midrule
+VO             & 49.28 $\pm$ 11.50 & 53.54 [29.38--58.16] \\
+EKF            & 38.03 $\pm$ 7.18  & 37.16 [29.25--47.31] \\
+EKF+scale      & 21.01 $\pm$ 7.44  & 21.44 [12.96--31.72] \\
+Full           & 21.94 $\pm$ 9.32  & 22.68 [12.18--36.45] \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Town01 turnaround, 6 repeats, anchored terminal drift (m)}} \\
+\midrule
+Method & Mean $\pm$ std & Median [min--max] \\
+\midrule
+EKF core       & 765.84 $\pm$ 24.57 & 771.74 [731.49--796.42] \\
+EKF+scale      & 784.55 $\pm$ 58.82 & 766.13 [725.61--865.09] \\
+Loop line (S2off) & 371.40 $\pm$ 303.60 & 257.03 [202.97--986.19] \\
+Loop line (S2on)  & 15.23 $\pm$ 23.11  & 6.69 [3.04--62.27] \\
 \bottomrule
 \end{tabular}
 \end{table}

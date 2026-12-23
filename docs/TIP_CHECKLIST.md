@@ -19,7 +19,7 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 - [x] IEEEtran journal class, two-column, 10 pt (`paper/bilm_tip.tex`, `IEEEtran.cls`/`IEEEtran.bst` in `paper/`).
 - [x] Abstract word count: 193 words (limit 250).
 - [x] Index Terms present (alphabetical).
-- [x] Compiles locally with pdflatex + bibtex, 0 warnings (4-page skeleton, 6.4 MB).
+- [x] Compiles locally with pdflatex + bibtex, 0 warnings (5-page draft, 4 tables).
 - [ ] Final page count ≤ 14 pages including references (check against the current
       Information for Authors page limit; overlength charges apply beyond it).
 - [ ] All `[TBD: ...]` markers removed (`grep -c '\\pending' paper/bilm_tip.tex` = 0).
@@ -52,8 +52,12 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
       *Blocker: no external VPR dataset or model weights on this machine, and Hugging Face is unreachable.*
 - [ ] **Real VIO/SLAM comparison**: KITTI odometry (00/02/05/07/08/09), EuRoC (MH01/MH03) —
       ORB-SLAM3, VINS-Mono/Fusion, OpenVINS, DROID-SLAM under the same protocol.
-- [ ] **Multi-seed statistics**: ≥3–5 seeds for every headline cell, mean±std, Wilcoxon
-      tests; state clearly what is single-run.
+- [~] **Multi-seed statistics**: repeat sets with frozen parameters now reported
+      (paper Table IV, `experiments/multiseed_stats/`): Town05 route 5 complete repeats
+      (seeds 2003, 2005–2008) and closed-loop Town01 turnaround 6 repeats, mean ± std +
+      one-sided paired Wilcoxon signed-rank tests. Still pending: ≥3–5 seeds for every
+      headline cell (Town03/07/10HD and the real drives are single runs), and the runner
+      for new seeds.
 - [ ] **Ablations**: dual-stream gating; patch-agreement term; ORB-inlier gate;
       frequency crossover ω_c sweep; planar vs 6-DoF discussion.
 - [ ] **Efficiency**: parameters, FLOPs, CPU/GPU runtime per frame, memory.
@@ -65,11 +69,13 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 
 ## E. Code and reproducibility (this workspace)
 
-- [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, vpr, CLI).
-- [x] 28 unit tests pass (`python -m unittest discover -s tests`).
+- [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, vpr, stats, CLI).
+- [x] 36 unit tests pass (`python -m unittest discover -s tests`).
 - [x] `experiments/reproduce_kbs_numbers.py`: PASS 190 / FAIL 0 / SKIP 6 / KNOWN_GAP 20.
 - [x] Frozen reference numbers copied to `experiments/reference/`.
 - [x] `experiments/vpr_bench/run_sequence_vpr.py` + `results_sequence_vpr.json` + `RESULTS.md`.
+- [x] `experiments/multiseed_stats/compute_multiseed.py` + `results_multiseed.json` + `MULTISEED.md`
+      (Town05 5 repeats, closed-loop 6 repeats, paired Wilcoxon).
 - [x] `legacy/` isolation; licence-encumbered modules removed from the tip branch.
 - [x] `pyproject.toml`, `requirements.txt`, `docs/REPRODUCE_TIP.md`, new `README.md`.
 - [ ] CI: LaTeX compile of `paper/bilm_tip.tex` + `python -m unittest` on push.
