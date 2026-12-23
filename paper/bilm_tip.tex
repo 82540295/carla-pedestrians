@@ -502,7 +502,11 @@ verifier, and the closed-loop protocol---which is why
 \S\ref{sec:exp:transfer} runs that layer on all three populations. And the front
 end is replaceable in the engineering sense: it must expose a descriptor, and a
 token grid if the patch term is used, but swapping it changes thresholds rather
-than the structure of the decision. A full cross-season benchmark on Nordland is
+than the structure of the decision. We keep the frozen one as the shipped
+configuration because it needs no place-recognition training data, exposes the
+patch grid the verifier consumes, and costs the $31.93$\,GMAC per frame of
+Table~\ref{tab:cost}; the trained columns bound what that choice costs in recall.
+A full cross-season benchmark on Nordland is
 left out of this draft: the released seasons are 11\,GB per season on a CDN that
 this host reaches slowly, and the protocol is implemented and documented in
 \texttt{experiments/vpr\_external} for a host with the bandwidth.
