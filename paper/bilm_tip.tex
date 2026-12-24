@@ -179,7 +179,11 @@ foundation-model descriptors such as AnyLoc built on DINOv2
 \cite{oquab2024dinov2,anyloc2024,schubert2024vpr}. Loop-closure verification is usually a
 separate geometric check (ORB inlier ratio, RANSAC). Our verifier sits between
 the two: a patch-level agreement statistic computed from the same frozen tokens
-as the global descriptor.
+as the global descriptor. Place recognition has also been posed in this journal
+as a representation-learning problem for long-term dynamic scenes
+\cite{Kong2024}; our contribution is orthogonal to that line, because the
+descriptor here is frozen and, on its own, deliberately weak---the claim is
+about what a cheap statistic on top of it can decide.
 
 \subsection{Visual--Inertial Fusion and Monocular Scale}
 Tightly coupled VIO (VINS-Mono/Fusion, ORB-SLAM3, OpenVINS)
