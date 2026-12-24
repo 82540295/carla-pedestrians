@@ -60,11 +60,13 @@ rows, re-ranking with SuperPoint--SuperGlue raises rank-one accuracy from
 $65.7\%$ to $91.6\%$ at $0.68$\,s per query, while the descriptor alone cannot
 be improved by any cheaper rule. The same protocol on KITTI odometry
 $00/05/06$, which took no part in the design, reproduces the ordering result on
-public data. The ventral identity
+public data, and on a cross-season Nordland route the verifier's ordering is
+unchanged across three front ends whose retrieval differs by seventeen points.
+The ventral identity
 stream, gated by a dorsal structure stream, feeds a ten-state EKF in which visual
 and vestibular velocity estimates are fused in the frequency domain with
 complementary low- and high-pass responses crossing at $10$\,rad/s.
-The comparison is against the two trained networks whose weights are downloadable without registration, CosPlace and EigenPlaces; Oxford RobotCar is not included because its SDK is behind credentialed access that we do not hold, and the omission is stated rather than implied. On four CARLA towns and two KITTI sequences the loop line
+On four CARLA towns and two KITTI sequences the loop line
 reduces Sim(3) ATE RMSE on five of six sequences, and an untuned gate lowers
 held-out KITTI~09 shape error by 6.8\%. An open,
 frames-free reproduction bundle regenerates the reported cells of this draft.
@@ -112,7 +114,7 @@ per-patch agreement statistic that requires no additional training. The fused
 velocity estimate enters a ten-state EKF whose process model is organised around
 the complementary frequency split of the two velocity streams.
 
-The contributions of this draft are:
+The contributions of this draft are listed below. Two trained place-recognition networks, CosPlace and EigenPlaces, appear throughout because their weights need no registration; the discussion states why the others do not appear.
 \begin{itemize}
 \item \textbf{Patch-consistent loop verification.} A training-free verifier on
 frozen DINOv2-S patch tokens. Given two frames $t$ and $j$, we compute a
@@ -126,7 +128,6 @@ retrieval score: its median agreement falls from $34.9\%$ below $1$\,m of
 residual to $3.7\%$ beyond $5$\,m, and as a second stage at the deployed
 cosine gate it lifts precision on Town07 from $28.5\%$ to $48.7\%$ while
 keeping $93.1\%$ of the true edges.
-The PR comparison covers CosPlace and EigenPlaces. NetVLAD, MixVPR and AnyLoc publish weights through request forms or drive links, so they are not reproduced here; where a reader wants them, the protocol of Section~\ref{sec:exp:desc} is the one to repeat.
 \item \textbf{A front end priced against a learned matcher.} On $32\,210$
 candidate pairs shared with SuperPoint--SuperGlue, the cheap stage keeps every
 true edge inside ten proposals (recall@$10=1.00$) at $0.40$\,MMAC per candidate,
@@ -137,7 +138,6 @@ The same protocol on KITTI odometry $00/05/06$, untouched during development,
 gives AP $0.967/0.963/0.939$ for the matcher against $0.681/0.667/0.624$ for
 the descriptor. Verification is thus reported as a budgeted cascade rather than
 as a replacement.
-Because the weights of NetVLAD, MixVPR and AnyLoc are not obtainable on this host, the reported PR curves are those of CosPlace and EigenPlaces, both scored threshold-free so that no calibration of ours can flatter them.
 \item \textbf{Frequency-domain visual--vestibular fusion in a ten-state EKF.}
 The ventral stream is gated by the dorsal stream before its velocity estimate
 is combined with the vestibular estimate through a complementary design with a
