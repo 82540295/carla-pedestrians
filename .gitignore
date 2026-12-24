@@ -47,3 +47,5 @@ repro_assets/
 Thumbs.db
 .vscode/
 .idea/
+# fetch scripts live under tools/data/, but datasets themselves stay out
+!tools/data/
