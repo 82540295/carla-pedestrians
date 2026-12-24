@@ -14,7 +14,25 @@
       "5": 0.7833,
       "10": 0.8467
      },
-     "seconds": 185.7
+     "seconds": 174.2
+    },
+    "dinov2vlad": {
+     "dim": 12288,
+     "recall": {
+      "1": 0.7367,
+      "5": 0.8517,
+      "10": 0.8883
+     },
+     "seconds": 191.0
+    },
+    "cosplace": {
+     "dim": 2048,
+     "recall": {
+      "1": 0.7983,
+      "5": 0.8817,
+      "10": 0.8967
+     },
+     "seconds": 60.5
     }
    },
    "gate": {
@@ -94,17 +112,175 @@
       "median_agreement": 0.0386
      }
     }
+   },
+   "gate_dinov2vlad": {
+    "n_candidates": 6000,
+    "n_positives": 2084,
+    "cos>=0.9": {
+     "accepted": 4991,
+     "true": 1958,
+     "precision": 0.3923,
+     "recall": 0.9395
+    },
+    "cos>=0.9+patch>=0.1": {
+     "accepted": 2065,
+     "true": 1123,
+     "precision": 0.5438,
+     "recall": 0.5389
+    },
+    "cos>=0.9+patch>=0.15": {
+     "accepted": 1177,
+     "true": 448,
+     "precision": 0.3806,
+     "recall": 0.215
+    },
+    "cos>=0.9+patch>=0.2": {
+     "accepted": 800,
+     "true": 204,
+     "precision": 0.255,
+     "recall": 0.0979
+    },
+    "cos>=0.94": {
+     "accepted": 103,
+     "true": 71,
+     "precision": 0.6893,
+     "recall": 0.0341
+    },
+    "cos>=0.94+patch>=0.1": {
+     "accepted": 81,
+     "true": 61,
+     "precision": 0.7531,
+     "recall": 0.0293
+    },
+    "cos>=0.94+patch>=0.15": {
+     "accepted": 65,
+     "true": 52,
+     "precision": 0.8,
+     "recall": 0.025
+    },
+    "cos>=0.94+patch>=0.2": {
+     "accepted": 34,
+     "true": 32,
+     "precision": 0.9412,
+     "recall": 0.0154
+    },
+    "profile": {
+     "0-1": {
+      "n": 496,
+      "median_agreement": 0.1573
+     },
+     "1-2": {
+      "n": 886,
+      "median_agreement": 0.1014
+     },
+     "2-3": {
+      "n": 702,
+      "median_agreement": 0.084
+     },
+     "3-5": {
+      "n": 915,
+      "median_agreement": 0.0705
+     },
+     "5-10": {
+      "n": 770,
+      "median_agreement": 0.0627
+     },
+     "10-+": {
+      "n": 2231,
+      "median_agreement": 0.0376
+     }
+    }
+   },
+   "gate_cosplace": {
+    "n_candidates": 6000,
+    "n_positives": 2311,
+    "cos>=0.9": {
+     "accepted": 157,
+     "true": 42,
+     "precision": 0.2675,
+     "recall": 0.0182
+    },
+    "cos>=0.9+patch>=0.1": {
+     "accepted": 95,
+     "true": 35,
+     "precision": 0.3684,
+     "recall": 0.0151
+    },
+    "cos>=0.9+patch>=0.15": {
+     "accepted": 53,
+     "true": 30,
+     "precision": 0.566,
+     "recall": 0.013
+    },
+    "cos>=0.9+patch>=0.2": {
+     "accepted": 24,
+     "true": 20,
+     "precision": 0.8333,
+     "recall": 0.0087
+    },
+    "cos>=0.94": {
+     "accepted": 101,
+     "true": 15,
+     "precision": 0.1485,
+     "recall": 0.0065
+    },
+    "cos>=0.94+patch>=0.1": {
+     "accepted": 66,
+     "true": 11,
+     "precision": 0.1667,
+     "recall": 0.0048
+    },
+    "cos>=0.94+patch>=0.15": {
+     "accepted": 29,
+     "true": 8,
+     "precision": 0.2759,
+     "recall": 0.0035
+    },
+    "cos>=0.94+patch>=0.2": {
+     "accepted": 7,
+     "true": 3,
+     "precision": 0.4286,
+     "recall": 0.0013
+    },
+    "profile": {
+     "0-1": {
+      "n": 511,
+      "median_agreement": 0.1564
+     },
+     "1-2": {
+      "n": 967,
+      "median_agreement": 0.0994
+     },
+     "2-3": {
+      "n": 833,
+      "median_agreement": 0.0801
+     },
+     "3-5": {
+      "n": 1137,
+      "median_agreement": 0.0656
+     },
+     "5-10": {
+      "n": 804,
+      "median_agreement": 0.0569
+     },
+     "10-+": {
+      "n": 1748,
+      "median_agreement": 0.0376
+     }
+    }
    }
   }
  },
  "config": {
   "protocol": "nordland",
   "descriptors": [
-   "dinov2s"
+   "dinov2s",
+   "dinov2vlad",
+   "cosplace"
   ],
   "dinov2": "D:/NLM_2026/dinov2-small",
   "data_root": "D:/NLM_2026/data_1128/NLM_Repro_Assets_20261128/datasets",
-  "nordland": "D:\\bilm_tip\\data\\nordland",
+  "nordland": "D:/bilm_tip/data/nordland",
   "gallery": "spring",
   "query": "fall",
   "tolerance": 2,
@@ -112,6 +288,11 @@
   "batch": 8,
   "shortlist": 10,
   "gate": true,
+  "gate_on": [
+   "dinov2s",
+   "dinov2vlad",
+   "cosplace"
+  ],
   "cache": null,
   "threads": null,
   "out": "experiments/vpr_external"

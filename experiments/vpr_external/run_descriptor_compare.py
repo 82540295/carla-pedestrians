@@ -144,9 +144,8 @@ def run_nordland(args, encoders: Dict[str, object]) -> dict:
     cache = {}
     for name, enc in encoders.items():
         t0 = time.time()
-        want_patches = name == "dinov2s"
-        ge, _ = enc.encode(gal_paths, batch=args.batch, want_patches=False, log=_log)
-        qe, qpatch = enc.encode(qry_paths, batch=args.batch, want_patches=want_patches, log=_log)
+        ge = _cached_embedding(name, enc, gal_paths, args)
+        qe = _cached_embedding(name, enc, qry_paths, args)
         cache[name] = (ge, qe)
         S = vpr.normalize_rows(qe) @ vpr.normalize_rows(ge).T
         pos = np.abs(qry_place[:, None] - gal_place[None, :]) <= args.tolerance
@@ -164,45 +163,53 @@ def run_nordland(args, encoders: Dict[str, object]) -> dict:
         }
         _log(f"    {name:12s} R@1/5/10 = " + " / ".join(f"{hits[k] / S.shape[0]:.1%}" for k in topk))
 
-    # ── verification stage on the DINOv2-S top-10 shortlist ────────────────
-    if "dinov2s" in cache and args.gate:
-        ge, qe = cache["dinov2s"]
+    # ── verification stage on the shortlist of each requested descriptor ───────
+    if args.gate:
         gp = _patch_grid(gal_paths, args)
-        cos_thr = (0.90, 0.94)
-        patch_thr = (0.10, 0.15, 0.20)
-        rows = []
-        for i in range(S.shape[0]):
-            order = np.argsort(-S[i])[: args.shortlist]
-            for j in order:
-                agree = patch_agreement(qpatch[i].astype(np.float32), gp[j].astype(np.float32))
-                rows.append(
-                    (
-                        float(S[i, j]),
-                        agree,
-                        int(abs(qry_place[i] - gal_place[j])),
-                    )
-                )
-        rows = np.array(rows, dtype=np.float64)
-        res = {"n_candidates": int(len(rows)), "n_positives": int((rows[:, 2] <= args.tolerance).sum())}
-        for c in cos_thr:
-            keep = rows[:, 0] >= c
-            res[f"cos>={c}"] = _pn(rows, keep, args.tolerance)
-            for p in patch_thr:
-                k2 = keep & (rows[:, 1] >= p)
-                res[f"cos>={c}+patch>={p}"] = _pn(rows, k2, args.tolerance)
-        bins = [(0, 1), (1, 2), (2, 3), (3, 5), (5, 10), (10, 10**9)]
-        prof = {}
-        for lo, hi in bins:
-            m = (rows[:, 2] >= lo) & (rows[:, 2] < hi)
-            if m.any():
-                prof[f"{lo}-{hi if hi < 10**8 else '+'}"] = {
-                    "n": int(m.sum()),
-                    "median_agreement": round(float(np.median(rows[m, 1])), 4),
-                }
-        res["profile"] = prof
-        out["gate"] = res
-        _log("    gate: " + ", ".join(f"{k}={v}" for k, v in res.items() if k.startswith("cos>=0.94+")))
+        qpatch = _patch_grid(qry_paths, args)
+        for name in args.gate_on:
+            if name not in cache:
+                _log(f"    gate on {name}: descriptor not encoded, skipped")
+                continue
+            ge, qe = cache[name]
+            res = _score_gate(
+                vpr.normalize_rows(qe) @ vpr.normalize_rows(ge).T,
+                qpatch, gp, qry_place, gal_place, args,
+            )
+            out["gate" if name == "dinov2s" else f"gate_{name}"] = res
+            _log(f"    gate on {name}: " + ", ".join(f"{k}={v}" for k, v in res.items() if k.startswith("cos>=0.94+")))
     return out
+
+
+def _score_gate(S, qpatch, gp, qry_place, gal_place, args) -> dict:
+    """Precision/recall of the gate on the top-``shortlist`` rows of ``S``."""
+    cos_thr = (0.90, 0.94)
+    patch_thr = (0.10, 0.15, 0.20)
+    rows = []
+    for i in range(S.shape[0]):
+        order = np.argsort(-S[i])[: args.shortlist]
+        for j in order:
+            agree = patch_agreement(qpatch[i].astype(np.float32), gp[j].astype(np.float32))
+            rows.append((float(S[i, j]), agree, int(abs(qry_place[i] - gal_place[j]))))
+    rows = np.array(rows, dtype=np.float64)
+    res = {"n_candidates": int(len(rows)), "n_positives": int((rows[:, 2] <= args.tolerance).sum())}
+    for c in cos_thr:
+        keep = rows[:, 0] >= c
+        res[f"cos>={c}"] = _pn(rows, keep, args.tolerance)
+        for p in patch_thr:
+            k2 = keep & (rows[:, 1] >= p)
+            res[f"cos>={c}+patch>={p}"] = _pn(rows, k2, args.tolerance)
+    bins = [(0, 1), (1, 2), (2, 3), (3, 5), (5, 10), (10, 10**9)]
+    prof = {}
+    for lo, hi in bins:
+        m = (rows[:, 2] >= lo) & (rows[:, 2] < hi)
+        if m.any():
+            prof[f"{lo}-{hi if hi < 10**8 else '+'}"] = {
+                "n": int(m.sum()),
+                "median_agreement": round(float(np.median(rows[m, 1])), 4),
+            }
+    res["profile"] = prof
+    return res
 
 
 def _pn(rows: np.ndarray, keep: np.ndarray, tol: int) -> Dict[str, float]:
@@ -260,9 +267,13 @@ def write_markdown(res: dict, path: str) -> None:
             for name, db in nb["descriptors"].items():
                 r = db["recall"]
                 lines.append(f"| {name} | {db['dim']} | {r['1']:.1%} | {r['5']:.1%} | {r['10']:.1%} |")
-            g = nb.get("gate") or {}
-            if g:
-                lines.append("\nVerification stage on the DINOv2-S top-10 shortlist "
+            gate_keys = [k for k in nb if k == "gate" or k.startswith("gate_")]
+            for gi, gk in enumerate(gate_keys):
+                g = nb[gk] or {}
+                if not g:
+                    continue
+                whose = "DINOv2-S" if gk == "gate" else gk.replace("gate_", "the ")
+                lines.append(f"\nVerification stage on the {whose} top-10 shortlist "
                              f"({g['n_candidates']} candidates, {g['n_positives']} positive):\n")
                 lines.append("| operating point | accepted | true | precision | recall |")
                 lines.append("|---|---:|---:|---:|---:|")
@@ -270,7 +281,7 @@ def write_markdown(res: dict, path: str) -> None:
                     if k == "profile" or not isinstance(v, dict):
                         continue
                     lines.append(f"| {k} | {v['accepted']} | {v['true']} | {v['precision']:.1%} | {v['recall']:.1%} |")
-                if g.get("profile"):
+                if gi == 0 and g.get("profile"):
                     lines.append("\nMedian patch agreement by place residual:\n")
                     lines.append("| places apart | n | median agreement |")
                     lines.append("|---|---:|---:|")
@@ -293,6 +304,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--shortlist", type=int, default=10)
     ap.add_argument("--gate", action="store_true", help="score the verification stage (nordland)")
+    ap.add_argument("--gate-on", nargs="+", default=["dinov2s"],
+                    help="descriptors whose shortlist the gate is scored on")
     ap.add_argument("--cache", default=None)
     ap.add_argument("--threads", type=int, default=None)
     ap.add_argument("--out", default="experiments/vpr_external")

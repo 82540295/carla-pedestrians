@@ -22,6 +22,7 @@ Two families are supported:
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Iterable, List, Tuple
 
 import numpy as np
@@ -158,11 +159,110 @@ def _unit(x: np.ndarray, eps: float = 1e-12) -> np.ndarray:
     return (x / np.maximum(norm, eps)).astype(np.float32)
 
 
+class LocalCosPlace(HubVPR):
+    """CosPlace from a local checkout and a local checkpoint.
+
+    ``torch.hub`` fetches both the repository and the weights over a connection
+    that is unreliable on this host, so the same network is built from
+    ``third_party/cosplace`` and the ``.pth`` that was downloaded by hand.
+    """
+
+    def __init__(self, repo_dir: str, weights: str, fc_dim: int = 2048, threads: int | None = None):
+        import sys
+
+        import torch
+
+        sys.path.insert(0, repo_dir)
+        if threads:
+            torch.set_num_threads(threads)
+        from cosplace_model.cosplace_network import GeoLocalizationNet
+
+        self.torch = torch
+        self.name = "cosplace"
+        self.dim = fc_dim
+        self.size = (320, 320)
+        with _without_imagenet_weights():
+            model = GeoLocalizationNet("ResNet50", fc_dim)
+        state = torch.load(weights, map_location="cpu")
+        model.load_state_dict(state)
+        self.model = model.eval()
+        for p in self.model.parameters():
+            p.requires_grad_(False)
+
+
+class DinoVlad:
+    """AnyLoc-style VLAD over the same DINOv2-S patch tokens.
+
+    The backbone and the geometry are identical to :class:`DinoV2S`; only the
+    aggregation changes from mean pooling to a ``k``-cluster VLAD with soft
+    assignment and per-cluster normalisation.  The codebook is fitted once on
+    the gallery and cached, so gallery and query embeddings stay in one space.
+    """
+
+    name = "dinov2vlad"
+    dim = 384 * 32
+
+    def __init__(self, model_dir: str, k: int = 32, threads: int | None = None,
+                 cache: str = "D:/bilm_tip/cache/vlad_dinov2s_k32.npy"):
+        self.backbone = DinoV2S(model_dir, threads=threads)
+        self.k = k
+        self.cache = Path(cache)
+        self.centers: np.ndarray | None = None
+
+    def _fit(self, patches: np.ndarray) -> None:
+        rng = np.random.default_rng(0)
+        pool = patches.reshape(-1, patches.shape[-1]).astype(np.float32)
+        if pool.shape[0] > 120_000:
+            pool = pool[rng.choice(pool.shape[0], 120_000, replace=False)]
+        pool = _unit(pool)
+        centers = pool[rng.choice(pool.shape[0], self.k, replace=False)].copy()
+        for _ in range(24):
+            d = (pool ** 2).sum(1)[:, None] - 2 * pool @ centers.T + (centers ** 2).sum(1)[None, :]
+            assign = d.argmin(1)
+            for c in range(self.k):
+                members = pool[assign == c]
+                if len(members):
+                    centers[c] = members.mean(0)
+        self.centers = _unit(centers)
+        self.cache.parent.mkdir(parents=True, exist_ok=True)
+        np.save(self.cache, self.centers)
+
+    def _vlad(self, patches: np.ndarray, alpha: float = 20.0) -> np.ndarray:
+        p = _unit(patches)                          # (n, npatch, d)
+        d = (p ** 2).sum(-1, keepdims=True) - 2 * p @ self.centers.T + (self.centers ** 2).sum(-1)
+        w = np.exp(-alpha * d)
+        w /= np.maximum(w.sum(-1, keepdims=True), 1e-12)
+        v = np.einsum("npk,npd->nkd", w, p) - w.sum(1)[:, :, None] * self.centers[None]
+        v = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)   # intra-normalise
+        return _unit(v.reshape(v.shape[0], -1))
+
+    def encode(self, paths: List[str], batch: int = 8, want_patches: bool = False, log=None):
+        _, patches = self.backbone.encode(paths, batch=batch, want_patches=True, log=log)
+        if self.centers is None:
+            if self.cache.exists():
+                self.centers = np.load(self.cache)
+                if log:
+                    log(f"    dinov2vlad codebook from {self.cache.name}")
+            else:
+                if log:
+                    log(f"    dinov2vlad fitting k={self.k} codebook")
+                self._fit(patches)
+        return self._vlad(patches.astype(np.float32)), None
+
+
 def build(name: str, dinov2_dir: str, threads: int | None = None):
     """Instantiate an encoder by short name."""
     if name == "dinov2s":
         return DinoV2S(dinov2_dir, threads=threads)
-    if name in {"cosplace", "eigenplaces"}:
+    if name == "dinov2vlad":
+        return DinoVlad(dinov2_dir, threads=threads)
+    if name == "cosplace":
+        return LocalCosPlace(
+            os.path.join("D:/bilm_tip/third_party/cosplace/CosPlace-main"),
+            "D:/NLM_2026/weights/cosplace_ResNet50_2048.pth",
+            threads=threads,
+        )
+    if name == "eigenplaces":
         return HubVPR(name, threads=threads)
     raise SystemExit(f"unknown descriptor {name!r}")
 
