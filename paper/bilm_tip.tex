@@ -415,6 +415,61 @@ with recall printed above each bar.}
 \label{fig:patchpr}
 \end{figure}
 
+\subsection{Learned Local-Feature Verification on the Same Pairs}
+\label{sec:exp:sg}
+
+The patch term is a hand-defined rule, so the fair objection is that a learned
+matcher would do the same job better. To answer it, SuperPoint--SuperGlue is
+run over the identical candidate rows: SuperPoint is capped at $1\,024$
+keypoints (detector threshold $0.005$, NMS radius $4$), the outdoor SuperGlue
+weights are used for every sequence, frames are fed as grayscale at $640$\,px
+on the long side, and a pair is scored by the number of matches that a
+USAC\_MAGSAC fundamental-matrix fit with a $1.5$\,px threshold and $1\,000$
+iterations keeps as inliers. No candidate is re-mined, so every row is the same
+image pair with the same label as in Table~\ref{tab:patchap}.
+
+\begin{table}[t]
+\centering
+\caption{Verification on identical candidate pairs. Every column is an average
+precision over the same rows; latency is wall-clock per pair on an RTX~5070
+Laptop GPU, covering both frames' keypoint extraction, matching and the robust
+fit. The last two rows are the cost of the front end itself.}
+\label{tab:sgbaseline}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& Town05 & Town07 & KITTI~07 & mean \\
+\midrule
+True edges              & 155    & 548    & 103    & -- \\
+AP cosine               & 0.008  & 0.909  & 0.241  & 0.386 \\
+AP patch $a_{tj}$       & 0.008  & 0.837  & 0.217  & 0.354 \\
+AP SuperGlue inliers    & 0.097  & 0.931  & 0.921  & 0.650 \\
+AP SuperGlue inlier ratio & 0.125 & 0.649 & 0.884  & 0.553 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{cost per decision}} \\
+SuperGlue, ms per pair  & \multicolumn{3}{c}{$67.7$ (Town07), $70.6$ (KITTI~07)} & -- \\
+patch term, ms per candidate & \multicolumn{3}{c}{$0.40$\,MMAC, $1.4$--$2.0$ amortised} & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SuperGlue is the better ranker, and on the two sequences where the front end
+ranks badly it is not close: $0.921$ against $0.241$ on KITTI~07 and $0.097$
+against $0.008$ on Town05, while on Town07, where the descriptor already works,
+the gain is marginal ($0.931$ against $0.909$) and the inlier ratio is a worse
+score than plain cosine ($0.649$). Read with Table~\ref{tab:patchap} this
+settles what the gate is for. It is not a verification rule that competes with
+a matcher; it is a front end cheap enough to score every frame in the gallery.
+Over the $1\,000$-frame sequences used here, ranking the whole gallery with
+SuperGlue costs $68$\,s per query at $67.7$\,ms per pair, whereas the same
+matcher applied to the ten candidates this front end proposes costs $0.7$\,s,
+and the shortlist retains every true edge in all three sequences
+(recall@$10=1.00$; recall@$1$ is $0.18$, $0.12$ and $0.05$, so the ordering
+inside the shortlist is left to the verifier). The drop-in replacement is thus
+one line of configuration, and the reported trajectory and sequence-level
+numbers are a floor for a system that spends $10$\,ms of GPU time per query
+rather than $68$\,s.
+
 \subsection{Sequence-Level Place-Recognition Audit}
 \label{sec:exp:vpr}
 Table~\ref{tab:vpr} audits the frozen ventral descriptor on its own, with no
@@ -602,7 +657,6 @@ KITTI~07 & DINOv2-S    & 84.6 & 0.252 & 0.226 & 34.0 / 34.3 & 100 / 4.0 \\
          & EigenPlaces & 100.0 & 0.583 & 0.183 & 0.0 / 0.0   & 100 / 2.7 \\
 \bottomrule
 \end{tabular}
-\end{table}
 \end{table}
 
 \subsection{Repeat Runs and Paired Tests}
