@@ -583,6 +583,43 @@ recover $26$ points. The value of the two stages therefore depends on the
 front end, and the architecture is what makes the trade tunable at run time
 rather than at design time.
 
+\begin{table}[t]
+\centering
+\caption{KITTI odometry, the verifier scored on the shortlist of three
+different front ends. Retrieval improves with training, but the average
+precision of the patch term barely moves, while the ordering quality of each
+front end's own cosine varies by up to a quarter. Numbers are
+R@1 in percent and AP, for sequences 00 / 05 / 06.}
+\label{tab:kitti_frontends}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+front end & R@1, 00 / 05 & AP $\rho$, 00 / 05 / 06 & AP $a_{tj}$, 00 / 05 / 06 \\
+\midrule
+DINOv2-S (frozen) & 82.0 / 68.1 & 0.681 / 0.667 / 0.624 & 0.571 / 0.664 / 0.524 \\
+DINOv2-S + VLAD   & 82.5 / 72.4 & 0.708 / 0.706 / 0.605 & 0.561 / 0.633 / 0.515 \\
+CosPlace          & 84.2 / 73.3 & 0.798 / 0.727 / 0.859 & 0.571 / 0.646 / 0.559 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:kitti_frontends} repeats the exercise with the other two front
+ends on the same twenty candidates per query. Training buys two to five points
+of rank-one recall on 00 and 05 and nothing on 06, which is already saturated.
+The verifier, in contrast, is nearly indifferent to who proposes the pairs: its
+average precision moves by $0.010$, $0.031$ and $0.044$ across the three front
+ends on 00, 05 and 06, while the average precision of the front ends' own
+cosine moves by $0.117$, $0.060$ and $0.254$. Two conclusions follow, and they
+are the ones the architecture was built on. The patch term is not a better
+ranker than a trained front end --- on 00 it sits at $0.571$ against CosPlace's
+$0.798$ --- so it must not be sold as one; what it offers is an ordering that
+does not have to be learned, that does not collapse when the front end changes,
+and that can be priced per query. And a cascade calibrated on one front end
+does not transfer: the $0.90$ floor that yields $0.565$ on the DINOv2 shortlist
+of 00 collapses to $0.221$ on the CosPlace shortlist of 06, where CosPlace's
+scores are compressed. The floor is a calibration constant, the agreement is
+the mechanism.
+
 \subsection{Cross-Season Retrieval: Nordland}
 \label{sec:exp:nordland}
 
@@ -647,13 +684,12 @@ $\rho\geq0.90$ it accepts $4\,460$ of $6\,000$ candidates at $34.6\%$
 precision and $83.6\%$ recall, and requiring $a_{tj}\geq0.10$ halves the
 acceptances while lifting precision to $50.5\%$ at $53.6\%$ recall.
 
-One caveat belongs in the paper rather than in a footnote. The absolute cosine
-threshold does not transfer between front ends: CosPlace compresses its
-top-$10$ scores into a narrow band, so a threshold calibrated on DINOv2-S
-accepts almost nothing true on a CosPlace shortlist. The portable part of the
-gate is the agreement criterion and the ranking it induces; the cosine
-threshold has to be calibrated per front end, and the manuscript reports it as
-such.
+The same caveat as on KITTI applies and is worth restating here, because it is
+the one place where the gate is not portable: CosPlace compresses its top-$10$
+scores into a narrow band, so a cosine floor calibrated on DINOv2-S accepts
+almost nothing true on a CosPlace shortlist. The agreement criterion and the
+ordering it induces travel between front ends; the floor does not, and is
+reported as a per-front-end calibration.
 
 The residual profile reproduces as well, and on a different camera, a different
 vehicle and a season change: median agreement falls monotonically from $15.7\%$

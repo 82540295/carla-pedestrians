@@ -107,6 +107,8 @@ def main(argv=None) -> int:
     ap.add_argument("--cache", default=r"D:/bilm_tip/cache/vpr_external")
     ap.add_argument("--patch", action="store_true",
                     help="also score the patch-agreement verifier on the shortlists")
+    ap.add_argument("--gate-on", nargs="+", default=None,
+                    help="front ends whose shortlists the verifier is scored on (default: all)")
     ap.add_argument("--out", default=str(HERE))
     args = ap.parse_args(argv)
 
@@ -154,38 +156,51 @@ def main(argv=None) -> int:
             if enc is None:
                 _log("    --patch needs dinov2s in --descriptors; skipped")
             else:
-                emb = cached_embedding("dinov2s", enc, frames, args)
-                pooled = vpr.normalize_rows(emb)
                 patches = cached_patches("dinov2s", enc, frames, args)
-                qi, cj, cs, lab, dist = mine_candidates(
-                    pooled, gt2, 1, args.topk, args.arc_min, args.radius
-                )
-                frac, p90, pmean = patch_scores(patches, qi, cj)
-                blk["patch"] = {
-                    "n_candidates": int(len(qi)),
-                    "n_pos": int(lab.sum()),
-                    "ap_cosine": score_block(cs, lab)["ap"],
-                    "ap_patch": score_block(frac, lab)["ap"],
-                    "ap_patch_p90": score_block(p90, lab)["ap"],
-                    "ap_cascade": score_block(cascade_scores(cs, frac, floor=0.90), lab)["ap"],
-                    "operating_points": {
-                        "cos>=0.90": operating_point(cs, lab, 0.90),
-                        "cos>=0.94": operating_point(cs, lab, 0.94),
-                        "patch>=0.2": operating_point(frac, lab, 0.20),
-                        "cos>=0.90+patch>=0.2": operating_point(
-                            cascade_scores(cs, frac, floor=0.90), lab, 0.20),
-                    },
-                }
-                _log("    patch: AP cos %.3f patch %.3f cascade %.3f (%d pairs, %d pos)"
-                     % (blk["patch"]["ap_cosine"] or 0, blk["patch"]["ap_patch"] or 0,
-                        blk["patch"]["ap_cascade"] or 0, len(qi), int(lab.sum())))
+                blk["patch"] = {}
+                for name in args.gate_on or list(encoders):
+                    if name not in encoders:
+                        _log(f"    patch on {name}: not encoded, skipped")
+                        continue
+                    emb = cached_embedding(name, encoders[name], frames, args)
+                    pooled = vpr.normalize_rows(emb)
+                    qi, cj, cs, lab, dist = mine_candidates(
+                        pooled, gt2, 1, args.topk, args.arc_min, args.radius
+                    )
+                    frac, p90, pmean = patch_scores(patches, qi, cj)
+                    key = "dinov2s" if name == "dinov2s" else name
+                    blk["patch"][key] = {
+                        "n_candidates": int(len(qi)),
+                        "n_pos": int(lab.sum()),
+                        "ap_cosine": score_block(cs, lab)["ap"],
+                        "ap_patch": score_block(frac, lab)["ap"],
+                        "ap_patch_p90": score_block(p90, lab)["ap"],
+                        "ap_cascade": score_block(cascade_scores(cs, frac, floor=0.90), lab)["ap"],
+                        "median_agreement_true": float(np.median(frac[lab])) if lab.any() else 0.0,
+                        "median_agreement_false": float(np.median(frac[~lab])) if (~lab).any() else 0.0,
+                        "operating_points": {
+                            "cos>=0.90": operating_point(cs, lab, 0.90),
+                            "cos>=0.94": operating_point(cs, lab, 0.94),
+                            "patch>=0.2": operating_point(frac, lab, 0.20),
+                            "cos>=0.90+patch>=0.2": operating_point(
+                                cascade_scores(cs, frac, floor=0.90), lab, 0.20),
+                        },
+                    }
+                    _log("    patch on %-10s AP cos %.3f patch %.3f cascade %.3f "
+                         "(agree %.3f/%.3f, %d pairs, %d pos)"
+                         % (name, blk["patch"][key]["ap_cosine"] or 0,
+                            blk["patch"][key]["ap_patch"] or 0,
+                            blk["patch"][key]["ap_cascade"] or 0,
+                            blk["patch"][key]["median_agreement_true"],
+                            blk["patch"][key]["median_agreement_false"],
+                            len(qi), int(lab.sum())))
 
-                pairs_p = os.path.join(args.out, "pairs_kitti", f"{seq}.csv")
-                os.makedirs(os.path.dirname(pairs_p), exist_ok=True)
-                np.savetxt(pairs_p,
-                           np.stack([qi, cj, dist, cs, lab.astype(float), frac, p90, pmean], 1),
-                           delimiter=",", header="qi,cj,dist_m,cos,label,frac090,p90,pmean",
-                           comments="", fmt="%.6f")
+                    pairs_p = os.path.join(args.out, "pairs_kitti", f"{seq}{'' if name == 'dinov2s' else '_' + name}.csv")
+                    os.makedirs(os.path.dirname(pairs_p), exist_ok=True)
+                    np.savetxt(pairs_p,
+                               np.stack([qi, cj, dist, cs, lab.astype(float), frac, p90, pmean], 1),
+                               delimiter=",", header="qi,cj,dist_m,cos,label,frac090,p90,pmean",
+                               comments="", fmt="%.6f")
 
         out["sequences"][seq] = blk
 
