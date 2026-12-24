@@ -110,8 +110,8 @@ identity stream, gated by a dorsal structure stream. Loop candidates are not
 accepted by a single similarity threshold; they are verified by a conjunction of
 appearance, persistence, geometry and budget conditions, together with a
 per-patch agreement statistic that requires no additional training. The fused
-velocity estimate enters a ten-state EKF whose process model instantiates
-frequency-domain complementary filtering.
+velocity estimate enters a ten-state EKF whose process model is organised around
+the complementary frequency split of the two velocity streams.
 
 The contributions of this draft are:
 \begin{itemize}
@@ -129,11 +129,25 @@ cosine gate it lifts precision on Town07 from $28.5\%$ to $48.7\%$ while
 keeping $93.1\%$ of the true edges.
 \pending{PR curves against NetVLAD, CosPlace, MixVPR and AnyLoc on Nordland
 and Oxford RobotCar.}
+\item \textbf{A front end priced against a learned matcher.} On $32\,210$
+candidate pairs shared with SuperPoint--SuperGlue, the cheap stage keeps every
+true edge inside ten proposals (recall@$10=1.00$) at $0.40$\,MMAC per candidate,
+and the matcher it feeds decides the answer: rank-one accuracy over the pooled
+sequences rises from $65.7\%$ to $91.6\%$ when SuperGlue re-ranks those ten
+proposals ($0.68$\,s per query) and falls to $64.3\%$ when patch agreement does.
+The same protocol on KITTI odometry $00/05/06$, untouched during development,
+gives AP $0.967/0.963/0.939$ for the matcher against $0.681/0.667/0.624$ for
+the descriptor. Verification is thus reported as a budgeted cascade rather than
+as a replacement.
+\pending{PR curves against NetVLAD, CosPlace, MixVPR and AnyLoc on Nordland
+and Oxford RobotCar.}
 \item \textbf{Frequency-domain visual--vestibular fusion in a ten-state EKF.}
 The ventral stream is gated by the dorsal stream before its velocity estimate
-is combined with the vestibular estimate through complementary responses
-$H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ crossing at $\omega_c=10$\,rad/s, so slow
-visual motion and fast inertial transients are weighted without arbitration.
+is combined with the vestibular estimate through a complementary design with a
+nominal crossover of $\omega_c=10$\,rad/s, so slow visual motion and fast
+inertial transients are weighted without arbitration; Section~\ref{sec:exp:patch}
+measures the response the deployed Kalman gain actually applies, which is
+wider-band than the design curve and is reported as such.
 \pending{Ablation on real VIO benchmarks (EuRoC, KITTI) against ORB-SLAM3,
 VINS-Fusion and OpenVINS.}
 \item \textbf{Reproducible evaluation package.} A pure-Python toolkit
