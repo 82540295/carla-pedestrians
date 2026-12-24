@@ -80,3 +80,32 @@ separately from Protocol A rather than merged with it.
 
 Both protocols write their own markdown so a partially fetched Nordland cannot
 silently change the sequence numbers.
+
+## KITTI odometry, image-only (`run_kitti_odometry.py`)
+
+The official grayscale benchmark, never used in development and shipped with
+poses, read straight out of the archive with `tools/data/fetch_kitti_subset.py`
+(~1.5 GiB for the three sequences instead of 21.6 GiB for the whole zip).
+Protocol: stride 5, top-20 candidates, `--arc-min 50`, `--radius 10`, frozen
+DINOv2-S, no retuning.
+
+| seq | frames | path | queries | R@1 | R@5 | AP cos | AP patch | AP cascade |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 00 | 909 | 3721 m | 183 | 82.0 | 85.3 | 0.681 | 0.571 | 0.565 |
+| 05 | 553 | 2204 m | 116 | 68.1 | 73.3 | 0.667 | 0.665 | 0.659 |
+| 06 | 221 | 1232 m | 55 | 98.2 | 100.0 | 0.624 | 0.524 | 0.515 |
+
+`results_kitti_odometry.json` is the source of the numbers; the paper prints
+them in Table~\ref{tab:kitti}.
+
+### Data quirk worth knowing
+
+About 1.5% of `image_0` members come out truncated from the block extraction
+(Pillow: "image file is truncated"; OpenCV: `libpng error`). They are not
+missing from the archive, they are mis-assembled by the block unpacker, and
+`tools/data/repair_kitti_frames.py` refetches exactly the affected members by
+byte range and verifies each decoded image. One frame in sequence 00
+(`002960.png`) is readable by Pillow but rejected by libpng even when fetched
+byte-exactly, so it was re-encoded from its own decoded pixels (pixel sums
+identical); dropping it would have shifted every later pose, because the pose
+file is indexed by frame position.
