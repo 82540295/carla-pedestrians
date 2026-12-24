@@ -1,0 +1,119 @@
+{
+ "protocols": {
+  "nordland": {
+   "gallery": "spring",
+   "query": "fall",
+   "n_gallery": 600,
+   "n_query": 600,
+   "tolerance_places": 2,
+   "descriptors": {
+    "dinov2s": {
+     "dim": 384,
+     "recall": {
+      "1": 0.625,
+      "5": 0.7833,
+      "10": 0.8467
+     },
+     "seconds": 185.7
+    }
+   },
+   "gate": {
+    "n_candidates": 6000,
+    "n_positives": 1848,
+    "cos>=0.9": {
+     "accepted": 4460,
+     "true": 1545,
+     "precision": 0.3464,
+     "recall": 0.836
+    },
+    "cos>=0.9+patch>=0.1": {
+     "accepted": 1962,
+     "true": 990,
+     "precision": 0.5046,
+     "recall": 0.5357
+    },
+    "cos>=0.9+patch>=0.15": {
+     "accepted": 1130,
+     "true": 418,
+     "precision": 0.3699,
+     "recall": 0.2262
+    },
+    "cos>=0.9+patch>=0.2": {
+     "accepted": 792,
+     "true": 187,
+     "precision": 0.2361,
+     "recall": 0.1012
+    },
+    "cos>=0.94": {
+     "accepted": 154,
+     "true": 123,
+     "precision": 0.7987,
+     "recall": 0.0666
+    },
+    "cos>=0.94+patch>=0.1": {
+     "accepted": 133,
+     "true": 114,
+     "precision": 0.8571,
+     "recall": 0.0617
+    },
+    "cos>=0.94+patch>=0.15": {
+     "accepted": 78,
+     "true": 64,
+     "precision": 0.8205,
+     "recall": 0.0346
+    },
+    "cos>=0.94+patch>=0.2": {
+     "accepted": 44,
+     "true": 35,
+     "precision": 0.7955,
+     "recall": 0.0189
+    },
+    "profile": {
+     "0-1": {
+      "n": 458,
+      "median_agreement": 0.1573
+     },
+     "1-2": {
+      "n": 776,
+      "median_agreement": 0.1042
+     },
+     "2-3": {
+      "n": 614,
+      "median_agreement": 0.0859
+     },
+     "3-5": {
+      "n": 825,
+      "median_agreement": 0.0753
+     },
+     "5-10": {
+      "n": 747,
+      "median_agreement": 0.0676
+     },
+     "10-+": {
+      "n": 2580,
+      "median_agreement": 0.0386
+     }
+    }
+   }
+  }
+ },
+ "config": {
+  "protocol": "nordland",
+  "descriptors": [
+   "dinov2s"
+  ],
+  "dinov2": "D:/NLM_2026/dinov2-small",
+  "data_root": "D:/NLM_2026/data_1128/NLM_Repro_Assets_20261128/datasets",
+  "nordland": "D:\\bilm_tip\\data\\nordland",
+  "gallery": "spring",
+  "query": "fall",
+  "tolerance": 2,
+  "stride": 5,
+  "batch": 8,
+  "shortlist": 10,
+  "gate": true,
+  "cache": null,
+  "threads": null,
+  "out": "experiments/vpr_external"
+ }
+}

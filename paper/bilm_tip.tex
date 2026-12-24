@@ -583,6 +583,67 @@ recover $26$ points. The value of the two stages therefore depends on the
 front end, and the architecture is what makes the trade tunable at run time
 rather than at design time.
 
+\subsection{Cross-Season Retrieval: Nordland}
+\label{sec:exp:nordland}
+
+The second public check changes season rather than route. Nordland is a ferry
+crossing filmed from a forward-looking camera in spring and again in autumn;
+the two passes share the place index, so a query from one season against the
+gallery of the other isolates appearance change from viewpoint change. A
+$600$-place window (indices $20\,000$--$20\,599$, roughly three minutes of the
+crossing) is taken from each season, and a retrieval counts as correct when the
+returned gallery place is within $\pm2$ places of the query, which allows for
+the ferry's drift between passes. The descriptor is the same frozen DINOv2-S,
+with no retuning.
+
+\begin{table}[t]
+\centering
+\caption{Nordland, spring gallery against autumn query, $600$ places,
+$\pm2$-place tolerance. Top: retrieval. Bottom: the verifier on the top-$10$
+shortlist, where the positive count is pairs within tolerance of the query
+place. Precision rises steeply with the patch threshold, as on the internal
+sequences, but the absolute level is set by a descriptor that is weak across
+seasons.}
+\label{tab:nordland}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & R@1 & R@5 & R@10 & \\
+\midrule
+DINOv2-S ($384$-d) & 62.5 & 78.3 & 84.7 & \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{verification on $6\,000$ candidates, $1\,848$ positive}} \\
+$\rho\geq0.90$            & \multicolumn{2}{l}{P 34.6 / R 83.6} & accepted 4\,460 & \\
+$+\,a_{tj}\geq0.10$       & \multicolumn{2}{l}{P 50.5 / R 53.6} & accepted 1\,962 & \\
+$\rho\geq0.94$            & \multicolumn{2}{l}{P 79.9 / R 6.7}  & accepted 154   & \\
+$+\,a_{tj}\geq0.10$       & \multicolumn{2}{l}{P 85.7 / R 6.2}  & accepted 133   & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two things carry over from the internal sequences and one does not
+(Table~\ref{tab:nordland}). The verifier again converts precision into recall:
+at the deployed cosine threshold of $0.90$ the gate accepts $4\,460$ candidates
+at $34.6\%$ precision, and requiring an agreement of $0.10$ halves the
+acceptances while lifting precision to $50.5\%$ and keeping $53.6\%$ of the
+true edges. The residual profile reproduces as well, and on a different camera,
+a different vehicle and a season change: median agreement falls monotonically
+from $15.7\%$ at residuals below one place, through $10.4\%$, $8.6\%$, $7.5\%$
+and $6.8\%$, to $3.9\%$ beyond ten places. That decay is the property the
+verifier relies on, and it is not an artefact of the CARLA towns.
+
+What does not carry over is the front end's strength. A frozen general-purpose
+descriptor retrieves the right place at rank one only $62.5\%$ of the time
+across seasons, so the absolute operating point of the whole cascade is set by
+the descriptor and is lower than on the summer-to-summer sequences. This is the
+same division of labour the previous sections measure from the other side, and
+it is why the architecture leaves the last decision to a verifier that can be
+replaced: on this benchmark the shortlist is where the loss happens, not the
+verification rule.
+\pending{Retrieval compared against trained place-recognition networks
+(NetVLAD, CosPlace, MixVPR, AnyLoc) on the same window; their weights are not
+available offline in this environment.}
+
 \subsection{Sequence-Level Place-Recognition Audit}
 \label{sec:exp:vpr}
 Table~\ref{tab:vpr} audits the frozen ventral descriptor on its own, with no

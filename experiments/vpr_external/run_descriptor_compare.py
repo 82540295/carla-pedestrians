@@ -267,7 +267,7 @@ def write_markdown(res: dict, path: str) -> None:
                 lines.append("| operating point | accepted | true | precision | recall |")
                 lines.append("|---|---:|---:|---:|---:|")
                 for k, v in g.items():
-                    if not isinstance(v, dict):
+                    if k == "profile" or not isinstance(v, dict):
                         continue
                     lines.append(f"| {k} | {v['accepted']} | {v['true']} | {v['precision']:.1%} | {v['recall']:.1%} |")
                 if g.get("profile"):
