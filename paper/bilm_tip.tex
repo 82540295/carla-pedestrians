@@ -620,6 +620,30 @@ of 00 collapses to $0.221$ on the CosPlace shortlist of 06, where CosPlace's
 scores are compressed. The floor is a calibration constant, the agreement is
 the mechanism.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/cascade_frontends.pdf}
+\caption{Same benchmark, same verifier, two front ends. CosPlace proposes
+better candidates, so the curve starts higher and the same ceiling is reached
+with a tenth of the verification budget; the learned verifier is then worth
+2.2 points instead of 4.1. The budget is not a property of the verifier alone.}
+\label{fig:cascade_frontends}
+\end{figure}
+
+Fig.~\ref{fig:cascade_frontends} redraws the budget curve with CosPlace proposing
+the candidates and SuperGlue doing the verification. The ceiling is unchanged
+--- $98.6\%$ at twenty pairs, which is what the verifier can recover when it is
+given everything --- but the entry point moves from $94.5\%$ to $96.4\%$, and
+the verifier is therefore worth $2.2$ points instead of $4.1$. The practical
+consequence is sharp: one verified pair drawn from the CosPlace shortlist is
+better than ten drawn from the DINOv2 shortlist ($96.4$ against $96.2$), so a
+stronger front end does not make verification unnecessary, it moves the budget
+two orders of magnitude to the left. The patch term behaves differently and the
+figure does not hide it: applied to the CosPlace shortlist it falls from $96.4\%$
+to $93.0\%$ as the budget grows, because re-ranking a shortlist that already
+contains the right place by viewpoint agreement is the failure mode
+identified in Section~\ref{sec:exp:sg} rather than a service.
+
 \subsection{Cross-Season Retrieval: Nordland}
 \label{sec:exp:nordland}
 
