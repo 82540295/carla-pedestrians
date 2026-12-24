@@ -52,7 +52,15 @@ DINOv2 patch tokens, and a loop candidate is accepted only when descriptor
 similarity, temporal persistence, orientation agreement, frame separation,
 cumulative correction budget, and ORB inlier share all pass. A per-patch
 agreement statistic separates genuine revisits from false candidates
-(17.2\%/11.1\% versus 1.2--3.0\% at cosine threshold 0.9). The ventral identity
+(17.2\%/11.1\% versus 1.2--3.0\% at cosine threshold 0.9). Read as a front end
+rather than as a judge, that statistic costs $0.40$\,MMAC per candidate and
+keeps every true revisit inside ten proposals, which turns the final decision
+into ten verifications instead of a whole-gallery search: on the same candidate
+rows, re-ranking with SuperPoint--SuperGlue raises rank-one accuracy from
+$65.7\%$ to $91.6\%$ at $0.68$\,s per query, while the descriptor alone cannot
+be improved by any cheaper rule. The same protocol on KITTI odometry
+$00/05/06$, which took no part in the design, reproduces the ordering result on
+public data. The ventral identity
 stream, gated by a dorsal structure stream, feeds a ten-state EKF in which visual
 and vestibular velocity estimates are fused in the frequency domain with
 complementary low- and high-pass responses crossing at $10$\,rad/s.
