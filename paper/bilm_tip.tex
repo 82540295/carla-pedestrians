@@ -30,7 +30,7 @@
 
 \begin{document}
 
-\title{BILM: Dual-Stream Visual--Vestibular Fusion and Patch-Consistent Loop Verification for Resource-Constrained Monocular Localization}
+\title{Which Revisits to Trust: Budgeted Loop Verification with Frozen Patch Tokens for Monocular Visual--Inertial Localization}
 
 \author{Haidong Wang, Rongbo Yang, Caixia Ning, Yang Gao, and Xiangyu Liu%
 \thanks{Working manuscript skeleton for IEEE Transactions on Image Processing (internal draft; not for submission).}%
@@ -38,16 +38,19 @@
 \thanks{H. Wang is also with Xiangjiang Laboratory, Changsha 410205, China.}}
 
 \markboth{IEEE Transactions on Image Processing (working draft)}%
-{Wang \MakeLowercase{\textit{et al.}}: BILM: Dual-Stream Visual--Vestibular Fusion and Patch-Consistent Loop Verification}
+{Wang \MakeLowercase{\textit{et al.}}: Budgeted Loop Verification with Frozen Patch Tokens}
 
 \maketitle
 
 \begin{abstract}
 Monocular visual--inertial localization recovers trajectory shape but not metric
-scale, and residual drift can be removed only where a revisit is recognized
-visually. This paper presents BILM, a localization framework whose front end is
-formulated as an image-level problem: a dual-stream visual representation coupled
-with a patch-consistent loop verifier. Scene descriptors are mean-pooled frozen
+scale, and the drift it leaves behind can be removed only where a revisit is
+recognised visually. What limits the result is therefore not the filter but two
+image-level decisions: which frames show the same place, and which of those
+matches is trustworthy enough to close a loop. This paper treats the second
+decision as the object of study and prices it, inside a dual-stream
+visual--vestibular system that we describe only as far as the image-level claims
+require. Scene descriptors are mean-pooled frozen
 DINOv2 patch tokens, and a loop candidate is accepted only when descriptor
 similarity, temporal persistence, orientation agreement, frame separation,
 cumulative correction budget, and ORB inlier share all pass. A per-patch
