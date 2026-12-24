@@ -39,3 +39,19 @@
 
 KBS 决定未到前不投。reject → 当天可投；major revision → 先 withdrawal 生效再投。
 `hutb` 分支（KBS 版，`19f7f60`，tag `kbs-submission-20261211`）保持只读。
+
+## 5. 2026-12-24 之后新增的两块证据
+
+| 新增 | 数字 | 它能立什么、不能立什么 |
+|---|---|---|
+| KITTI 00/05/06 约束精度（Table 	ab:constraint_prec） | 478 个约束、454 真、100/100/80% | 能立：门控不会往图里塞假边。不能立：闭环修得回轨迹——相对位姿没估 |
+| 同短名单换匹配器（Table 	ab:matcher_swap） | LightGlue 0.967/0.961/0.942 对 SuperGlue 0.964/0.955/0.932，约 50 ms/对 | 能立：决策权属于这个环节，不是一个库。不能立：LightGlue 更好（差值在噪声量级） |
+
+轨迹级实验（xperiments/loop_closure/）尚未成立：约束精度可信，ATE 列不可信，
+脚本 docstring 已标注，任何人引用那组 ATE 前先看 docs/LOOP_CLOSURE_STATUS.md。
+
+## 6. 标题与摘要的口径（改过，不要回退）
+
+标题是问句式的，摘要第一句从“漂移为什么消不掉”起笔，BILM 只在需要宿主时出现。
+如果 KBS 接受、要把 §III 压成 System under test，**标题和摘要不动**——压缩是结构，
+不是主张。反过来若有人想把标题改回“XX 系统”，那是把这篇退回 KBS 定位，不要做。
