@@ -722,6 +722,38 @@ identified in Section~\ref{sec:exp:sg} rather than a service.
 
 \begin{table}[t]
 \centering
+\caption{Same candidates, same detector, second matcher. Average precision of
+the verifier on the CosPlace shortlist of the three odometry sequences. Both
+matchers are scored the same way (RANSAC inliers at $1$\,px), so the column
+difference is the matcher and nothing else.}
+\label{tab:matcher_swap}
+\begin{tabular}{lcc}
+\hline
+Sequence & SuperGlue & LightGlue \\
+\hline
+00 & 0.964 & 0.967 \\
+05 & 0.955 & 0.961 \\
+06 & 0.932 & 0.942 \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:matcher_swap} asks whether the previous paragraph is a statement
+about verification or a statement about SuperGlue. LightGlue replaces it on the
+same shortlist, behind the same SuperPoint detector at the same resolution, and
+the ordering is unchanged and slightly tighter: $0.967/0.961/0.942$ against
+$0.964/0.955/0.932$, at roughly $50$\,ms per pair on the same machine. Two
+matchers from different codebases, trained with different objectives and
+different attention mechanisms, agree on which pairs deserve acceptance. The
+decision power we attribute to the matcher is therefore a property of the stage,
+not of one implementation --- which is the stronger claim, because it means a
+reader can substitute a lighter matcher and keep the budget argument. The
+scoring rule matters more than the matcher: scoring by inlier ratio instead of
+inlier count lowers every entry by about ten points and changes no ordering, so
+the protocol keeps count.
+
+\begin{table}[t]
+\centering
 \caption{Constraint precision of the deployed gate on the odometry sequences.
 ``Accepted'' counts the candidates the gate keeps; ``true'' counts those that
 are revisits by ground truth. No relative pose is attached to a constraint, so

@@ -44,12 +44,18 @@ SEQ_ORDER = [
     "Town03Data_IMU_Fusion",
     "Town07Data_IMU_Fusion",
     "KITTI07Data_IMU_Fusion",
+    "00",
+    "05",
+    "06",
 ]
 SHORT = {
     "Town05Data_IMU_Fusion": "Town05",
     "Town03Data_IMU_Fusion": "Town03",
     "Town07Data_IMU_Fusion": "Town07",
     "KITTI07Data_IMU_Fusion": "KITTI07",
+    "00": "00",
+    "05": "05",
+    "06": "06",
 }
 # SuperGlue was trained on street scenes for the outdoor weights; every sequence
 # here is a street scene, so one set of weights is used throughout and the
