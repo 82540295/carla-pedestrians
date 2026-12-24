@@ -1,0 +1,175 @@
+{
+  "protocol": {
+    "root": "D:\\bilm_tip\\data\\kitti_odom\\dataset",
+    "stride": 5,
+    "min_arc_m": 50.0,
+    "radius_m": 10.0,
+    "topk": 20,
+    "sources": "KITTI odometry grayscale (official), sequences 00,05,06"
+  },
+  "sequences": {
+    "00": {
+      "n_frames": 909,
+      "path_m": 3720.8,
+      "descriptors": {
+        "dinov2s": {
+          "dim": 384,
+          "recall": {
+            "1": 0.8197,
+            "5": 0.8525,
+            "10": 0.8525
+          },
+          "n_queries": 183,
+          "seconds": 241.1
+        }
+      },
+      "patch": {
+        "n_candidates": 18180,
+        "n_pos": 1587,
+        "ap_cosine": 0.6809,
+        "ap_patch": 0.5711,
+        "ap_patch_p90": 0.5645,
+        "ap_cascade": 0.5648,
+        "operating_points": {
+          "cos>=0.90": {
+            "threshold": 0.9,
+            "n_accepted": 11387,
+            "tp": 1467,
+            "precision": 0.1288,
+            "recall": 0.9244
+          },
+          "cos>=0.94": {
+            "threshold": 0.94,
+            "n_accepted": 3131,
+            "tp": 1162,
+            "precision": 0.3711,
+            "recall": 0.7322
+          },
+          "patch>=0.2": {
+            "threshold": 0.2,
+            "n_accepted": 292,
+            "tp": 292,
+            "precision": 1.0,
+            "recall": 0.184
+          },
+          "cos>=0.90+patch>=0.2": {
+            "threshold": 0.2,
+            "n_accepted": 292,
+            "tp": 292,
+            "precision": 1.0,
+            "recall": 0.184
+          }
+        }
+      }
+    },
+    "05": {
+      "n_frames": 553,
+      "path_m": 2204.2,
+      "descriptors": {
+        "dinov2s": {
+          "dim": 384,
+          "recall": {
+            "1": 0.681,
+            "5": 0.7328,
+            "10": 0.7328
+          },
+          "n_queries": 116,
+          "seconds": 157.0
+        }
+      },
+      "patch": {
+        "n_candidates": 11060,
+        "n_pos": 770,
+        "ap_cosine": 0.6669,
+        "ap_patch": 0.6645,
+        "ap_patch_p90": 0.6687,
+        "ap_cascade": 0.6592,
+        "operating_points": {
+          "cos>=0.90": {
+            "threshold": 0.9,
+            "n_accepted": 6936,
+            "tp": 707,
+            "precision": 0.1019,
+            "recall": 0.9182
+          },
+          "cos>=0.94": {
+            "threshold": 0.94,
+            "n_accepted": 2161,
+            "tp": 568,
+            "precision": 0.2628,
+            "recall": 0.7377
+          },
+          "patch>=0.2": {
+            "threshold": 0.2,
+            "n_accepted": 140,
+            "tp": 140,
+            "precision": 1.0,
+            "recall": 0.1818
+          },
+          "cos>=0.90+patch>=0.2": {
+            "threshold": 0.2,
+            "n_accepted": 140,
+            "tp": 140,
+            "precision": 1.0,
+            "recall": 0.1818
+          }
+        }
+      }
+    },
+    "06": {
+      "n_frames": 221,
+      "path_m": 1232.3,
+      "descriptors": {
+        "dinov2s": {
+          "dim": 384,
+          "recall": {
+            "1": 0.9818,
+            "5": 1.0,
+            "10": 1.0
+          },
+          "n_queries": 55,
+          "seconds": 56.9
+        }
+      },
+      "patch": {
+        "n_candidates": 4420,
+        "n_pos": 395,
+        "ap_cosine": 0.6243,
+        "ap_patch": 0.5241,
+        "ap_patch_p90": 0.5334,
+        "ap_cascade": 0.5152,
+        "operating_points": {
+          "cos>=0.90": {
+            "threshold": 0.9,
+            "n_accepted": 3396,
+            "tp": 371,
+            "precision": 0.1092,
+            "recall": 0.9392
+          },
+          "cos>=0.94": {
+            "threshold": 0.94,
+            "n_accepted": 1347,
+            "tp": 323,
+            "precision": 0.2398,
+            "recall": 0.8177
+          },
+          "patch>=0.2": {
+            "threshold": 0.2,
+            "n_accepted": 197,
+            "tp": 134,
+            "precision": 0.6802,
+            "recall": 0.3392
+          },
+          "cos>=0.90+patch>=0.2": {
+            "threshold": 0.2,
+            "n_accepted": 197,
+            "tp": 134,
+            "precision": 0.6802,
+            "recall": 0.3392
+          }
+        }
+      }
+    }
+  },
+  "r10_macro_dinov2s": 0.8618
+}

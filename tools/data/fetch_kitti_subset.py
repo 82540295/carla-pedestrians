@@ -272,6 +272,8 @@ def main(argv=None) -> int:
                 except zlib.error as exc:
                     print(f"  ! inflate failed for {m.filename}: {exc}", flush=True)
                     continue
+                if m.filename.endswith("/"):   # directory entry, nothing to write
+                    continue
                 out = os.path.join(args.dest, *m.filename.split("/"))
                 os.makedirs(os.path.dirname(out), exist_ok=True)
                 with open(out, "wb") as fh:

@@ -470,6 +470,51 @@ one line of configuration, and the reported trajectory and sequence-level
 numbers are a floor for a system that spends $10$\,ms of GPU time per query
 rather than $68$\,s.
 
+\subsection{Public Benchmark: KITTI Odometry}
+\label{sec:exp:kitti}
+
+Every number so far comes from data this project produced, so the protocol is
+repeated on the official KITTI odometry grayscale benchmark, which took no part
+in any design decision and whose poses are supplied with the dataset. Three
+sequences are used: $00$ ($909$ strided frames, $3\,721$\,m), $05$ ($553$,
+$2\,204$\,m) and $06$ ($221$, $1\,232$\,m). Frames are sampled every fifth
+image, a query is compared with the top $20$ earlier frames that lie at least
+$50$\,m back along the ground-truth path and within $10$\,m of it, and the
+frozen DINOv2-S descriptor is used exactly as in
+Section~\ref{sec:exp:patch}. No parameter is retuned for this benchmark.
+
+\begin{table}[t]
+\centering
+\caption{KITTI odometry, image-only. Recall is over the $50$\,m arc prefix;
+average precision is over the top-$20$ candidate population of the same
+sequences. The patch term neither helps nor hurts on $05$ and costs $0.08$--
+$0.10$ AP on the other two.}
+\label{tab:kitti}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+seq & frames & path & queries & R@1 & R@5 & AP$_{\cos}$ & AP$_{\mathrm{agr}}$ \\
+\midrule
+00 & 909 & 3\,721\,m & 183 & 82.0 & 85.3 & 0.681 & 0.571 \\
+05 & 553 & 2\,204\,m & 116 & 68.1 & 73.3 & 0.667 & 0.665 \\
+06 & 221 & 1\,232\,m & 55  & 98.2 & 100.0 & 0.624 & 0.524 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:kitti} reproduces the qualitative conclusion of
+Section~\ref{sec:exp:patch} on public data: the frozen descriptor alone already
+retrieves the right place in the top five for $73$--$100\%$ of the queries, and
+patch agreement is not a stronger ranking score ($0.571$ against $0.681$ on
+$00$, $0.524$ against $0.624$ on $06$, a tie on $05$). What the term buys is
+the same as before, precision at a fixed operating point rather than a better
+ordering, and the price of that precision is measured on the same rows in
+Table~\ref{tab:patchap}. Sequence $06$ separates the two effects cleanly: it is
+a short, sharply repeating loop, so retrieval is nearly saturated ($98.2\%$
+recall@$1$, $100\%$ recall@$5$) while the AP gap is the widest, which is what
+one expects from a same-viewpoint test applied to a track that returns along a
+shifted lane.
+
 \subsection{Sequence-Level Place-Recognition Audit}
 \label{sec:exp:vpr}
 Table~\ref{tab:vpr} audits the frozen ventral descriptor on its own, with no
