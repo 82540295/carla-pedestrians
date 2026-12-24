@@ -227,7 +227,7 @@ H_{\mathrm{LP}}(\omega)=\frac{1}{1+(\omega/\omega_c)^{2}},\qquad
 H_{\mathrm{HP}}(\omega)=1-H_{\mathrm{LP}}(\omega),
 \label{eq:complement}
 \end{equation}
-with crossover $\omega_c=10$\,rad/s, so $H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ at
+with a design crossover $\omega_c=10$\,rad/s, so $H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ at
 all frequencies (\figref{fig:fusion}). \pending{Write the cross-spectral
 estimator and its discretization at the 20\,Hz frame cadence.}
 
@@ -881,8 +881,27 @@ everything and recovers $6$ of $155$ true edges. The two verifiers therefore
 fail in opposite directions---the patch term on viewpoint change, the
 geometric check on low texture and resolution---and neither repairs Town05.
 
-\pending{Frequency-crossover ($\omega_c$) sweep; ten-state core against a true
-VIO on EuRoC/KITTI with $\geq3$ seeds and Wilcoxon tests.}
+What the deployed filter does to the two velocity streams is measurable, and it
+does not coincide with the design curve of \figref{fig:fusion}. Treating the
+recorded streams as a black box, the residual $r=v_{\mathrm{fused}}-v_{\mathrm{imu}}$
+against $d=v_{\mathrm{vis}}-v_{\mathrm{imu}}$ gives a transfer whose magnitude
+in the usable band ($0.2$--$60$\,rad/s at the $20$\,Hz cadence) fits
+$1/\sqrt{1+(\omega/\omega_c)^2}$ with $\omega_c$ between $63$ and $200$\,rad/s
+on four sequences, not $10$\,rad/s, and the coherence between $r$ and $d$ over
+that band is only $0.48$--$0.53$. A Kalman gain driven by the process and
+measurement covariances does not implement the hand-set pair: it trusts the
+visual stream over a wider band than the figure suggests, and it is not
+linear time-invariant because the gain changes with the innovation and with
+the VO quality factor. The frequency-domain view is therefore a design
+intent---it says which stream should dominate where---and the numbers above are
+what it becomes in the implementation. Section~\ref{sec:method:fusion} is
+written as the intent and marked accordingly; replacing it with a literal
+complementary pair at $\omega_c=10$\,rad/s is a one-line change in the filter
+and would be the cleaner claim if the resulting accuracy held, which the
+current run does not establish.
+
+\pending{Ten-state core against a true VIO on EuRoC/KITTI with $\geq3$ seeds and
+Wilcoxon tests.}
 
 \begin{table}[t]
 \centering

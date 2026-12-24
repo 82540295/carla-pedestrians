@@ -138,6 +138,16 @@ class _CountingStream:
         self.n += len(chunk)
         return chunk
 
+    # io.BufferedReader only needs these three to operate on the wrapper
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buf) -> int:
+        data = self.read(len(buf))
+        n = len(data)
+        buf[:n] = data
+        return n
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])

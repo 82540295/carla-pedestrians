@@ -1,0 +1,35 @@
+{
+  "Town07Data_IMU_Fusion": {
+    "wc": 200.0,
+    "coherence": 0.506,
+    "band": 35,
+    "fs": 20.0,
+    "fit_rmse_log": 0.4
+  },
+  "Town05Data_IMU_Fusion": {
+    "wc": 200.0,
+    "coherence": 0.534,
+    "band": 25,
+    "fs": 20.0,
+    "fit_rmse_log": 0.502
+  },
+  "Town03Data_IMU_Fusion": {
+    "wc": 62.7,
+    "coherence": 0.48,
+    "band": 29,
+    "fs": 20.0,
+    "fit_rmse_log": 0.378
+  },
+  "Town10HDData_IMU_Fusion": {
+    "wc": 62.7,
+    "coherence": 0.475,
+    "band": 38,
+    "fs": 20.0,
+    "fit_rmse_log": 0.301
+  },
+  "_summary": {
+    "median_wc": 131.35,
+    "n": 4,
+    "coherence_median": 0.493
+  }
+}
