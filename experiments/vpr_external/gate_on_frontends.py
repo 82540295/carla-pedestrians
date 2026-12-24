@@ -58,6 +58,7 @@ def main() -> int:
     qplace = np.array([_place(p) for p in qry])
 
     rows = {"n_queries": len(qry), "tolerance": TOL, "topk": TOPK, "frontends": {}}
+    ks = (1, 2, 3, 5, 10)
     for name in ("dinov2s", "dinov2vlad", "cosplace"):
         fg, fq = CACHE / f"emb_spring_5_{name}.npy", CACHE / f"emb_fall_5_{name}.npy"
         if not (fg.exists() and fq.exists()):
@@ -65,15 +66,22 @@ def main() -> int:
             continue
         S = vpr.normalize_rows(np.load(fq)) @ vpr.normalize_rows(np.load(fg)).T
         cos_all, cos_top, pat_top, pos_top = [], [], [], []
+        hits = {k: 0 for k in ks}
+        n_q = 0
         for i in range(S.shape[0]):
             order = np.argsort(-S[i])[:TOPK]
-            for j in order:
+            lab = np.abs(int(qplace[i]) - gplace[order].astype(int)) <= TOL
+            pat = np.array([patch_agreement(qp[i].astype(np.float32), gp[j].astype(np.float32))
+                            for j in order])
+            n_q += 1
+            for k in ks:
+                head = slice(0, min(k, len(lab)))
+                hits[k] += int(lab[head][np.argmax(pat[head])])
+            for j, p, y in zip(order, pat, lab):
                 cos_all.append(float(S[i, j]))
-                pat = patch_agreement(qp[i].astype(np.float32), gp[j].astype(np.float32))
-                pos = abs(int(qplace[i]) - int(gplace[j])) <= TOL
                 cos_top.append(float(S[i, j]))
-                pat_top.append(pat)
-                pos_top.append(bool(pos))
+                pat_top.append(p)
+                pos_top.append(bool(y))
         cos_top = np.array(cos_top)
         pat_top = np.array(pat_top)
         pos_top = np.array(pos_top)
@@ -85,6 +93,8 @@ def main() -> int:
             "ap_patch": round(_ap(pat_top, pos_top), 4),
             "median_agreement_true": round(float(np.median(pat_top[pos_top])), 4),
             "median_agreement_false": round(float(np.median(pat_top[~pos_top])), 4),
+            "rank1_cosine": round(float(pos_top.reshape(n_q, TOPK)[:, 0].mean()), 4),
+            "rank1_patch_by_k": {str(k): round(hits[k] / n_q, 4) for k in ks},
         }
         print(name, rows["frontends"][name], flush=True)
 

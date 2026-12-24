@@ -715,6 +715,16 @@ almost nothing true on a CosPlace shortlist. The agreement criterion and the
 ordering it induces travel between front ends; the floor does not, and is
 reported as a per-front-end calibration.
 
+The budget law survives the season change. Spending the verification budget on
+the cheap verifier, so that no matcher is involved, lifts rank-one accuracy from
+$62.5\%$ to $68.5\%$ at two candidates on the frozen front end, from $73.7\%$ to
+$78.5\%$ with VLAD, and from $79.8\%$ to $82.2\%$ with CosPlace; by ten
+candidates the three have converged on $80.8\%$, $83.5\%$ and $83.8\%$. The gain
+is again inverse to the strength of the front end --- $18.3$, $9.8$ and $4.0$
+points --- which is the same ordering measured on KITTI in
+Fig.~\ref{fig:cascade_frontends}, obtained there with SuperGlue and here without
+it.
+
 The residual profile reproduces as well, and on a different camera, a different
 vehicle and a season change: median agreement falls monotonically from $15.7\%$
 at residuals below one place, through $10.4\%$, $8.6\%$, $7.5\%$ and $6.8\%$,
