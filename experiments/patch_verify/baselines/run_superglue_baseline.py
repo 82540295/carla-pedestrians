@@ -96,7 +96,15 @@ def load_gray(path: str, max_side: int):
 
 
 def build_matcher(superglue_root: str, weights: str, device: str, max_keypoints: int,
-                  match_threshold: float):
+                  match_threshold: float, backend: str = "superglue"):
+    if backend == "lightglue":
+        import sys as _sys
+        import torch
+        from pathlib import Path
+        _sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "matcher_swap"))
+        from lightglue_matcher import LightGlueMatching
+        return LightGlueMatching(max_keypoints=max_keypoints).to(torch.device(device)).eval()
+
     if superglue_root not in sys.path:
         sys.path.insert(0, superglue_root)
     import torch  # noqa: E402
@@ -196,6 +204,7 @@ def main(argv=None):
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--frames-root",
                     default=r"D:\bilm_tip\data\frames\NLM_Repro_Assets_20261128\datasets")
+    ap.add_argument("--matcher", choices=["superglue", "lightglue"], default="superglue")
     ap.add_argument("--pairs-dir", default=os.path.join(os.path.dirname(HERE), "pairs"))
     ap.add_argument("--superglue-root", default=r"D:\bilm_tip\third_party\SuperGluePretrainedNetwork-master")
     ap.add_argument("--weights", default="outdoor", choices=sorted(WEIGHT_FILES))
@@ -220,7 +229,7 @@ def main(argv=None):
 
     weights = args.weights
     matcher = build_matcher(args.superglue_root, weights, args.device,
-                            args.max_keypoints, args.match_threshold)
+                            args.max_keypoints, args.match_threshold, args.matcher)
 
     out = {
         "protocol": {
