@@ -720,6 +720,40 @@ to $93.0\%$ as the budget grows, because re-ranking a shortlist that already
 contains the right place by viewpoint agreement is the failure mode
 identified in Section~\ref{sec:exp:sg} rather than a service.
 
+\begin{table}[t]
+\centering
+\caption{Constraint precision of the deployed gate on the odometry sequences.
+``Accepted'' counts the candidates the gate keeps; ``true'' counts those that
+are revisits by ground truth. No relative pose is attached to a constraint, so
+this table says the gate does not poison a pose graph --- it does not say that
+its loops repair one.}
+\label{tab:constraint_prec}
+\begin{tabular}{lccc}
+\hline
+Sequence & Accepted & True & Precision \\
+\hline
+00 & 242 & 242 & 100.0\% \\
+05 & 114 & 114 & 100.0\% \\
+06 & 122 & 98 & 80.3\% \\
+\hline
+All & 478 & 454 & 95.0\% \\
+\hline
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:constraint_prec} answers the question a mapping reader asks next:
+when the gate accepts a loop, is it a loop? Over the three odometry sequences it
+accepts 478 constraints and every one of them is a true revisit on 00 and 05;
+on 06 four in five are, which is where the gate meets its own boundary rather
+than the descriptor's. The scoping matters and we state it: a constraint is a
+decision, not a measurement, and the relative pose that would enter a pose graph
+is not estimated here. We therefore report no trajectory-level correction for the
+odometry sequences --- only KITTI 07/09, where the full estimator runs
+(Table~\ref{tab:kitti}), carry an ATE. What this table does establish is that the
+verifier's contribution to a graph is not diluted by false edges: the precision
+that holds on CARLA (Section~\ref{sec:exp:patch}) holds on public data at a
+different place density.
+
 \subsection{Cross-Season Retrieval: Nordland}
 \label{sec:exp:nordland}
 
