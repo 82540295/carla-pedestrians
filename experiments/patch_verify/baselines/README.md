@@ -50,7 +50,29 @@ pairs under the 10 m / 50 m-arc protocol, which leaves AP undefined there.
 
 The gate is scored on the *same* candidates as the matcher, so a higher AP means
 the verification rule ranks the shortlist better, not that it saw easier pairs.
-The trade-off that matters for the paper is cost: SuperGlue is ~0.25 s per pair
-on this laptop GPU (single pair, 640 px), while patch agreement is a dot product
-over 1036 DINOv2 tokens, ~0.4 MMAC per candidate and free once the frame is
-encoded.
+
+## Result (RTX 5070 Laptop, `results_superglue.json`)
+
+AP over the identical candidate rows, three scores per method:
+
+| sequence | pairs | pos | cos | patch | p90 | SuperGlue inliers | SuperGlue ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Town05 | 10000 | 155 | 0.0083 | 0.0082 | 0.0079 | **0.0974** | **0.1251** |
+| Town07 | 10000 | 548 | 0.9087 | 0.8365 | 0.8286 | **0.9305** | 0.6494 |
+| KITTI07 | 2210 | 103 | 0.2409 | 0.2172 | 0.2017 | **0.9208** | **0.8842** |
+| macro | | | 0.3860 | 0.3540 | 0.3461 | **0.6496** | 0.5529 |
+
+Cost: 67.7 ms per pair on Town07 (10 000 pairs / 677 s) and 70.6 ms on KITTI07
+(2 210 pairs / 156 s), both figures including SuperPoint on both frames, the
+matcher and MAGSAC.  Patch agreement is 0.40 MMAC per candidate, 1.4–2.0 ms per
+frame amortised, i.e. roughly 40–50x cheaper per pair.
+
+**Conclusion to write into the paper.** SuperGlue is a better *ranker* than
+patch agreement once a pair has been proposed, decisively so on the two
+sequences where the front end's ranking is weak (KITTI07 0.92 vs 0.24) and by a
+small margin on Town07 (0.93 vs 0.91).  The gate's value is therefore not that
+it verifies better, it is that it is cheap enough to run over the whole gallery
+and accurate enough to keep every positive in a shortlist of ten
+(`shortlist_recall.py`, recall@10 = 1.0 on all three sequences), which is what
+makes learned verification affordable at all: brute-force SuperGlue over a
+1000-frame gallery costs 70 s per query, over a 10-item shortlist 0.7 s.

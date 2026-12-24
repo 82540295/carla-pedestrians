@@ -1,0 +1,43 @@
+{
+  "sequences": {
+    "Town05": {
+      "n_pairs": 10000,
+      "n_pos": 155,
+      "ap_cos": 0.0083,
+      "ap_patch": 0.0082,
+      "ap_p90": 0.0079,
+      "ap_superglue_inliers": 0.0974,
+      "ap_superglue_ratio": 0.1251,
+      "ap_superglue_matches": 0.0267
+    },
+    "Town07": {
+      "n_pairs": 10000,
+      "n_pos": 548,
+      "ap_cos": 0.9087,
+      "ap_patch": 0.8365,
+      "ap_p90": 0.8286,
+      "ap_superglue_inliers": 0.9305,
+      "ap_superglue_ratio": 0.6494,
+      "ap_superglue_matches": 0.8002
+    },
+    "KITTI07": {
+      "n_pairs": 2210,
+      "n_pos": 103,
+      "ap_cos": 0.2409,
+      "ap_patch": 0.2172,
+      "ap_p90": 0.2017,
+      "ap_superglue_inliers": 0.9208,
+      "ap_superglue_ratio": 0.8842,
+      "ap_superglue_matches": 0.7792
+    }
+  },
+  "macro": {
+    "ap_cos": 0.386,
+    "ap_patch": 0.354,
+    "ap_p90": 0.3461,
+    "ap_superglue_inliers": 0.6496,
+    "ap_superglue_ratio": 0.5529,
+    "ap_superglue_matches": 0.5354
+  },
+  "note": "AP on the same candidate rows for every column; macro is the mean over sequences with at least one positive"
+}

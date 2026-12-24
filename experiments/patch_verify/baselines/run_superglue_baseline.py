@@ -341,6 +341,9 @@ def main(argv=None):
         out["sequences"][seq] = blk
         raw[seq] = {"inliers": n_in, "inlier_ratio": ratio, "matches": n_match,
                     "labels": lab}
+        # dump after every sequence so a long run leaves usable partial results
+        with open(args.json, "w") as fh:
+            json.dump(out, fh, indent=2)
         print(f"    AP inliers={blk['scores']['inliers']['ap']} "
               f"ratio={blk['scores']['inlier_ratio']['ap']} "
               f"matches={blk['scores']['matches']['ap']}", flush=True)
