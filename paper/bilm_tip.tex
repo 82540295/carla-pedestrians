@@ -300,9 +300,24 @@ Geometry       & ORB inlier share         & $\geq 0.30$ \\
 \subsection{Experience Map and Re-Anchoring}
 Verified loops update the experience map; the re-anchoring operator propagates
 the correction through a raised-cosine onset
-$F_i(f)=\tfrac{1}{2}\big(1-\cos\pi(f-f_i)/W_i\big)$. \pending{Summarize the
-node-level map and the three audit queries; full details stay in the
-supplement.}
+$F_i(f)=\tfrac{1}{2}\big(1-\cos\pi(f-f_i)/W_i\big)$.
+
+The map itself is a chain of experience nodes, one per keyframe, each carrying a
+grid-cell pose, a head direction, a visual-template identifier, an
+experience-frame pose and its links. It is not the same object as the retrieval
+vocabulary of Section~\ref{sec:exp:vpr}: nodes sit at the keyframe cadence, at a
+median nearest-neighbour spacing of $0.8$--$2.1$\,m across the six runs, so a
+node is far denser than a ``place'' in the $10$\,m sense used for retrieval, and
+the map therefore cannot be used directly as a place index. Three audit queries
+are reported for every run and can be re-run from the released artifacts with
+\texttt{experiments/map\_audit}: the spacing distribution just quoted, the loop
+links (about one link per node is the traversal chain itself, and the excess
+over $n-1$ is the loop count), and the radial growth of the map in birth order,
+which is the signature of a false loop --- a map that folds back on itself shows
+a radial extent that stops growing while nodes keep being added. Across the six
+runs the radial extent grows to $130$--$503$\,m with no such stall, and the link
+list is one-directional as stored, so the audit reports symmetry rather than
+asserting it.
 
 %% ==================== IV. EXPERIMENTS ====================
 \section{Experiments}
