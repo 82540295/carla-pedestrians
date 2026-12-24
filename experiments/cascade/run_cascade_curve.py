@@ -27,7 +27,7 @@ PATCH_DIR = os.path.join(ROOT, "experiments", "patch_verify")
 SERIES = ("Town05", "Town07", "KITTI07")
 
 # measured once, experiments/patch_verify/baselines/README.md
-SG_MS_PER_PAIR = 67.7          # Town07, 10 000 pairs / 677 s
+MS = 67.7          # Town07, 10 000 pairs / 677 s
 GATE_MS_PER_QUERY = 1.7        # amortised cost of the patch/cosine front end
 
 
@@ -104,7 +104,9 @@ def main(argv=None):
     ap.add_argument("--pairs-dir", default=os.path.join(PATCH_DIR, "pairs"))
     ap.add_argument("--parts-dir",
                     default=os.path.join(PATCH_DIR, "baselines", "parts"))
+    ap.add_argument("--seqs", default=",".join(SERIES))
     ap.add_argument("--ks", default="1,2,3,5,10")
+    ap.add_argument("--ms-per-pair", type=float, default=MS)
     ap.add_argument("--json", default=os.path.join(HERE, "results_cascade.json"))
     ap.add_argument("--md", default=os.path.join(HERE, "CASCADE.md"))
     ap.add_argument("--fig", default=os.path.join(ROOT, "paper", "fig",
@@ -113,7 +115,7 @@ def main(argv=None):
     ks = [int(x) for x in args.ks.split(",")]
 
     per_seq, pooled_seqs = {}, []
-    for name in SERIES:
+    for name in [x.strip() for x in args.seqs.split(",") if x.strip()]:
         seq = load_sequence(name, args.pairs_dir, args.parts_dir)
         if seq is None:
             print(f"  skip {name}")
@@ -134,9 +136,9 @@ def main(argv=None):
 
     out = {"per_sequence": per_seq, "pooled": pooled,
            "n_queries_pooled": nq,
-           "cost_model": {"sg_ms_per_pair": SG_MS_PER_PAIR,
+           "cost_model": {"sg_ms_per_pair": args.ms_per_pair,
                           "gate_ms_per_query": GATE_MS_PER_QUERY,
-                          "note": "verification latency is k x SG_MS_PER_PAIR plus the "
+                          "note": "verification latency is k x the per-pair figure plus the "
                                   "front end; the SuperGlue figure is measured, the gate "
                                   "figure is the amortised patch-verifier cost"}}
     with open(args.json, "w") as fh:
@@ -145,7 +147,7 @@ def main(argv=None):
     lines = ["| verified pairs per query | cost per query | cos -> SG | cos -> patch | cosine only |",
              "| --- | --- | --- | --- | --- |"]
     for k in ks:
-        ms = k * SG_MS_PER_PAIR + GATE_MS_PER_QUERY
+        ms = k * args.ms_per_pair + GATE_MS_PER_QUERY
         lines.append(f"| {k} | {ms / 1000:.2f} s | {pooled[k]['cos2sg']:.3f} | "
                      f"{pooled[k]['cos2patch']:.3f} | {pooled[k]['cos_only']:.3f} |")
     with open(args.md, "w") as fh:
@@ -154,14 +156,14 @@ def main(argv=None):
     print(f"wrote {args.md}")
 
     try:
-        make_fig(ks, per_seq, pooled, args.fig)
+        make_fig(ks, per_seq, pooled, args.fig, args.ms_per_pair)
         print(f"wrote {args.fig}")
     except Exception as exc:  # noqa: BLE001
         print(f"figure skipped: {exc}")
     return 0
 
 
-def make_fig(ks, per_seq, pooled, path):
+def make_fig(ks, per_seq, pooled, path, ms_per_pair=MS):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -191,7 +193,7 @@ def make_fig(ks, per_seq, pooled, path):
     ax.grid(alpha=0.22, lw=0.4)
     ax.legend(frameon=False, fontsize=6.2, loc="lower right",
               handlelength=1.6, borderaxespad=0.2)
-    ax.set_title(f"ten proposals cost {SG_MS_PER_PAIR * 10 / 1000:.2f} s per query",
+    ax.set_title(f"ten proposals cost {ms_per_pair * 10 / 1000:.2f} s per query",
                  fontsize=6.5, pad=3)
     fig.tight_layout(pad=0.2)
     fig.savefig(path, bbox_inches="tight")

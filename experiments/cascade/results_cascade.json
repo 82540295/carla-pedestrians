@@ -173,6 +173,6 @@
   "cost_model": {
     "sg_ms_per_pair": 67.7,
     "gate_ms_per_query": 1.7,
-    "note": "verification latency is k x SG_MS_PER_PAIR plus the front end; the SuperGlue figure is measured, the gate figure is the amortised patch-verifier cost"
+    "note": "verification latency is k x the per-pair figure plus the front end; the SuperGlue figure is measured, the gate figure is the amortised patch-verifier cost"
   }
 }

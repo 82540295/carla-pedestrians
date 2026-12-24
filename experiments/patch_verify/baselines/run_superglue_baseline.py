@@ -67,11 +67,11 @@ def read_pairs(path: str):
     qi, cj, dist, cos, lab = [], [], [], [], []
     with open(path, newline="") as fh:
         for row in csv.DictReader(fh):
-            qi.append(int(row["qi"]))
-            cj.append(int(row["cj"]))
+            qi.append(int(float(row["qi"])))
+            cj.append(int(float(row["cj"])))
             dist.append(float(row["dist_m"]))
             cos.append(float(row["cos"]))
-            lab.append(int(row["label"]))
+            lab.append(int(float(row["label"])))
     return (
         np.asarray(qi, dtype=np.int64),
         np.asarray(cj, dtype=np.int64),
@@ -207,6 +207,8 @@ def main(argv=None):
     ap.add_argument("--stride", type=int, default=5)
     ap.add_argument("--seqs", default=",".join(SEQ_ORDER))
     ap.add_argument("--limit", type=int, default=0, help="per-sequence cap, for smoke tests")
+    ap.add_argument("--frames-subdir", default="",
+                    help="appended to <frames-root>/<seq>/, e.g. image_0")
     ap.add_argument("--json", default=os.path.join(HERE, "results_superglue.json"))
     ap.add_argument("--md", default=os.path.join(HERE, "SUPERGLUE.md"))
     args = ap.parse_args(argv)
@@ -237,8 +239,9 @@ def main(argv=None):
     raw = {}
 
     for seq in seqs:
-        pairs_csv = os.path.join(args.pairs_dir, f"{SHORT[seq]}.csv")
-        seq_dir = os.path.join(args.frames_root, seq)
+        tag = SHORT.get(seq, seq)
+        pairs_csv = os.path.join(args.pairs_dir, f"{tag}.csv")
+        seq_dir = os.path.join(args.frames_root, seq, args.frames_subdir)
         if not (os.path.exists(pairs_csv) and os.path.isdir(seq_dir)):
             print(f"  skip {seq}: missing pairs or frames", flush=True)
             continue
@@ -275,7 +278,7 @@ def main(argv=None):
         # where it stopped instead of restarting the sequence.
         parts_dir = os.path.join(os.path.dirname(args.json), "parts")
         os.makedirs(parts_dir, exist_ok=True)
-        part_p = os.path.join(parts_dir, f"{SHORT[seq]}.npz")
+        part_p = os.path.join(parts_dir, f"{tag}.npz")
         start_k = 0
         if os.path.exists(part_p):
             try:
@@ -365,10 +368,10 @@ def main(argv=None):
         for key, field in (("inliers", "f1_threshold_inliers"),
                            ("inlier_ratio", "f1_threshold_ratio")):
             thr = blk[field]
-            row = {"calibrated_on": SHORT[src], "score": key, "threshold": thr,
+            row = {"calibrated_on": SHORT.get(src, src), "score": key, "threshold": thr,
                    "applied": {}}
             for dst, d in raw.items():
-                row["applied"][SHORT[dst]] = operating_point(d[key], d["labels"], thr)
+                row["applied"][SHORT.get(dst, dst)] = operating_point(d[key], d["labels"], thr)
             transfer.append(row)
     out["threshold_transfer"] = transfer
     if latencies:
