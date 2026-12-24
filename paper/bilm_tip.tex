@@ -177,7 +177,9 @@ Modern place recognition is dominated by learned global descriptors: NetVLAD
 EigenPlaces \cite{eigenplaces2023}, and, recently, training-free
 foundation-model descriptors such as AnyLoc built on DINOv2
 \cite{oquab2024dinov2,anyloc2024,schubert2024vpr}. Loop-closure verification is usually a
-separate geometric check (ORB inlier ratio, RANSAC). Our verifier sits between
+separate geometric check (ORB inlier ratio, RANSAC), and learned matchers that
+replace that check are themselves an active line in this journal, e.g. sparse
+attention over matchable keypoints \cite{Li2025}. Our verifier sits between
 the two: a patch-level agreement statistic computed from the same frozen tokens
 as the global descriptor. Place recognition has also been posed in this journal
 as a representation-learning problem for long-term dynamic scenes
