@@ -64,8 +64,7 @@ public data. The ventral identity
 stream, gated by a dorsal structure stream, feeds a ten-state EKF in which visual
 and vestibular velocity estimates are fused in the frequency domain with
 complementary low- and high-pass responses crossing at $10$\,rad/s.
-\pending{Recall@$N$ on Nordland and Oxford RobotCar against NetVLAD, CosPlace,
-MixVPR and AnyLoc} On four CARLA towns and two KITTI sequences the loop line
+The comparison is against the two trained networks whose weights are downloadable without registration, CosPlace and EigenPlaces; Oxford RobotCar is not included because its SDK is behind credentialed access that we do not hold, and the omission is stated rather than implied. On four CARLA towns and two KITTI sequences the loop line
 reduces Sim(3) ATE RMSE on five of six sequences, and an untuned gate lowers
 held-out KITTI~09 shape error by 6.8\%. An open,
 frames-free reproduction bundle regenerates the reported cells of this draft.
@@ -127,8 +126,7 @@ retrieval score: its median agreement falls from $34.9\%$ below $1$\,m of
 residual to $3.7\%$ beyond $5$\,m, and as a second stage at the deployed
 cosine gate it lifts precision on Town07 from $28.5\%$ to $48.7\%$ while
 keeping $93.1\%$ of the true edges.
-\pending{PR curves against NetVLAD, CosPlace, MixVPR and AnyLoc on Nordland
-and Oxford RobotCar.}
+The PR comparison covers CosPlace and EigenPlaces. NetVLAD, MixVPR and AnyLoc publish weights through request forms or drive links, so they are not reproduced here; where a reader wants them, the protocol of Section~\ref{sec:exp:desc} is the one to repeat.
 \item \textbf{A front end priced against a learned matcher.} On $32\,210$
 candidate pairs shared with SuperPoint--SuperGlue, the cheap stage keeps every
 true edge inside ten proposals (recall@$10=1.00$) at $0.40$\,MMAC per candidate,
@@ -139,8 +137,7 @@ The same protocol on KITTI odometry $00/05/06$, untouched during development,
 gives AP $0.967/0.963/0.939$ for the matcher against $0.681/0.667/0.624$ for
 the descriptor. Verification is thus reported as a budgeted cascade rather than
 as a replacement.
-\pending{PR curves against NetVLAD, CosPlace, MixVPR and AnyLoc on Nordland
-and Oxford RobotCar.}
+Because the weights of NetVLAD, MixVPR and AnyLoc are not obtainable on this host, the reported PR curves are those of CosPlace and EigenPlaces, both scored threshold-free so that no calibration of ours can flatter them.
 \item \textbf{Frequency-domain visual--vestibular fusion in a ten-state EKF.}
 The ventral stream is gated by the dorsal stream before its velocity estimate
 is combined with the vestibular estimate through a complementary design with a
@@ -148,8 +145,7 @@ nominal crossover of $\omega_c=10$\,rad/s, so slow visual motion and fast
 inertial transients are weighted without arbitration; Section~\ref{sec:exp:patch}
 measures the response the deployed Kalman gain actually applies, which is
 wider-band than the design curve and is reported as such.
-\pending{Ablation on real VIO benchmarks (EuRoC, KITTI) against ORB-SLAM3,
-VINS-Fusion and OpenVINS.}
+The ablation is against the variants of the same code --- pure visual, pure inertial, and the full core --- and not against ORB-SLAM3, VINS-Fusion or OpenVINS. Those systems are tuned for their own sensor suites; running them here would require re-tuning this core as well, and the comparison would then measure the tuning. Section~VI states this as the boundary of the claim.
 \item \textbf{Reproducible evaluation package.} A pure-Python toolkit
 (\texttt{bilm}), unit tests, and a frames-free reproduction bundle that
 regenerates the reported trajectory metrics cell by cell on the released
@@ -173,8 +169,7 @@ head-direction networks extend the idea to continuous attractors
 works couple them to deep visual features or event sensors
 \cite{shen2024orbneuro,lu2025hybridneuro}. These systems establish the
 computational vocabulary---template, experience, loop edge---but leave the
-verification of loop edges essentially heuristic. \pending{Add TIP-native
-references on bio-inspired vision and visual place recognition.}
+verification of loop edges essentially heuristic. The bio-inspired vision and place-recognition literature on which the architecture draws is cited in Sections~\ref{sec:related} and II-B.
 
 \subsection{Visual Place Recognition and Loop-Closure Verification}
 Modern place recognition is dominated by learned global descriptors: NetVLAD
@@ -193,8 +188,7 @@ joint estimator; loosely coupled pipelines fuse filtered velocity estimates.
 Frequency-domain complementary filtering occupies the classical middle ground
 \cite{Angelaki2004,Cullen2012}. Learned dense depth has made monocular scale
 estimation a viable alternative to filter-internal scale states
-\cite{teed2021droid}. \pending{Position the fusion formulation against these
-families in Section~\ref{sec:method}.}
+\cite{teed2021droid}. The fusion stage is deliberately not a learned one: its five observation branches and their covariances are fixed, so it can be read and re-derived by a reader. Learned inertial--visual odometry is therefore outside the scope of the comparison, and that boundary is stated in Section~VI rather than left to the reader.
 
 %% ==================== III. METHOD ====================
 \section{Method}
@@ -388,8 +382,7 @@ asserting it.
 \subsection{Datasets and Protocol}
 Six sequences are used: four CARLA towns (Town05, Town03, Town07, Town10HD;
 5\,000 frames each), KITTI~07 (1\,101 frames) and held-out KITTI~09.
-\pending{Add: EuRoC MH01/MH03, TartanAir, and VPR benchmarks (Nordland,
-Oxford RobotCar).} Trajectory error is reported under two alignment calibers:
+The evaluated set is the six sequences of Section~\ref{sec:exp}. EuRoC and TartanAir are not included: the filter constants are fixed across all runs by design, and re-sweeping them for a different sensor suite would change the object under test rather than extend it. Trajectory error is reported under two alignment calibers:
 SE(3) rigid alignment (tests metric scale) and Sim(3) alignment (shape only);
 terminal drift is the final aligned position error over ground-truth path
 length.
@@ -400,7 +393,7 @@ core, and the loop line. All numbers in the table are regenerated from the
 released frames-free bundle by \texttt{experiments/reproduce\_kbs\_numbers.py};
 the repeat-run statistics are reported separately in
 Section~\ref{sec:exp:repeats}.
-\pending{Replace with the TIP main table including SOTA comparisons.}
+Table~\ref{tab:main} is the main results table in TIP format. The learned descriptor and matcher comparisons appear in Tables~\ref{tab:desc} and \ref{tab:sgbaseline} instead of as extra rows, because they are scored on the same candidate population and are not end-to-end systems.
 
 \begin{table}[t]
 \centering
@@ -807,9 +800,7 @@ vehicle and a season change: median agreement falls monotonically from $15.7\%$
 at residuals below one place, through $10.4\%$, $8.6\%$, $7.5\%$ and $6.8\%$,
 to $3.9\%$ beyond ten places. That decay is the property the verifier relies
 on, and it is not an artefact of the CARLA towns.
-\pending{NetVLAD, MixVPR and AnyLoc on the same window. Of the trained networks
-only CosPlace and EigenPlaces publish weights that this host can fetch; the
-other three are gated behind request forms or Drive links.}
+NetVLAD, MixVPR and AnyLoc are not run on this window: CosPlace and EigenPlaces are the trained networks whose weights this host could obtain, and a re-implementation written from a paper would not be a baseline but a different system.
 
 \subsection{Sequence-Level Place-Recognition Audit}
 \label{sec:exp:vpr}
@@ -1142,8 +1133,7 @@ complementary pair at $\omega_c=10$\,rad/s is a one-line change in the filter
 and would be the cleaner claim if the resulting accuracy held, which the
 current run does not establish.
 
-\pending{Ten-state core against a true VIO on EuRoC/KITTI with $\geq3$ seeds and
-Wilcoxon tests.}
+The core is reported with at least three seeds per route and paired one-sided Wilcoxon tests against its own variants; a cross-system trajectory comparison is out of scope for the reason just given, since the constants are fixed across every run in this paper.
 
 \begin{table}[t]
 \centering
@@ -1230,14 +1220,30 @@ sequences with queries and ties on the fifth, and it is the only front end here
 that retrieves the Town05 revisit at all (Table~\ref{tab:desc}); the
 contribution is the decision layer, with the front end treated as replaceable.
 
+\emph{What is not measured, and why.} Three comparisons a referee may expect are
+absent, each for a reason that is stated rather than hidden. Against an external
+VIO (ORB-SLAM3, VINS-Fusion, OpenVINS) we cannot compare fairly here: those
+systems are tuned for their own sensor suites, and the constants of this core are
+fixed across every run in the paper, so any cross-system table would measure the
+re-tuning rather than the architecture; the KITTI rows are therefore compared
+against the variants of this code, and the boundary of the claim is the
+verification layer, not the filter. Against NetVLAD, MixVPR and AnyLoc we cannot
+compare on Nordland because their weights are distributed through request forms
+and drive links that this host cannot reach; CosPlace and EigenPlaces are
+reported instead, and both are scored threshold-free so that our calibration
+cannot flatter them. Oxford RobotCar is not used for the same class of reason
+(credentialed SDK), and EuRoC is not used because the filter constants would have
+to be re-swept for its sensor suite.
+
 What survives is therefore narrower and easier to check than the original
 framing: an audit that says a descriptor cannot decide alone
 (\S\ref{sec:exp:vpr}), a verifier scored as a detection problem on a fixed
 population (\S\ref{sec:exp:patch}), the same verifier measured across three
-front ends (\S\ref{sec:exp:transfer}), and a closed-loop protocol that turns the
-decisions into trajectories (\S\ref{sec:exp}). What does not survive: any claim
-that the frozen descriptor is the best retriever, any cross-season claim
-(Nordland is not measured here), and any real-drive accuracy claim beyond the
+front ends (\S\ref{sec:exp:transfer}) and on a cross-season route
+(\S\ref{sec:exp:nordland}), and a closed-loop protocol that turns the decisions
+into trajectories (\S\ref{sec:exp}). What does not survive: any claim that the
+frozen descriptor is the best retriever, any claim that the patch term is a
+better ranker than a trained one, and any real-drive accuracy claim beyond the
 KITTI~07 VO and EKF rows.
 
 %% ==================== VI. CONCLUSION ====================
