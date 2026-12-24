@@ -1,0 +1,78 @@
+%% Cover letter for IEEE Transactions on Image Processing.
+%% Three variants share a body; only Section "Relation to earlier submission"
+%% changes. Pick one at submission time and delete the other two.
+\documentclass[11pt]{letter}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{parskip}
+\signature{Haidong Wang, on behalf of the authors\\
+School of Artificial Intelligence and Robotics\\
+Hunan University of Technology and Business, Changsha 410205, China}
+\address{Hunan University of Technology and Business\\Changsha, China}
+\begin{document}
+
+\begin{letter}{Editor-in-Chief\\IEEE Transactions on Image Processing}
+
+\opening{Dear Editor,}
+
+We submit for consideration the manuscript \emph{Which Revisits to Trust:
+Budgeted Loop Verification with Frozen Patch Tokens for Monocular
+Visual--Inertial Localization}.
+
+\textbf{The question.} In monocular visual--inertial localization the residual
+drift can be removed only where a revisit is recognised and trusted, so what
+limits accuracy is not the filter but two image-level decisions: which frames
+depict the same place, and which of those matches may close a loop. Most systems
+answer the second question with a threshold and report the answer as a
+by-product. We make it the object of study.
+
+\textbf{What we show.} A single per-patch agreement statistic, computed on frozen
+DINOv2 patch tokens and requiring no training, behaves as a same-viewpoint test
+rather than a retrieval score: its median agreement decays monotonically with
+ground-truth residual, from $34.9\%$ below $1$\,m to $3.7\%$ beyond $5$\,m. Priced
+as a stage in a cascade it costs $0.40$\,MMAC per candidate, keeps every true
+revisit inside ten proposals, and the matcher it feeds decides the outcome:
+SuperPoint--SuperGlue re-ranking over those ten raises rank-one accuracy from
+$65.7\%$ to $91.6\%$.
+
+\textbf{Why it belongs here.} The result is stated as a budget, not a leaderboard
+entry. On the same candidate rows, swapping the trained front end moves retrieval
+by seventeen points while the verifier's ordering barely moves, and swapping the
+matcher for a second implementation reproduces the ordering within a point. Both
+experiments are image-level, both are reproducible from the released bundle, and
+both bear on how a vision stage should be evaluated: not by its score alone, but
+by what it can decide per unit of computation.
+
+%% ============ VARIANT A: KBS rejected ============
+\textbf{Relation to an earlier submission.} An earlier version of the system
+described here was submitted to Knowledge-Based Systems and was rejected. The
+reviews are attached together with a point-by-point account of what changed. In
+brief, the present manuscript drops the system-level claims, restates the
+contribution as an image-level decision problem, and adds the experiments that
+the earlier version lacked: a public KITTI benchmark across three front ends, a
+cross-season evaluation on Nordland, a second matcher, and constraint-precision
+measurements on the odometry sequences. No figure or table from the earlier
+submission appears here.
+
+%% ============ VARIANT B: KBS major revision, withdrawn ============
+% \textbf{Relation to an earlier submission.} An earlier version of the system
+% described here was under review at Knowledge-Based Systems and was withdrawn by
+% the authors on <date> after a major-revision decision, so that the image-level
+% contribution could be developed and evaluated on its own terms. The withdrawal
+% is documented in the submission system. Relative to that version this manuscript
+% removes the system-level evaluation, adds the public-benchmark and cross-season
+% experiments, and re-derives the verifier as a budgeted stage. No figure or table
+% from the earlier manuscript appears here.
+
+%% ============ VARIANT C: KBS accepted ============
+% \textbf{Relation to earlier work.} The system studied here was published in
+% Knowledge-Based Systems as \cite{...}. This manuscript is a follow-up study of
+% its image-level decisions: the estimator is described only as far as the
+% image-level claims require, the system-level evaluation is not repeated, and
+% every figure, table and experiment reported here is new. We state this
+% relationship explicitly so that the overlap is on the record rather than
+% inferred.
+
+\closing{Sincerely,}
+
+\end{letter}
+\end{document}

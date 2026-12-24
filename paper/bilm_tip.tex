@@ -407,7 +407,7 @@ Table~\ref{tab:main} is the main results table in TIP format. The learned descri
 \begin{table}[t]
 \centering
 \caption{Sim(3) ATE RMSE (m) on the six sequences (verified from the released
-bundle; single runs).}
+bundle; single runs). These are the only numbers in the paper produced by the full visual--inertial estimator; every other table scores an image-level decision.}
 \label{tab:main}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrr@{}}
@@ -664,7 +664,7 @@ rather than at design time.
 
 \begin{table}[t]
 \centering
-\caption{KITTI odometry, the verifier scored on the shortlist of three
+\caption{KITTI odometry, image-only: the verifier scored on the shortlist of three
 different front ends. Retrieval improves with training, but the average
 precision of the patch term barely moves, while the ordering quality of each
 front end's own cosine varies by up to a quarter. Numbers are
@@ -725,7 +725,7 @@ identified in Section~\ref{sec:exp:sg} rather than a service.
 
 \begin{table}[t]
 \centering
-\caption{Same candidates, same detector, second matcher. Average precision of
+\caption{Same candidates, same detector, second matcher, image-only. Average precision of
 the verifier on the CosPlace shortlist of the three odometry sequences. Both
 matchers are scored the same way (RANSAC inliers at $1$\,px), so the column
 difference is the matcher and nothing else.}
