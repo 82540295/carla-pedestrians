@@ -126,6 +126,10 @@ from visual_odometry_opencv import VisualOdometry, ScaleEstimator  # noqa: E402
 DEFAULT_TARGET_MAP = "Town05"
 TARGET_MAP = DEFAULT_TARGET_MAP
 MAX_SAVE_IMG = 5000
+# 落盘图像分辨率（--img-size 可覆盖）。VO 始终在相机原始 640x480 上计算，
+# 落盘分辨率只影响存档画质，不改变 VO/EKF 结果。
+SAVE_IMG_W = 160
+SAVE_IMG_H = 120
 OUTPUT_DIR = os.path.join(current_dir, '..', 'data', f'{TARGET_MAP}Data_IMU_Fusion')
 
 # IMU-视觉融合参数
@@ -2164,8 +2168,12 @@ class EKF_VIO:
 # ═════════════════════════════════════════════════════════════
 
 def save_image_simple(img_array, output_dir, idx,
-                      target_width=160, target_height=120):
-    """缩放并保存图像"""
+                      target_width=None, target_height=None):
+    """缩放并保存图像（默认用 SAVE_IMG_W x SAVE_IMG_H）"""
+    if target_width is None:
+        target_width = SAVE_IMG_W
+    if target_height is None:
+        target_height = SAVE_IMG_H
     try:
         resized = cv2.resize(img_array, (target_width, target_height),
                              interpolation=cv2.INTER_LANCZOS4)
@@ -3589,6 +3597,9 @@ if __name__ == "__main__":
                               '批量监督器用于输出到独立目录，避免动论文旧数据）')
     _parser.add_argument('--traffic-vehicles', type=int, default=0,
                          help='背景车辆数 (0 = 空城, 与旧数据同口径)')
+    _parser.add_argument('--img-size', type=str, default=None, metavar='WxH',
+                         help='落盘图像分辨率（默认 160x120，例如 640x480）。'
+                              'VO 仍在相机原始 640x480 上计算，仅影响存档画质')
     _parser.add_argument('--pedestrians', type=int, default=0,
                          help='背景行人数 (0 = 空城, 与旧数据同口径)')
     _args = _parser.parse_args()
@@ -3623,5 +3634,14 @@ if __name__ == "__main__":
         if _args.max_frames <= 0:
             _parser.error('--max-frames 必须为正整数')
         MAX_SAVE_IMG = _args.max_frames
+    if _args.img_size:
+        try:
+            _w, _h = (int(v) for v in _args.img_size.lower().split('x'))
+        except Exception:
+            _parser.error('--img-size 需为 WxH 形式，例如 640x480')
+        if _w <= 0 or _h <= 0:
+            _parser.error('--img-size 宽高必须为正整数')
+        SAVE_IMG_W, SAVE_IMG_H = _w, _h
+        print(f"[INFO] 落盘图像分辨率: {SAVE_IMG_W}x{SAVE_IMG_H}")
 
     main(headless=_args.headless, host=_args.host, port=_args.port)

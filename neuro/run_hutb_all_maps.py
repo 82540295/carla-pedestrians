@@ -180,6 +180,9 @@ def build_parser():
                    help="只打印仿真器返回的地图列表并退出")
     p.add_argument("--traffic-vehicles", type=int, default=0, help="背景车辆数")
     p.add_argument("--pedestrians", type=int, default=0, help="背景行人数")
+    p.add_argument("--img-size", default=None, metavar="WxH",
+                   help="落盘图像分辨率，如 640x480；默认沿用采集器的 160x120。"
+                        "VO 仍在相机原始分辨率上计算，不影响融合结果")
     return p
 
 
@@ -777,6 +780,8 @@ def main():
                 "--traffic-vehicles", str(args.traffic_vehicles),
                 "--pedestrians", str(args.pedestrians),
             ]
+            if args.img_size:
+                cmd += ["--img-size", args.img_size]
             print(f"[RUN] 采集命令: {' '.join(cmd)}")
             t0 = time.time()
             rc = None
