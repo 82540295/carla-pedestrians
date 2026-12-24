@@ -470,6 +470,35 @@ one line of configuration, and the reported trajectory and sequence-level
 numbers are a floor for a system that spends $10$\,ms of GPU time per query
 rather than $68$\,s.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{cascade_curve.pdf}
+\caption{Rank-one accuracy of the full retrieval decision against the number of
+proposals the verifier is allowed to inspect, pooled over the three sequences
+with true edges ($143$ queries that have a positive in the shortlist). At one
+proposal every method is the cosine top-1 by construction; the verifier's value
+appears as the budget grows. SuperGlue re-ranking reaches $91.6\%$ at ten
+proposals ($0.68$\,s per query), plain cosine stays at $65.7\%$, and patch
+agreement falls below the top-1 it started from because it reorders by
+viewpoint agreement rather than by identity. The dashed line is the best any
+verifier could do with the same proposals.}
+\label{fig:cascade}
+\end{figure}
+
+\figref{fig:cascade} turns the same scores into the quantity a robot actually
+experiences. At one proposal the query is whatever cosine ranked first, so
+every method sits at $65.7\%$; as the verifier is allowed to inspect more of
+the shortlist, the curves separate. SuperGlue reaches $91.6\%$ rank-one
+accuracy at ten proposals, which costs $0.68$\,s per query; the same matcher
+over a $1\,000$-frame gallery would cost $68$\,s, so the front end is what makes
+the accuracy affordable rather than what produces it. Patch agreement instead
+falls to $64.3\%$: it is a same-viewpoint test, and inside a shortlist that
+already contains the right place it reorders by how well the two views align,
+which is not the same question as which pair is the revisit. This is the
+quantitative form of the limitation in Section~\ref{sec:exp:sg}, and it is why
+the architecture here puts the cheap stage first and leaves the last decision
+to a verifier that can be swapped.
+
 \subsection{Public Benchmark: KITTI Odometry}
 \label{sec:exp:kitti}
 

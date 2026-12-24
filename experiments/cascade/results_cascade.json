@@ -1,0 +1,178 @@
+{
+  "per_sequence": {
+    "Town05": {
+      "1": {
+        "cos2sg": 0.2727,
+        "cos2patch": 0.2727,
+        "cos_only": 0.2727,
+        "patch_only": 0.2727,
+        "sg_only": 0.2727,
+        "oracle": 0.2727
+      },
+      "2": {
+        "cos2sg": 0.3636,
+        "cos2patch": 0.2727,
+        "cos_only": 0.2727,
+        "patch_only": 0.2727,
+        "sg_only": 0.3636,
+        "oracle": 0.3636
+      },
+      "3": {
+        "cos2sg": 0.4773,
+        "cos2patch": 0.2045,
+        "cos_only": 0.2727,
+        "patch_only": 0.2045,
+        "sg_only": 0.4773,
+        "oracle": 0.5
+      },
+      "5": {
+        "cos2sg": 0.6591,
+        "cos2patch": 0.1591,
+        "cos_only": 0.2727,
+        "patch_only": 0.1591,
+        "sg_only": 0.6591,
+        "oracle": 0.6818
+      },
+      "10": {
+        "cos2sg": 0.9773,
+        "cos2patch": 0.1818,
+        "cos_only": 0.2727,
+        "patch_only": 0.1818,
+        "sg_only": 0.9773,
+        "oracle": 1.0
+      }
+    },
+    "Town07": {
+      "1": {
+        "cos2sg": 0.8947,
+        "cos2patch": 0.8947,
+        "cos_only": 0.8947,
+        "patch_only": 0.8947,
+        "sg_only": 0.8947,
+        "oracle": 0.8947
+      },
+      "2": {
+        "cos2sg": 0.8947,
+        "cos2patch": 0.9079,
+        "cos_only": 0.8947,
+        "patch_only": 0.9079,
+        "sg_only": 0.8947,
+        "oracle": 0.9079
+      },
+      "3": {
+        "cos2sg": 0.8947,
+        "cos2patch": 0.8947,
+        "cos_only": 0.8947,
+        "patch_only": 0.8947,
+        "sg_only": 0.8947,
+        "oracle": 0.9079
+      },
+      "5": {
+        "cos2sg": 0.8816,
+        "cos2patch": 0.8947,
+        "cos_only": 0.8947,
+        "patch_only": 0.8947,
+        "sg_only": 0.8816,
+        "oracle": 0.9079
+      },
+      "10": {
+        "cos2sg": 0.9079,
+        "cos2patch": 0.8947,
+        "cos_only": 0.8947,
+        "patch_only": 0.8947,
+        "sg_only": 0.9079,
+        "oracle": 1.0
+      }
+    },
+    "KITTI07": {
+      "1": {
+        "cos2sg": 0.6087,
+        "cos2patch": 0.6087,
+        "cos_only": 0.6087,
+        "patch_only": 0.6087,
+        "sg_only": 0.6087,
+        "oracle": 0.6087
+      },
+      "2": {
+        "cos2sg": 0.7391,
+        "cos2patch": 0.7391,
+        "cos_only": 0.6087,
+        "patch_only": 0.7391,
+        "sg_only": 0.7391,
+        "oracle": 0.7391
+      },
+      "3": {
+        "cos2sg": 0.7391,
+        "cos2patch": 0.7391,
+        "cos_only": 0.6087,
+        "patch_only": 0.7391,
+        "sg_only": 0.7391,
+        "oracle": 0.7826
+      },
+      "5": {
+        "cos2sg": 0.7391,
+        "cos2patch": 0.6957,
+        "cos_only": 0.6087,
+        "patch_only": 0.6957,
+        "sg_only": 0.7391,
+        "oracle": 0.8696
+      },
+      "10": {
+        "cos2sg": 0.8261,
+        "cos2patch": 0.6957,
+        "cos_only": 0.6087,
+        "patch_only": 0.6957,
+        "sg_only": 0.8261,
+        "oracle": 1.0
+      }
+    }
+  },
+  "pooled": {
+    "1": {
+      "cos2sg": 0.6573,
+      "cos2patch": 0.6573,
+      "cos_only": 0.6573,
+      "patch_only": 0.6573,
+      "sg_only": 0.6573,
+      "oracle": 0.6573
+    },
+    "2": {
+      "cos2sg": 0.7063,
+      "cos2patch": 0.6853,
+      "cos_only": 0.6573,
+      "patch_only": 0.6853,
+      "sg_only": 0.7063,
+      "oracle": 0.7133
+    },
+    "3": {
+      "cos2sg": 0.7413,
+      "cos2patch": 0.6573,
+      "cos_only": 0.6573,
+      "patch_only": 0.6573,
+      "sg_only": 0.7413,
+      "oracle": 0.7622
+    },
+    "5": {
+      "cos2sg": 0.7902,
+      "cos2patch": 0.6364,
+      "cos_only": 0.6573,
+      "patch_only": 0.6364,
+      "sg_only": 0.7902,
+      "oracle": 0.8322
+    },
+    "10": {
+      "cos2sg": 0.9161,
+      "cos2patch": 0.6434,
+      "cos_only": 0.6573,
+      "patch_only": 0.6434,
+      "sg_only": 0.9161,
+      "oracle": 1.0
+    }
+  },
+  "n_queries_pooled": 143,
+  "cost_model": {
+    "sg_ms_per_pair": 67.7,
+    "gate_ms_per_query": 1.7,
+    "note": "verification latency is k x SG_MS_PER_PAIR plus the front end; the SuperGlue figure is measured, the gate figure is the amortised patch-verifier cost"
+  }
+}
