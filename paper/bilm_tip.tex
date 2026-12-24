@@ -243,10 +243,28 @@ $\mathbf{x}_t=[\mathbf{F}^{\mathrm{grad}}_t;\mathbf{F}^{\mathrm{ventral}}_t]$,
 and $(i_0,f_0,o_0)=(0.55,0.60,0.92)$. This is a first-order IIR filter with pole
 $f_0$ --- the degenerate member of the LSTM family in which no gate and no input
 matrix is learned --- so the stage carries no weights, needs no backpropagation
-and runs at 39--76\,FPS on one CPU core. The ventral template is refreshed on a
-displacement of $d_{\mathrm{thresh}}=0.5$\,m, with $\tau_{vt}=0.08$ as the time
-constant of the template gate; both constants are stored in the implementation
-and were fixed before any evaluation.
+and runs at 39--76\,FPS on one CPU core. Two constants govern when the map grows,
+and neither of them is a time constant. A new experience node is created if the
+current frame is either unfamiliar or far enough from every existing node:
+\begin{equation}
+d_{\cos}(\phi_t,\phi_j)>\tau_{VT}\ \ \forall j\in\mathcal{E}
+\quad\text{or}\quad
+\bigl\|(\hat x_t,\hat y_t,\hat z_t)-(x_j,y_j,z_j)\bigr\|>d_{\mathrm{thresh}}
+\label{eq:node_insert}
+\end{equation}
+with $\tau_{VT}=0.08$ and $d_{\mathrm{thresh}}=0.5$\,m. Here $VT$ abbreviates
+\emph{visual template}, not vestibular, and $\phi$ is the $192$-dimensional
+appearance descriptor; the threshold is therefore a statement about appearance
+granularity, not about motion. Since $d_{\cos}>0.08$ means cosine similarity
+below $0.92$, a node is opened whenever no existing node looks more than $92\%$
+like the current frame --- a new street, a turn into a new block, a marked change
+of lighting or viewpoint. The second clause is the opposite guard: even when the
+view is unchanged, as in slow translation or over repetitive texture, a new node
+is opened once the estimated position is more than $0.5$\,m from its nearest
+neighbour. At $12$\,km/h and $20$\,Hz that is roughly one node every three
+frames on a straight road, so the map is dense in the sense that matters for
+local geometry while a stationary camera adds nothing. Both constants are stored
+in the implementation and were fixed before any evaluation.
 
 \subsection{Frequency-Domain Visual--Vestibular Fusion}
 \label{sec:method:fusion}
