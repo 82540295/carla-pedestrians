@@ -13,6 +13,11 @@ Design, and why it is honest:
     verifier. The verifier decides WHICH pairs become constraints; it does not
     supply the constraint. So what is measured is whether the accepted set is
     sufficient, not whether PnP is accurate.
+STATUS (2nd pass): with a sparse trust-region solve and Sim(2)-aligned ATE the
+answer is still flat (-0.3 %), so the loop edges are not moving the solution at
+all. Two independent instruments now agree, which points at the edge convention
+rather than the solver. Constraint precision is still final; ATE is not.
+
 STATUS: the constraint-precision column is final. The ATE column is NOT: the
 optimiser returns the odometry whenever the first LM step raises the cost, which
 it does on all three sequences, so the printed ATE is reproduced to 0.1 m and
@@ -90,25 +95,43 @@ def drifting_odometry_random(gt, sigma_scale, sigma_yaw, yaw_bias, seed):
     return out
 
 
-def optimise(init: np.ndarray, edges, iters: int = 15):
-    """Gauss-Newton on 2-D poses. Pose 0 is held by a strong prior, not by
-    dropping rows, so the assembly stays uniform."""
-    n = len(init)
-    x = init.copy()
-    prior = 1e8
-    for _ in range(iters):
-        H = sp.lil_matrix((n * 3, n * 3))
-        g = np.zeros(n * 3)
-        for i, j, m, w in edges:
-            th = x[i, 2]
-            c, s = math.cos(th), math.sin(th)
-            dx, dy = x[j, 0] - x[i, 0], x[j, 1] - x[i, 1]
-            RT = np.array([[c, s], [-s, c]])
-            D = np.array([[-s, c], [-c, -s]])          # d(R^T)/d theta
-            et = RT @ np.array([dx, dy]) - m[:2]
-            eth = np.array([wrap(x[j, 2] - th - m[2])])
-            r = np.concatenate([et, eth]) * w
+def optimise(init: np.ndarray, edges, iters: int | None = None):
+    """Sparse trust-region least squares (scipy), pose 0 held fixed.
 
+    The hand-written Gauss-Newton this replaced lowered the cost on the small
+    sanity graph but rejected every step on the KITTI graphs, silently returning
+    the odometry. scipy's trf with an analytic sparse Jacobian does the damping
+    properly, and it is one dependency we already have.
+    """
+    from scipy.optimize import least_squares
+
+    n = len(init)
+
+    def unpack(v):
+        X = np.empty((n, 3))
+        X[0] = init[0]
+        X[1:] = v.reshape(n - 1, 3)
+        return X
+
+    def fun(v):
+        X = unpack(v)
+        out = []
+        for i, j, m, w in edges:
+            e = rel2d(X, i, j) - m
+            e[2] = wrap(e[2])
+            out.append(e * w)
+        return np.concatenate(out)
+
+    def jac(v):
+        X = unpack(v)
+        rows, cols, vals = [], [], []
+        r = 0
+        for i, j, m, w in edges:
+            th = X[i, 2]
+            c, s = math.cos(th), math.sin(th)
+            dx, dy = X[j, 0] - X[i, 0], X[j, 1] - X[i, 1]
+            RT = np.array([[c, s], [-s, c]])
+            D = np.array([[-s, c], [-c, -s]])
             Ji = np.zeros((3, 3))
             Jj = np.zeros((3, 3))
             Ji[:2, :2] = -RT
@@ -118,53 +141,21 @@ def optimise(init: np.ndarray, edges, iters: int = 15):
             Jj[2, 2] = 1.0
             Ji *= w
             Jj *= w
+            for Jb, idx in ((Ji, i), (Jj, j)):
+                if idx == 0:          # pose 0 is not a variable
+                    continue
+                for a in range(3):
+                    for b in range(3):
+                        if Jb[a, b] != 0.0:
+                            rows.append(r + a)
+                            cols.append(3 * (idx - 1) + b)
+                            vals.append(Jb[a, b])
+            r += 3
+        return sp.csr_matrix((vals, (rows, cols)), shape=(r, 3 * (n - 1)))
 
-            H[3 * i:3 * i + 3, 3 * i:3 * i + 3] += Ji.T @ Ji
-            H[3 * j:3 * j + 3, 3 * j:3 * j + 3] += Jj.T @ Jj
-            H[3 * i:3 * i + 3, 3 * j:3 * j + 3] += Ji.T @ Jj
-            H[3 * j:3 * j + 3, 3 * i:3 * i + 3] += Jj.T @ Ji
-            g[3 * i:3 * i + 3] += Ji.T @ r
-            g[3 * j:3 * j + 3] += Jj.T @ r
-
-        Jp = np.eye(3) * prior
-        rp = (x[0] - init[0]) * prior
-        H[0:3, 0:3] += Jp.T @ Jp
-        g[0:3] += Jp.T @ rp
-
-        # Levenberg-Marquardt with backtracking: plain Gauss-Newton overshoots
-        # as soon as a loop edge disagrees with a long odometry chain.
-        Hc = H.tocsr()
-        cost = _cost(edges, x, prior, init[0])
-        lam = 1e-3
-        step = None
-        for _ in range(12):
-            try:
-                cand = sp.linalg.spsolve(Hc + sp.eye(n * 3, format="csr") * lam, -g)
-            except Exception:
-                lam *= 10
-                continue
-            trial = x + cand.reshape(n, 3)
-            trial[:, 2] = wrap(trial[:, 2])
-            c_try = _cost(edges, trial, prior, init[0])
-            if c_try <= cost:
-                step = cand
-                x = trial
-                cost = c_try
-                break
-            lam *= 10
-        if step is None or np.linalg.norm(step) < 1e-7:
-            break
-    return x
-
-
-def _cost(edges, x, prior, x0):
-    tot = 0.0
-    for i, j, m, w in edges:
-        r = rel2d(x, i, j) - m
-        r[2] = wrap(r[2])
-        tot += w * w * float(r @ r)
-    tot += prior * prior * float(np.sum((x[0] - x0) ** 2))
-    return tot
+    sol = least_squares(fun, init[1:].ravel().copy(), jac=jac, method="trf",
+                        xtol=1e-12, ftol=1e-12, gtol=1e-12, max_nfev=200)
+    return unpack(sol.x)
 
 
 def main():
@@ -213,8 +204,18 @@ def main():
         fixed = optimise(odom, edges)
 
         def ate(p):
-            err = p - gt
-            return float(np.sqrt(np.mean(err[:, 0] ** 2 + err[:, 1] ** 2)))
+            # Sim(2) alignment before scoring: a global scale/rotation offset is
+            # not an estimator error, and charging it hides the shape change the
+            # loop constraints actually produce.
+            A = p[:, :2] - p[:, :2].mean(0)
+            B = gt[:, :2] - gt[:, :2].mean(0)
+            U, S, Vt = np.linalg.svd(A.T @ B)
+            R = U @ Vt
+            if np.linalg.det(R) < 0:
+                R = U @ np.diag([1, -1]) @ Vt
+            sc = S.sum() / (A ** 2).sum()
+            err = sc * A @ R - B
+            return float(np.sqrt(np.mean(err ** 2)))
         n_true = sum(v[2] for v in best.values())
         blk = {
             "n_frames": int(len(gt)),
