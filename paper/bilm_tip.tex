@@ -799,13 +799,30 @@ when the gate accepts a loop, is it a loop? Over the three odometry sequences it
 accepts 478 constraints and every one of them is a true revisit on 00 and 05;
 on 06 four in five are, which is where the gate meets its own boundary rather
 than the descriptor's. The scoping matters and we state it: a constraint is a
-decision, not a measurement, and the relative pose that would enter a pose graph
-is not estimated here. We therefore report no trajectory-level correction for the
-odometry sequences --- only KITTI 07/09, where the full estimator runs
-(Table~\ref{tab:kitti}), carry an ATE. What this table does establish is that the
-verifier's contribution to a graph is not diluted by false edges: the precision
-that holds on CARLA (Section~\ref{sec:exp:patch}) holds on public data at a
-different place density.
+decision, and turning it into a trajectory correction needs a relative pose on top
+of it. Section~\ref{sec:exp:loop} reports that step separately, and states the
+conditions under which it pays off.
+
+\subsection{What a Verified Loop Buys on a Drifting Front End}
+\label{sec:exp:loop}
+
+A constraint becomes a correction only once it carries a relative pose and enters a
+graph. We build one here: a stereo visual odometry front end with its own loop
+closure disabled supplies a drifting trajectory, each verified pair contributes a
+relative pose measured by triangulating a small map around the query frame and PnP
+against the candidate, and a translation-only graph distributes the correction.
+Table~\ref{tab:loop_closure} reports the result on the three odometry sequences.
+
+Two things follow. First, the verification is what protects the estimate:
+accepting candidates on descriptor similarity alone inflates trajectory error by
+5.7, 14 and 27 times on 00, 05 and 06, and the better the front end, the more
+damage a false loop does. Second, the gain from verified loops is bounded by the
+ratio between baseline drift and pair spacing, which is a few metres here. Where
+drift dominates it, the error falls by 12.2\% and 35.6\%; where the front end is
+already better than that floor (06, 4.9 m), imposing the constraints costs more
+than it recovers. We report the boundary rather than the favourable half of it.
+
+\input{tables/loop_closure}
 
 \subsection{Cross-Season Retrieval: Nordland}
 \label{sec:exp:nordland}
