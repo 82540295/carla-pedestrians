@@ -4,9 +4,12 @@
   "ate_none_m": 24.865,
   "inliers_median": 23,
   "points_median": 124,
-  "cos_median_sign1": -0.991,
-  "cos_median_sign-1": 0.991,
-  "sign": -1,
-  "ate_loop_m": 69.105,
-  "drop_pct": -177.92
+  "ratio_median": 0.008,
+  "ratio_p10": 0.003,
+  "ratio_p90": 0.048,
+  "cos_median_sign1": 0.879,
+  "cos_median_sign-1": -0.879,
+  "sign": 1,
+  "ate_loop_m": 70.97,
+  "drop_pct": -185.42
 }

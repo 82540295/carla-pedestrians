@@ -118,23 +118,32 @@ def main():
         if not okp or inl is None or len(inl) < 15:
             continue
         R, _ = cv2.Rodrigues(rvec)
+        # solvePnP gives world-to-camera, so the camera centre is -R^T t and the
+        # displacement is that centre minus qi's. Using tvec itself was the reason
+        # every measured edge came out at a third of its true length.
+        C = -R.T @ tvec.ravel()
+        disp = C - poses[qi][:3, 3]
         truth = est[cj] - est[qi]
         if np.linalg.norm(truth) < 1e-6:
             continue
-        meas.append((qi, cj, R, tvec.ravel(), poses[qi][:3, :3], truth, len(inl), len(obj)))
+        meas.append((qi, cj, R, disp, poses[qi][:3, :3], truth, len(inl), len(obj)))
 
     out = {"tried": len(edges), "measured": len(meas), "ate_none_m": round(sim3_ate(est, gt), 3)}
     if meas:
         out["inliers_median"] = int(np.median([x[6] for x in meas]))
         out["points_median"] = int(np.median([x[7] for x in meas]))
+        ratios = [float(np.linalg.norm(x[3])) / float(np.linalg.norm(x[5])) for x in meas]
+        out["ratio_median"] = round(float(np.median(ratios)), 3)
+        out["ratio_p10"] = round(float(np.percentile(ratios, 10)), 3)
+        out["ratio_p90"] = round(float(np.percentile(ratios, 90)), 3)
         for sg in (1, -1):
             cs = []
             for qi, cj, R, tt, Rw, truth, _, _ in meas:
-                v = sg * (Rw @ tt)
+                v = sg * tt
                 cs.append(float(v @ truth / max(np.linalg.norm(v) * np.linalg.norm(truth), 1e-9)))
             out[f"cos_median_sign{sg}"] = round(float(np.median(cs)), 3)
         best = max((1, -1), key=lambda s: out[f"cos_median_sign{s}"])
-        targets = [best * (Rw @ tt) for _, _, _, tt, Rw, _, _, _ in meas]
+        targets = [best * tt for _, _, _, tt, Rw, _, _, _ in meas]
         opt = solve(est, [(q, c) for q, c, *_ in meas], targets, args.w_loop)
         out["sign"] = best
         out["ate_loop_m"] = round(sim3_ate(opt, gt), 3)
