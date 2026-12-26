@@ -855,11 +855,11 @@ here is the same one a monocular system would receive. Wherever this paper repor
 trajectory-level number, the front end that produced the drift is stated.
 
 Of the 162, 66 and 72 pairs that pass both gates in Table~\ref{tab:constraint_prec},
-79, 33 and 36 become edges in the graph. The difference is the frames: a pair whose
-two views are separated by less than the drift scale carries no information the
-odometry does not already have, and a query frame contributes at most one edge, so
-the remainder is not a loss of verification quality but a restriction of what counts
-as a loop.
+79, 33 and 36 become edges in the graph. The difference is a budget, not a filter:
+each anchor frame may contribute at most three edges, taken in order of similarity, and
+pairs less than a hundred frames apart are not candidates at all. The remainder is
+therefore held in reserve rather than discarded as untrustworthy, and the graph sees a
+subset chosen for spread across anchors rather than the full set ranked by score.
 
 Two things follow, and they are the two halves of the same process. Acted on alone,
 the familiarity stage is not merely unhelpful but dangerous: accepting every

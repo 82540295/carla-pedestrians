@@ -1,0 +1,26 @@
+{
+  "00": {
+    "rows": 18180,
+    "counts": {
+      "patch agreement": 11225,
+      "passed gates, too close to be a loop": 162,
+      "descriptor similarity": 6793
+    }
+  },
+  "05": {
+    "rows": 11060,
+    "counts": {
+      "patch agreement": 6870,
+      "passed gates, too close to be a loop": 66,
+      "descriptor similarity": 4124
+    }
+  },
+  "06": {
+    "rows": 4420,
+    "counts": {
+      "passed gates, too close to be a loop": 72,
+      "patch agreement": 3324,
+      "descriptor similarity": 1024
+    }
+  }
+}
