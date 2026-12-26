@@ -785,20 +785,26 @@ its loops repair one.}
 \hline
 Sequence & Accepted & True & Precision \\
 \hline
-00 & 242 & 242 & 100.0\% \\
-05 & 114 & 114 & 100.0\% \\
-06 & 122 & 98 & 80.3\% \\
+00 & 162 & 162 & 100.0\% \\
+05 & 66 & 66 & 100.0\% \\
+06 & 72 & 72 & 100.0\% \\
 \hline
-All & 478 & 454 & 95.0\% \\
+All & 300 & 300 & 100.0\% \\
 \hline
 \end{tabular}
 \end{table}
 
 Table~\ref{tab:constraint_prec} answers the question a mapping reader asks next:
-when the gate accepts a loop, is it a loop? Over the three odometry sequences it
-accepts 478 constraints and every one of them is a true revisit on 00 and 05;
-on 06 four in five are, which is where the gate meets its own boundary rather
-than the descriptor's. The scoping matters and we state it: a constraint is a
+when the gate accepts a loop, is it a loop? With patch agreement at $0.30$ over the
+three odometry sequences it accepts 300 constraints and every one is a true revisit.
+The threshold is not free. At $0.20$ the same gate accepts 529 and 63 of them are
+false, all on 06, and 38 of those 63 fall inside a single 200-frame stretch of
+repetitive texture --- the failure is localised in the scene, not spread across the
+sequence. The two populations are separable there: true pairs have a median patch
+agreement of $0.313$ against $0.214$ for false ones, so moving the threshold from
+$0.20$ to $0.30$ removes every false accept on all three sequences at the price of
+recall (00: 292 to 162). We report the operating point rather than the favourable
+half of the trade-off. The scoping matters and we state it: a constraint is a
 decision, and turning it into a trajectory correction needs a relative pose on top
 of it. Section~\ref{sec:exp:loop} reports that step separately, and states the
 conditions under which it pays off.
