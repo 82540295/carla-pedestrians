@@ -107,35 +107,46 @@ def measure(m, root, seq, qi, cj, feats):
     return R, tvec.ravel(), len(inl)
 
 
-def solve(est, edges, targets, w_loop=3.0):
+def solve(est, edges, targets, w_loop=3.0, delta=5.0, iters=3):
+    """Translation-only pose graph with a Huber kernel on the loop residuals.
+
+    The kernel matters because a single bad loop edge pulls a whole stretch of the
+    chain when fitted squarely; with Huber its weight falls off beyond delta metres
+    instead of growing without bound.
+    """
     import scipy.sparse as sp
     from scipy.sparse.linalg import lsqr
     n = len(est)
-    rows, cols, vals, rhs = [], [], [], []
-    row = 0
+    weights = np.full(len(edges), float(w_loop))
+    sol = est
+    for _ in range(max(1, iters)):
+        rows, cols, vals, rhs = [], [], [], []
+        row = 0
 
-    def add(i, j, w, tgt):
-        nonlocal row
+        def add(i, j, w, tgt):
+            nonlocal row
+            for k in range(3):
+                rows.extend([row + k, row + k])
+                cols.extend([3 * i + k, 3 * j + k])
+                vals.extend([w, -w])
+                rhs.append(w * tgt[k])
+            row += 3
+
+        for i in range(n - 1):
+            add(i, i + 1, 1.0, est[i + 1] - est[i])
+        for (qi, cj), tgt, w in zip(edges, targets, weights):
+            add(qi, cj, float(w), tgt)
         for k in range(3):
-            rows.extend([row + k, row + k])
-            cols.extend([3 * i + k, 3 * j + k])
-            vals.extend([w, -w])
-            rhs.append(w * tgt[k])
+            rows.append(row + k)
+            cols.append(k)
+            vals.append(1e3)
+            rhs.append(1e3 * est[0][k])
         row += 3
-
-    for i in range(n - 1):
-        add(i, i + 1, 1.0, est[i + 1] - est[i])
-    for (qi, cj), tgt in zip(edges, targets):
-        add(qi, cj, w_loop, tgt)
-    for k in range(3):
-        rows.append(row + k)
-        cols.append(k)
-        vals.append(1e3)
-        rhs.append(1e3 * est[0][k])
-    row += 3
-    A = sp.csr_matrix((vals, (rows, cols)), shape=(row, 3 * n))
-    sol = lsqr(A, np.array(rhs), atol=1e-10, btol=1e-10, iter_lim=20000)[0]
-    return sol.reshape(n, 3)
+        A = sp.csr_matrix((vals, (rows, cols)), shape=(row, 3 * n))
+        sol = lsqr(A, np.array(rhs), atol=1e-10, btol=1e-10, iter_lim=20000)[0].reshape(n, 3)
+        res = np.array([np.linalg.norm(sol[cj] - sol[qi] - tgt) for (qi, cj), tgt in zip(edges, targets)])
+        weights = w_loop * np.minimum(1.0, delta / np.maximum(res, 1e-9))
+    return sol
 
 
 def main():
