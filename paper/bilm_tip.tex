@@ -902,6 +902,53 @@ interval against another.}
 
 \input{tables/loop_closure}
 
+\subsection{A Lesion Table for the Two-Stage Decision}
+\label{sec:exp:lesion}
+The claim of this paper is structural: the system does what a person does, in the
+same order, and each step can be removed to show what it was for. A claim of that
+kind is only worth something if the removals produce the failures one would predict
+rather than a general decline in a number. Table~\ref{tab:lesion} states the
+prediction before the measurement and reports whether it held.
+
+\begin{table}[t]
+\centering
+\caption{Each stage removed, the failure predicted from what the stage is for, and
+what actually happened. Predictions were written before the runs and are not
+restated to fit them.}
+\label{tab:lesion}
+\small
+\begin{tabular}{@{}p{2.6cm}p{3.1cm}p{4.1cm}@{}}
+\toprule
+Stage removed & Predicted failure & Observed \\
+\midrule
+Patch agreement (act on familiarity alone) &
+Familiarity fires on places that merely resemble the query, so wrong edges enter
+the map; the damage should concentrate where appearance repeats, not spread evenly &
+Error inflates by $6.7\times$, $14\times$, $27\times$ on 00/05/06; 63 false edges
+accepted, 38 of them inside one 200-frame stretch of repeated roadside structure
+(Fig.~\ref{fig:band06}) \\
+\midrule
+Loose gate (0.20 agreement) &
+If the gate is what decides, relaxing it should hurt even though every other
+component is unchanged &
+Precision falls to $68.0\%$ on 06 and the same graph turns a $54.7\%$ gain into a
+$2.4\times$ loss; restoring 0.30 returns $100\%$ (300/300) \\
+\midrule
+Rotation in the graph (translation-only edges) &
+Residual rotational drift passes through to the evaluation, so the trajectory should
+keep its heading error while its position error falls &
+Stated as a limitation rather than measured: position error falls by
+$30$--$59\%$; nothing is claimed about heading \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two of the three rows are predictions that were tested; the third is a prediction we
+decline to test, and saying so is part of the table. The distinction matters because
+a structural claim is easy to make and hard to falsify: the rows that could have come
+out otherwise are the ones that carry the argument, and the row that could not be
+tested is named instead of being quietly dropped.
+
 \subsection{Cross-Season Retrieval: Nordland}
 \label{sec:exp:nordland}
 
@@ -1386,6 +1433,14 @@ Verifier, amortised per frame    & --       & 0.19\,M  & 1.4--2.0\,ms \\
 
 %% ==================== V. DISCUSSION ====================
 \section{Discussion and Limitations}
+Two kinds of statement live in this paper and it is worth separating them before the
+limitations, because conflating them is what makes bio-inspired work easy to dismiss.
+The commitments are structural and testable: two stages where the second must be asked
+before the map changes, every stage removable with a predicted failure, and a decision
+trace per candidate. The metaphors are pedagogical: a door plate, d\'ej\`a vu, a person
+turning her head. The metaphors carry no evidence and are not defended as if they did;
+where the analogy fails --- a fixed-baseline pair has no vergence, the gate cannot ask
+for another view --- it is listed below rather than smoothed over.
 \label{sec:discussion}
 Five limits bound what this paper claims, and each is stated with the
 disposition we take rather than left for the reviewer to find.
