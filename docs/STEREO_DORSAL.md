@@ -67,6 +67,21 @@ itself must be stereo-native. Route 2 costs no re-runs and does not weaken any c
 the paper currently makes; route 1 risks the whole result set for a gain that the
 adviser has already said is not the point.
 
+## Where the filter actually lives
+
+`https://github.com/OpenHUTB/carla-pedestrians`, branch `hutb` (read-only for this
+work), 380 MATLAB sources. The relevant trees:
+
+- `neuro/01_conjunctive_pose_cells_network/` --- grid cells and head-direction
+  network, the pose substrate;
+- `neuro/02_multilayered_experience_map/` --- node creation and map growth;
+- the EKF and loop modules sit alongside these and carry the scale state.
+
+Route 1 therefore means **copying** (never editing) the needed `.m` files into the tip
+branch and adding a stereo input adapter that replaces the depth-statistics and turn-
+kinematics scale source with disparity. The filter equations stay as published; only
+its measurement of translation changes.
+
 ## Order of work, and why this order
 
 Take the disparity baseline first (done), then the dorsal integration, then the
