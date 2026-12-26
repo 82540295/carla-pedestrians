@@ -1,0 +1,9 @@
+{
+  "sequence": "00",
+  "frames": 4541,
+  "keyframes": 10,
+  "triangulated": 225333,
+  "pnp_success": 3836,
+  "ate_sim3_m": 177.155,
+  "runtime_s": 247.4
+}
