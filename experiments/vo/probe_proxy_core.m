@@ -9,9 +9,12 @@ imgDir = 'D:\bilm_tip\data\kitti_odom\dataset\sequences\00\image_0';
 gt = load('D:\bilm_tip\data\kitti_odom\dataset\poses\00.txt');
 
 files = dir(fullfile(imgDir, '*.png'));
-N = min(numel(files), 200);
+STEP = 5;                       % every Nth frame: widen the displacement range
+idxs = 1:STEP:min(numel(files), 200 * STEP);
+N = numel(idxs);
 proxy = zeros(N-1, 1); truth = zeros(N-1, 1); prev = [];
-for k = 1:N
+for kk = 1:N
+    k = idxs(kk);
     img = imread(fullfile(imgDir, files(k).name));
     if size(img, 3) == 3, img = rgb2gray(img); end
     [h, w] = size(img);
@@ -21,8 +24,8 @@ for k = 1:N
     p = p / mean(p);
     if ~isempty(prev)
         [~, d] = compare_segments(p, prev, SHIFT, numel(p));
-        proxy(k-1) = d * SCALE;
-        truth(k-1) = norm(gt(k, 4) - gt(k-1, 4));
+        proxy(kk-1) = d * SCALE;
+        truth(kk-1) = norm(gt(k, 4) - gt(k - STEP, 4));
     end
     prev = p;
 end
@@ -42,6 +45,12 @@ fprintf(fid, 'truth_median_m %.2f\n', median(t1));
 fprintf(fid, 'fitted_constant %.1f\n', c);
 fprintf(fid, 'median_rel_err_pct %.1f\n', median(rel) * 100);
 fclose(fid);
+csv = fopen('D:\bilm_tip\logs\proxy_series.csv', 'w');
+fprintf(csv, 'proxy,truth\n');
+for i = 1:numel(p1)
+    fprintf(csv, '%.6f,%.4f\n', p1(i), t1(i));
+end
+fclose(csv);
 catch err
     fid = fopen(logf, 'w');
     fprintf(fid, 'ERROR %s\n', err.message);
