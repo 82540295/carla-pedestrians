@@ -92,7 +92,7 @@ def main():
             if j >= len(poses):
                 continue
             s0, s1 = match(qi, j)
-            if len(s0) < 40:
+            if len(s0) < 25:
                 continue
             Xw, keep = triangulate_pair(K, poses[qi], poses[j], kq[s0], feats(j)[0][s1])
             pts.append(Xw)
@@ -101,21 +101,21 @@ def main():
             continue
         Xw = np.concatenate(pts)
         qidx = np.concatenate(qidx)
-        if len(Xw) < 40:
+        if len(Xw) < 25:
             continue
 
         s0, s1 = match(qi, cj)
         lut = {int(a): int(b) for a, b in zip(s0, s1)}
         sel = np.array([q for q in qidx if int(q) in lut], dtype=int)
-        if len(sel) < 20:
+        if len(sel) < 12:
             continue
         mask = np.isin(qidx, sel)
         obj = Xw[mask]
         img = feats(cj)[0][[lut[int(q)] for q in qidx[mask]]].astype(np.float64)
         okp, rvec, tvec, inl = cv2.solvePnPRansac(obj, img, K, None, flags=cv2.SOLVEPNP_ITERATIVE,
-                                                  reprojectionError=3.0, iterationsCount=500,
+                                                  reprojectionError=4.0, iterationsCount=500,
                                                   confidence=0.999)
-        if not okp or inl is None or len(inl) < 15:
+        if not okp or inl is None or len(inl) < 8:
             continue
         R, _ = cv2.Rodrigues(rvec)
         # solvePnP gives world-to-camera, so the camera centre is -R^T t and the
