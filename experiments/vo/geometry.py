@@ -73,10 +73,18 @@ def pose_from_points(K, obj, img_pts, reproj_px=4.0, min_inliers=10):
 
 
 def sim3_ate(est, gt):
+    """Root-mean-square error after the best similarity alignment, in gt units.
+
+    Umeyama on centred point sets: svd of A^T B gives R with b ~ R a, so the
+    aligned estimate is (A @ R.T) * scale. Applying R instead of R.T was an
+    earlier bug here: it rotated the estimate the wrong way, which barely showed
+    at a 2 degree alignment but inflated the error fivefold once the trajectory
+    was bent enough to need a large correction.
+    """
     A, B = est - est.mean(0), gt - gt.mean(0)
     U, S, Vt = np.linalg.svd(A.T @ B)
-    R = U @ Vt
-    if np.linalg.det(R) < 0:
-        R = U @ np.diag([1, -1, -1]) @ Vt
-    sc = S.sum() / max((A ** 2).sum(), 1e-9)
-    return float(np.sqrt((((sc * A @ R) - B) ** 2).sum(1).mean()))
+    d = np.sign(np.linalg.det(U @ Vt))
+    R = Vt.T @ np.diag([1.0, 1.0, d]) @ U.T      # rows: b ~ R a
+    AR = A @ R.T
+    sc = float((B * AR).sum() / max((AR ** 2).sum(), 1e-9))
+    return float(np.sqrt((((sc * AR) - B) ** 2).sum(1).mean()))

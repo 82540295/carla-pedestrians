@@ -1,11 +1,11 @@
 {
   "frames": 4541,
   "w_loop": 3.0,
-  "ate_none_m": 177.155,
+  "ate_none_m": 24.865,
   "loops_cos": 940,
-  "ate_cos_m": 161.843,
-  "drop_cos_pct": 8.64,
+  "ate_cos_m": 82.196,
+  "drop_cos_pct": -230.57,
   "loops_ours": 142,
-  "ate_ours_m": 162.723,
-  "drop_ours_pct": 8.15
+  "ate_ours_m": 82.711,
+  "drop_ours_pct": -232.64
 }

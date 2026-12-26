@@ -1,0 +1,8 @@
+{
+  "sequence": "00",
+  "frames": 4541,
+  "pnp_success": 4540,
+  "pnp_fail": 0,
+  "ate_sim3_m": 24.865,
+  "runtime_s": 325.6
+}
