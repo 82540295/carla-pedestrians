@@ -827,7 +827,12 @@ camera; it consumes candidate pairs and emits a decision, so the constraint stud
 here is the same one a monocular system would receive. Wherever this paper reports a
 trajectory-level number, the front end that produced the drift is stated.
 
-Two things follow. First, the verification is what decides whether a loop helps at
+Of the 162, 66 and 72 pairs that pass both gates in Table~\ref{tab:constraint_prec},
+79, 33 and 36 become edges in the graph. The difference is the frames: a pair whose
+two views are separated by less than the drift scale carries no information the
+odometry does not already have, and a query frame contributes at most one edge, so
+the remainder is not a loss of verification quality but a restriction of what counts
+as a loop.
 all: accepting candidates on descriptor similarity alone inflates trajectory error by
 6.7, 14 and 27 times on 00, 05 and 06, and the better the front end, the more damage
 a false loop does. Second, with the gate at its operating point the verified loops
