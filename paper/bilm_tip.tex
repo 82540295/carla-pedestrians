@@ -813,6 +813,14 @@ relative pose measured by triangulating a small map around the query frame and P
 against the candidate, and a translation-only graph distributes the correction.
 Table~\ref{tab:loop_closure} reports the result on the three odometry sequences.
 
+The front end is deliberately stereo and this is a scoping decision, not an
+oversight: monocular odometry leaves the scale of every translation unobservable,
+so a drifting monocular trajectory would confound the effect of the loop edges with
+the effect of the front end's own scale error. The verifier never sees the second
+camera; it consumes candidate pairs and emits a decision, so the constraint studied
+here is the same one a monocular system would receive. Wherever this paper reports a
+trajectory-level number, the front end that produced the drift is stated.
+
 Two things follow. First, the verification is what protects the estimate:
 accepting candidates on descriptor similarity alone inflates trajectory error by
 5.7, 14 and 27 times on 00, 05 and 06, and the better the front end, the more
