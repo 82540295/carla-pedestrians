@@ -1,0 +1,9 @@
+{
+  "seq": "00",
+  "pairs": 194,
+  "scale_ratio_median": 0.9993853106332827,
+  "scale_ratio_iqr": 0.03540218114829641,
+  "scale_error_pct_median": 1.7606623735945237,
+  "translation_abs_err_median_m": 0.06042093615338873,
+  "inliers_median": 214
+}
