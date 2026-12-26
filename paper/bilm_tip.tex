@@ -347,6 +347,20 @@ U & altitude, roll and pitch against the initial pose & 3 & none \\
 
 \subsection{Patch-Consistent Loop Verification}
 \label{sec:method:verify}
+A person who recognises a place does not act on that recognition alone. The
+feeling of familiarity is fast and cheap and fires at anything that looks
+right, which is why one can be certain of a street and still be on the wrong
+one; before turning into it, the eyes go to the door plate, the corner, the
+step, and only when those details agree does the mental map get corrected.
+The gate here is that two-stage process made explicit. Cosine similarity plays
+the part of familiarity: it is evaluated on a single descriptor and cannot
+distinguish a place from a place that resembles it, as Section~\ref{sec:exp:loop}
+shows by the damage it does when left to decide on its own. Patch agreement
+plays the part of looking: it costs an alignment of local structure and is what
+turns a candidate into a constraint. Neither stage is meaningful without the
+other, and the constants below were fixed so that the second stage is asked
+exactly where the first stage would otherwise have committed.
+
 For a frame pair $(t,j)$ with descriptor cosine similarity
 $\rho_{tj}=\mathbf{e}_t^{\top}\mathbf{e}_j$ and patch grids of equal size, the
 per-patch agreement is
@@ -833,14 +847,19 @@ two views are separated by less than the drift scale carries no information the
 odometry does not already have, and a query frame contributes at most one edge, so
 the remainder is not a loss of verification quality but a restriction of what counts
 as a loop.
-all: accepting candidates on descriptor similarity alone inflates trajectory error by
-6.7, 14 and 27 times on 00, 05 and 06, and the better the front end, the more damage
-a false loop does. Second, with the gate at its operating point the verified loops
-cut error on every sequence, by 59.4, 30.3 and 54.7 percent. An earlier gate setting
-that admitted the 63 false constraints of Table~\ref{tab:constraint_prec} made 06
-worse instead of better, which is the same effect seen from the other side: what
-changed 06 from a loss to a 54.7 percent gain was removing false loops, not changing
-the graph.
+
+Two things follow, and they are the two halves of the same process. Acted on alone,
+the familiarity stage is not merely unhelpful but dangerous: accepting every
+candidate above $0.90$ cosine similarity inflates trajectory error by 6.7, 14 and 27
+times on 00, 05 and 06, and the better the front end, the more damage a false
+acceptance does, because a well-localised trajectory has more to lose from a wrong
+correction. Acted on with the looking stage behind it, the same candidates cut error
+by 59.4, 30.3 and 54.7 percent. What separates the two columns of
+Table~\ref{tab:loop_closure} is not the front end, the graph or the candidate set,
+but whether the second stage was asked. An earlier gate setting that admitted the 63
+false constraints of Table~\ref{tab:constraint_prec} made 06 worse instead of
+better, which is the same effect seen from the other side: what changed 06 from a
+loss to a 54.7 percent gain was removing false loops, not changing the graph.
 
 Two limits on these numbers belong here rather than in a footnote. The graph solves
 for translation only: rotations are held at their odometry values, so the residual
@@ -849,7 +868,11 @@ made about rotation accuracy. And a Huber kernel, which is the obvious defence
 against a badly measured edge, was tried and is not used: at a 5 m band it costs
 00 the pull that closes a 111 m revisit error (21.8 to 25.2 m) and leaves 05 and 06
 unchanged, because here the large residuals are the corrections rather than the
-outliers.
+outliers. A third gap is that the person in the opening of
+Section~\ref{sec:method:verify} can turn, step closer or wait for better light
+before committing, and this gate cannot: it judges the frames the front end happened
+to record. Making the verification act on the image, rather than on what the
+trajectory sampled, is the natural next step and is not attempted here.
 
 \input{tables/loop_closure}
 
