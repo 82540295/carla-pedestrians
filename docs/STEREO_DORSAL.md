@@ -31,6 +31,18 @@ argument for deleting the state rather than tuning it.
    descriptor is an ablation, not an assumption; if the left image alone recognises
    as well, adding the second costs compute for nothing.
 
+## Binding constraints from here on
+
+1. **The input is a stereo pair.** Not an evaluation scaffold any more. The dorsal
+   stream consumes disparity and reports metric motion; the `log metric scale` state
+   is to be deleted rather than tuned.
+2. **The processing must follow what a person does.** Every module has to name the
+   step it stands for and, when cut, the failure it produces. A module that cannot be
+   given that sentence does not belong in the method section, however well it scores.
+3. Performance is a same-order constraint, not the claim. No chasing ORB-SLAM3 or
+   VINS-Fusion on trajectory error; if a comparison is needed, it is made at the
+   decision level, on the same candidate pairs.
+
 ## Order of work, and why this order
 
 Take the disparity baseline first (done), then the dorsal integration, then the
