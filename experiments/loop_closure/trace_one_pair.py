@@ -85,8 +85,6 @@ def main():
     img = kcj[rows]
     print(f"obj rows {len(obj)}  img rows {len(img)}  lut {len(lut)}")
     print(f"mean img point {img.mean(0).round(1)}  mean qi kp {kq.mean(0).round(1)}")
-    print(f"mean |img - qi kp of same index| "
-          f"{np.abs(img - kq[s0[:len(img)]]).mean():.2f} px")
 
     ok, rvec, tvec, inl = cv2.solvePnPRansac(obj, img.astype(np.float64), K, None,
                                              flags=cv2.SOLVEPNP_ITERATIVE,
