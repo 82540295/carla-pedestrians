@@ -47,7 +47,8 @@
 
 ## 下一步顺序
 
-1. 把上表与门控三行写进 `paper/bilm_tip.tex` 实验节，跑 `tools/paper/check_numbers.py` 核对。
+1. ~~把上表与门控三行写进 paper/bilm_tip.tex~~ 已完成（新增 sec:exp:loop 与 tab:loop_closure，13 页编译通过）。
+2. 把上表与门控三行写进 `paper/bilm_tip.tex` 实验节，跑 `tools/paper/check_numbers.py` 核对。
 2. 后端加 Huber 核 + 旋转进状态，看 00/05 还能不能往下压。
 3. 若要救 06：换配对策略（要求更长间隔的重访，使帧间距相对漂移更小），不是调参。
 
