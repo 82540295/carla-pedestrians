@@ -1,0 +1,7 @@
+frames 165
+image_size 376x1241
+pearson 0.225
+proxy_median 0.01082
+truth_median_m 0.36
+fitted_constant 16.0
+median_rel_err_pct 69.3
