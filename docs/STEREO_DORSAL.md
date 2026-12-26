@@ -43,6 +43,30 @@ argument for deleting the state rather than tuning it.
    VINS-Fusion on trajectory error; if a comparison is needed, it is made at the
    decision level, on the same candidate pairs.
 
+## What blocks step 1 (found on inspection)
+
+The ten-state filter is not in this repository. `bilm/` holds geometry, metrics,
+gates and sequence IO — the verifier side — and the EKF that carries the `log metric
+scale` state lives in the MATLAB core that the KBS manuscript describes. So "delete
+the state and feed metric motion" cannot be done by editing Python here; it is either
+MATLAB work or a change of what the paper claims the filter does.
+
+Two ways out, and the choice matters:
+
+1. **MATLAB route.** Port the stereo disparity motion into the core, drop the scale
+   state, re-run the CARLA/KITTI trajectories. Honest, and matches the method section
+   as written, but it is days of work in a language the rest of this repository does
+   not use, and every trajectory number in the paper moves.
+2. **Claim route.** Leave the filter as published and stop claiming it is the novelty.
+   The paper's object is the judge; the stereo pair is what makes the judge's second
+   stage metric. Under this route the ten-state description stays as background, and
+   the contribution is stated as the two-stage decision plus its audit.
+
+Recommendation: 2 now, 1 only if a reviewer or the adviser insists that the filter
+itself must be stereo-native. Route 2 costs no re-runs and does not weaken any claim
+the paper currently makes; route 1 risks the whole result set for a gain that the
+adviser has already said is not the point.
+
 ## Order of work, and why this order
 
 Take the disparity baseline first (done), then the dorsal integration, then the
