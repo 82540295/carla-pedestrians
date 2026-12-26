@@ -82,6 +82,16 @@ branch and adding a stereo input adapter that replaces the depth-statistics and 
 kinematics scale source with disparity. The filter equations stay as published; only
 its measurement of translation changes.
 
+## Running MATLAB here (it cannot quit)
+
+`D:\matlab\matlab_2021b\bin\matlab.exe` is R2021b and works, but `exit`, `quit` and
+therefore `-batch` all fail with *function or variable 'Settings' not recognised* ---
+the shutdown path of this repacked install is broken. Project code is unaffected.
+
+`tools/run_matlab.ps1` works around it: the `.m` script writes its results to a file,
+the wrapper waits for that file and then kills the process. Verified: version
+9.11.0.1769968, `gc_iteration` and `exp_map_iteration` both found (exist = 2).
+
 ## Order of work, and why this order
 
 Take the disparity baseline first (done), then the dorsal integration, then the
