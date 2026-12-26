@@ -47,8 +47,11 @@ Monocular visual--inertial localization recovers trajectory shape but not metric
 scale, and the drift it leaves behind can be removed only where a revisit is
 recognised visually. What limits the result is therefore not the filter but two
 image-level decisions: which frames show the same place, and which of those
-matches is trustworthy enough to close a loop. This paper treats the second
-decision as the object of study and prices it, inside a dual-stream
+matches is trustworthy enough to close a loop. The two are not the same kind of
+decision, and a person facing a street she thinks she knows does them in order: the
+place looks familiar, and only after the eyes have gone to the door plate is the
+mental map corrected. This paper takes that order seriously, treats the second step
+as the object of study and prices it, inside a dual-stream
 visual--vestibular system that we describe only as far as the image-level claims
 require. Scene descriptors are mean-pooled frozen
 DINOv2 patch tokens, and a loop candidate is accepted only when descriptor
@@ -154,6 +157,16 @@ The ablation is against the variants of the same code --- pure visual, pure iner
 regenerates the reported trajectory metrics cell by cell on the released
 trajectories.
 \end{itemize}
+
+A remark on where the novelty sits, stated once here and used throughout. The
+system is organised the way the task is performed rather than the way it is usually
+decomposed: a place first feels familiar, and only a second, costlier step decides
+whether that feeling is allowed to change the map. Section~\ref{sec:method:verify}
+makes the two steps separate objects, Section~\ref{sec:exp:loop} switches the second
+one off on purpose and reports what that costs, and Section~VI names the one step a
+person can take and this implementation cannot. Everything else in the paper --- the
+filter, the map, the retrieval --- exists to give that distinction something to act
+on.
 
 Section~\ref{sec:related} reviews related work. Section~\ref{sec:method}
 describes the method, Section~\ref{sec:exp} reports results, and
