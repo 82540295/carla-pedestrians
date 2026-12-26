@@ -136,6 +136,10 @@ def main():
 
     print("failure reasons:", reasons)
     out = {"tried": len(edges), "measured": len(meas), "ate_none_m": round(sim3_ate(est, gt), 3)}
+    out["edges"] = [
+        {"qi": int(q), "cj": int(c), "d": [float(v) for v in disp], "t": [float(v) for v in truth]}
+        for (q, c, _R, disp, _Rq, truth, _ni, _np) in meas
+    ]
     if meas:
         out["inliers_median"] = int(np.median([x[6] for x in meas]))
         out["points_median"] = int(np.median([x[7] for x in meas]))
