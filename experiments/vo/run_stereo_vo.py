@@ -156,7 +156,8 @@ def main():
     print(out)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2), encoding="utf-8")
-    np.savetxt(Path(args.out).with_suffix(".txt"), est[:mm])
+    np.savetxt(Path(args.out).with_suffix(".txt"),
+               np.array([p[:3].ravel() for p in traj[:mm]]))
 
 
 if __name__ == "__main__":

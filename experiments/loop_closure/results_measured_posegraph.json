@@ -1,0 +1,16 @@
+{
+  "frames": 4541,
+  "ate_none_m": 24.865,
+  "loops_ours": 27,
+  "dropped_ours": 115,
+  "sign_ours": -1,
+  "cos_median_ours": 0.491,
+  "ate_ours_m": 70.837,
+  "drop_ours_pct": -184.89,
+  "loops_cos": 14,
+  "dropped_cos": 236,
+  "sign_cos": 1,
+  "cos_median_cos": 0.461,
+  "ate_cos_m": 44.016,
+  "drop_cos_pct": -77.02
+}
