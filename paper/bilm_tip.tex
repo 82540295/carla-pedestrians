@@ -902,6 +902,43 @@ interval against another.}
 
 \input{tables/loop_closure}
 
+\subsection{What the Mono Displacement Proxy Actually Measures}
+\label{sec:exp:proxy}
+Everything above concerns the judge. This subsection concerns one number that the
+monocular pipeline cannot avoid, and it is reported because it is the reason the
+stereo pair is worth its second camera. Without depth, the translation between two
+frames is read off how much the picture changed: the column brightness profile is
+normalised, shifted within a search window, and the residual at the best alignment is
+multiplied by a constant to become metres. That constant is tuned per dataset --- the
+implementation carries one value for KITTI, another for EuRoC, another for CARLA and a
+fourth for its high-speed preset, a spread of two to one.
+
+We ran the deployed function itself (\texttt{compare\_segments}, with the constants of
+the shipped configuration) on sequence 00, every fifth frame, 191 pairs, and compared
+its output with ground-truth displacement. The result is Fig.~\ref{fig:proxy}: the
+correlation is $r=0.225$ ($\rho=0.226$), and with the best single constant the median
+relative error of the implied displacement is $77\%$. The proxy is not a distance that
+is poorly calibrated; it is a quantity dominated by texture and motion blur in which
+distance accounts for a small part of the variance, which is why a constant chosen on
+one dataset does not transfer to another.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{proxy_vs_truth.pdf}
+\caption{The deployed monocular displacement proxy against ground truth on KITTI 00,
+every fifth frame, 191 pairs. The red line is the best single constant. A proxy that
+tracked distance would put the points on a line through the origin; these do not, and
+the constant that fits them is one of four in the shipped configuration.}
+\label{fig:proxy}
+\end{figure}
+
+This is stated as a measurement rather than as a criticism of that pipeline: a
+monocular system has no other way to obtain metres from one camera, and the proxy is
+cheap and needs no depth. It does mean that any claim about metric accuracy made by
+such a pipeline rests on a constant, and that a stereo pair --- which measures the same
+quantity with disparity to $1.8\%$ median scale error --- is not an upgrade of the same
+kind of approximation but a different kind of quantity.
+
 \subsection{A Lesion Table for the Two-Stage Decision}
 \label{sec:exp:lesion}
 The claim of this paper is structural: the system does what a person does, in the
