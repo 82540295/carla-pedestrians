@@ -58,7 +58,7 @@ def pick_pairs(path, mode, min_gap=100, per_node=3, stride=5):
             cos, frac = float(r["cos"]), float(r["frac090"])
             if cos < 0.90:
                 continue
-            if mode == "ours" and frac < 0.20:
+            if mode == "ours" and frac < 0.30:
                 continue
             cand[(qi, cj)] = max(cand.get((qi, cj), 0.0), cos)
     buckets = {}

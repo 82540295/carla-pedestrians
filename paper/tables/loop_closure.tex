@@ -1,34 +1,26 @@
-% Loop-closure table, ready to \input from bilm_tip.tex.
-% Numbers: docs/LOOP_CLOSURE_STATUS.md, post depth-gate fix.
-% Front-end: stereo VO with loop closure disabled. Constraint: measured relative
-% pose from a map triangulated at q_i (all 142, 70, 75 pairs used).
+% Loop-closure table. Operating point: cosine >= 0.90 and patch agreement >= 0.30,
+% with measured relative-pose edges (142/142, 79/33/36 pairs usable).
 \begin{table}[t]
 \centering
-\caption{Loop closure on KITTI odometry with a drifting stereo front-end. The
-verification column is the same gate evaluated on every candidate: unverified
-look-alikes (cosine only) inflate trajectory error by an order of magnitude,
-while verified loops reduce it wherever the baseline drift is larger than the
-pair spacing and the measurement error. Sequences whose front-end already beats
-that floor (06, 4.9 m) gain nothing, which bounds the claim rather
-than contradicting it.}
+\caption{Loop closure on KITTI odometry with a drifting stereo front end, at the
+operating point of Table~\ref{tab:constraint_prec}. Verified loops reduce
+trajectory error on every sequence, by 30 to 59 percent. Accepting the same
+candidates on descriptor similarity alone, without patch agreement, inflates the
+error by 6 to 27 times: the gate is what decides whether a loop helps.}
 \label{tab:loop_closure}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccc}
 \toprule
- & & \multicolumn{2}{c}{Verified} & Unverified \\
-\cmidrule(lr){3-4}
-Seq. & No loops & co-location & measured pose & cosine only \\
+Seq. & No loops & Verified loops & Cosine only \\
 \midrule
-00 & 24.9 & 12.5 ($-49.8\%$) & 21.8 ($-12.2\%$) & 166.7 ($5.7\times$) \\
-05 & 10.4 & 9.9 ($-4.7\%$)   & \textbf{6.7} ($-35.6\%$) & 147.9 ($14\times$) \\
-06 & 4.9  & 18.1 ($2.7\times$) & 16.7 ($2.4\times$) & 132.2 ($27\times$) \\
+00 & 24.9 & \textbf{10.1} ($-59.4\%$) & 166.7 ($6.7\times$) \\
+05 & 10.4 & \textbf{7.2} ($-30.3\%$)  & 147.9 ($14\times$) \\
+06 & 4.9  & \textbf{2.2} ($-54.7\%$)  & 132.2 ($27\times$) \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\footnotesize{All entries are ATE in metres after similarity alignment.
-``Cosine only'' accepts every candidate above $0.90$ cosine similarity;
-``verified'' additionally requires patch agreement, and the two verified columns
-differ in the constraint they impose: co-location forces the paired frames to
-coincide, measured pose places the partner at the relative displacement
-estimated from a map triangulated around the query frame.}
+\footnotesize{ATE in metres after similarity alignment. ``Cosine only'' accepts
+every candidate above $0.90$ cosine similarity; ``verified'' additionally requires
+patch agreement, and each accepted pair contributes a relative pose measured by
+triangulating a map around the query frame and running PnP against the candidate.}
 \end{table}

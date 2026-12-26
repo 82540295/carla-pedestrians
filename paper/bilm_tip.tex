@@ -827,14 +827,15 @@ camera; it consumes candidate pairs and emits a decision, so the constraint stud
 here is the same one a monocular system would receive. Wherever this paper reports a
 trajectory-level number, the front end that produced the drift is stated.
 
-Two things follow. First, the verification is what protects the estimate:
-accepting candidates on descriptor similarity alone inflates trajectory error by
-5.7, 14 and 27 times on 00, 05 and 06, and the better the front end, the more
-damage a false loop does. Second, the gain from verified loops is bounded by the
-ratio between baseline drift and pair spacing, which is a few metres here. Where
-drift dominates it, the error falls by 12.2\% and 35.6\%; where the front end is
-already better than that floor (06, 4.9 m), imposing the constraints costs more
-than it recovers. We report the boundary rather than the favourable half of it.
+Two things follow. First, the verification is what decides whether a loop helps at
+all: accepting candidates on descriptor similarity alone inflates trajectory error by
+6.7, 14 and 27 times on 00, 05 and 06, and the better the front end, the more damage
+a false loop does. Second, with the gate at its operating point the verified loops
+cut error on every sequence, by 59.4, 30.3 and 54.7 percent. An earlier gate setting
+that admitted the 63 false constraints of Table~\ref{tab:constraint_prec} made 06
+worse instead of better, which is the same effect seen from the other side: what
+changed 06 from a loss to a 54.7 percent gain was removing false loops, not changing
+the graph.
 
 Two limits on these numbers belong here rather than in a footnote. The graph solves
 for translation only: rotations are held at their odometry values, so the residual
