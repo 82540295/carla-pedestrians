@@ -74,5 +74,34 @@ class TestLoopMeasure(unittest.TestCase):
         self.assertGreater(float(np.linalg.norm(tvec.ravel() - truth)), 0.5)
 
 
+    def test_displacement_holds_when_pose1_is_not_identity(self):
+        """The first scene put camera 1 at the origin, which hides whether the
+        triangulated cloud is in world or camera-1 coordinates. On a real
+        sequence pose1 is nowhere near the origin, so test it here."""
+        Xw, _, _, _ = make_scene()
+        th = 0.7
+        Rz = np.array([[np.cos(th), -np.sin(th), 0], [np.sin(th), np.cos(th), 0], [0, 0, 1]])
+        Q1 = np.eye(4)
+        Q1[:3, :3] = Rz
+        Q1[:3, 3] = [120.0, -40.0, 5.0]
+        Q2 = Q1.copy()
+        Q2[:3, 3] = Q1[:3, 3] + Rz @ np.array([1.6, 0.0, 0.0])
+        QJ = Q1.copy()
+        QJ[:3, 3] = Q1[:3, 3] + Rz @ np.array([2.5, 0.3, 0.0])
+        kp1 = np.array([project(K, Q1, p[None])[0] for p in Xw])
+        kp2 = np.array([project(K, Q2, p[None])[0] for p in Xw])
+        kpj = np.array([project(K, QJ, p[None])[0] for p in Xw])
+        rec, keep = triangulate_pair(K, Q1, Q2, kp1, kp2)
+        self.assertGreater(keep.sum(), 150)
+        err = np.linalg.norm(rec - Xw[keep], axis=1)
+        self.assertLess(float(np.median(err)), 1e-2)
+        ok, rvec, tvec, inl = cv2.solvePnPRansac(
+            rec, kpj[keep], K, None, flags=cv2.SOLVEPNP_ITERATIVE,
+            reprojectionError=1.0, iterationsCount=1000, confidence=0.999)
+        R, _ = cv2.Rodrigues(rvec)
+        centre = -R.T @ tvec.ravel()
+        self.assertLess(float(np.linalg.norm(centre - QJ[:3, 3])), 1e-2)
+
+
 if __name__ == "__main__":
     unittest.main()
