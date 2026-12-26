@@ -2,10 +2,10 @@
   "frames": 4541,
   "w_loop": 3.0,
   "ate_none_m": 24.865,
-  "loops_cos": 940,
-  "ate_cos_m": 82.196,
-  "drop_cos_pct": -230.57,
+  "loops_cos": 1297,
+  "ate_cos_m": 166.675,
+  "drop_cos_pct": -570.32,
   "loops_ours": 142,
-  "ate_ours_m": 82.711,
-  "drop_ours_pct": -232.64
+  "ate_ours_m": 12.494,
+  "drop_ours_pct": 49.75
 }

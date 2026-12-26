@@ -45,11 +45,14 @@ def load_poses(path):
     return [np.vstack([r.reshape(3, 4), [0, 0, 0, 1]]) for r in a]
 
 
-def pick_pairs(path, mode, min_gap=100, per_node=3):
+def pick_pairs(path, mode, min_gap=100, per_node=3, stride=5):
+    # the candidate files index every fifth frame: dist_m only reproduces the
+    # ground-truth distance after multiplying by 5 (median error 0.02 m versus
+    # 251 m at stride 1)
     cand = {}
     with open(path, newline="") as fh:
         for r in csv.DictReader(fh):
-            qi, cj = int(float(r["qi"])), int(float(r["cj"]))
+            qi, cj = int(float(r["qi"])) * stride, int(float(r["cj"])) * stride
             if cj - qi < min_gap:
                 continue
             cos, frac = float(r["cos"]), float(r["frac090"])

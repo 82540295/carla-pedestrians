@@ -41,7 +41,7 @@ def load_pairs(path, mode, min_gap=100, per_node=3):
     cand = {}
     with open(path, newline="") as fh:
         for r in csv.DictReader(fh):
-            qi, cj = int(float(r["qi"])), int(float(r["cj"]))
+            qi, cj = int(float(r["qi"])) * 5, int(float(r["cj"])) * 5
             if cj - qi < min_gap:
                 continue
             cos, frac = float(r["cos"]), float(r["frac090"])
@@ -102,7 +102,8 @@ def main():
     ap.add_argument("--w-loop", type=float, default=3.0)
     args = ap.parse_args()
 
-    est = np.loadtxt(args.vo)
+    from run_measured_posegraph import load_poses
+    est = np.array([p[:3, 3] for p in load_poses(args.vo)])
     gt_all = np.loadtxt(args.gt)[:, [3, 7, 11]]
     n = min(len(est), len(gt_all))
     est, gt = est[:n], gt_all[:n]
