@@ -836,6 +836,15 @@ drift dominates it, the error falls by 12.2\% and 35.6\%; where the front end is
 already better than that floor (06, 4.9 m), imposing the constraints costs more
 than it recovers. We report the boundary rather than the favourable half of it.
 
+Two limits on these numbers belong here rather than in a footnote. The graph solves
+for translation only: rotations are held at their odometry values, so the residual
+rotational drift of the front end is passed through to the evaluation and no claim is
+made about rotation accuracy. And a Huber kernel, which is the obvious defence
+against a badly measured edge, was tried and is not used: at a 5 m band it costs
+00 the pull that closes a 111 m revisit error (21.8 to 25.2 m) and leaves 05 and 06
+unchanged, because here the large residuals are the corrections rather than the
+outliers.
+
 \input{tables/loop_closure}
 
 \subsection{Cross-Season Retrieval: Nordland}
