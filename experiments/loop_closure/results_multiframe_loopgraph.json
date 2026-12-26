@@ -1,0 +1,12 @@
+{
+  "tried": 142,
+  "measured": 22,
+  "ate_none_m": 24.865,
+  "inliers_median": 23,
+  "points_median": 124,
+  "cos_median_sign1": -0.991,
+  "cos_median_sign-1": 0.991,
+  "sign": -1,
+  "ate_loop_m": 69.105,
+  "drop_pct": -177.92
+}
