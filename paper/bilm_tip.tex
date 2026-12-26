@@ -861,6 +861,27 @@ pairs less than a hundred frames apart are not candidates at all. The remainder 
 therefore held in reserve rather than discarded as untrustworthy, and the graph sees a
 subset chosen for spread across anchors rather than the full set ranked by score.
 
+\begin{table}[t]
+\centering
+\caption{Every candidate, and the first gate that refused it. A rejected pair is
+recorded once, under the gate that stopped it, so the table is a decision trace rather
+than a score. The fourth column is the set that
+Table~\ref{tab:constraint_prec} measures: pairs that pass both gates while lying
+closer than ten metres, which is a constraint between nearby frames rather than a
+loop.}
+\label{tab:audit}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Seq. & Candidates & Descriptor & Patch & Passed, $<10$\,m & Edges kept \\
+\midrule
+00 & 18\,180 & 6\,793 & 11\,225 & 162 & 79 \\
+05 & 11\,060 & 4\,124 & 6\,870  & 66  & 33 \\
+06 & 4\,420  & 1\,024 & 3\,324  & 72  & 36 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Two things follow, and they are the two halves of the same process. Acted on alone,
 the familiarity stage is not merely unhelpful but dangerous: accepting every
 candidate above $0.90$ cosine similarity inflates trajectory error by 6.7, 14 and 27
