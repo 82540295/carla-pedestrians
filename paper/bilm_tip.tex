@@ -887,6 +887,19 @@ before committing, and this gate cannot: it judges the frames the front end happ
 to record. Making the verification act on the image, rather than on what the
 trajectory sampled, is the natural next step and is not attempted here.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{fig06_band.pdf}
+\caption{Where the false constraints lived on sequence~06. The grey curve is the
+stereo front end, the dashed curve the ground truth after similarity alignment, and
+the red span frames 500--699: a stretch of repeated roadside structure in which 38
+of the 63 pairs that the looser gate accepted are concentrated. The false
+corrections were not spread over the sequence; they were localised, which is why a
+single threshold change recovered the whole sequence instead of trading one
+interval against another.}
+\label{fig:band06}
+\end{figure}
+
 \input{tables/loop_closure}
 
 \subsection{Cross-Season Retrieval: Nordland}
