@@ -1,0 +1,26 @@
+{
+  "00": {
+    "n": 16689,
+    "positives": 906,
+    "area_descriptor": 1.0,
+    "area_descriptor_plus_patch": 1.0,
+    "max_recall_descriptor": 1.0,
+    "max_recall_both": 1.0
+  },
+  "05": {
+    "n": 10215,
+    "positives": 410,
+    "area_descriptor": 1.0,
+    "area_descriptor_plus_patch": 1.0,
+    "max_recall_descriptor": 1.0,
+    "max_recall_both": 1.0
+  },
+  "06": {
+    "n": 3932,
+    "positives": 215,
+    "area_descriptor": 1.0,
+    "area_descriptor_plus_patch": 1.0,
+    "max_recall_descriptor": 1.0,
+    "max_recall_both": 1.0
+  }
+}

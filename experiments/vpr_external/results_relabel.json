@@ -1,0 +1,20 @@
+{
+  "00": {
+    "kept": 16689,
+    "positives": 906,
+    "negative": 15783,
+    "positive_rate": 0.054
+  },
+  "05": {
+    "kept": 10215,
+    "positives": 410,
+    "negative": 9805,
+    "positive_rate": 0.04
+  },
+  "06": {
+    "kept": 3932,
+    "positives": 215,
+    "negative": 3717,
+    "positive_rate": 0.055
+  }
+}
