@@ -43,7 +43,10 @@ def triangulate_pair(K, pose1, pose2, kp1, kp2, min_parallax_deg=0.3,
     for i, p in enumerate(Xw):
         if not np.isfinite(p).all():
             continue
-        if not (depth_range[0] < p[2] < depth_range[1]):
+        # depth is the z of the point in camera 1, not the world z: the returned
+        # cloud is in world coordinates, where z is ride height and sits near zero
+        Xc = pose1[:3, :3].T @ (p - pose1[:3, 3])
+        if not (depth_range[0] < Xc[2] < depth_range[1]):
             continue
         rp = project(K, pose2, p[None])[0]
         if not np.isfinite(rp).all() or np.linalg.norm(rp - kp2[i]) > max_reproj_px:
