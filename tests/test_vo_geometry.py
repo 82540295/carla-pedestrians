@@ -70,10 +70,6 @@ class TestGeometry(unittest.TestCase):
         X = self.X[:, :3]
         self.assertAlmostEqual(sim3_ate(X, X), 0.0, places=6)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_sim3_ate_recovers_a_similarity(self):
         # a trajectory that is an exact rotated, scaled, shifted copy must score
         # zero; the old implementation rotated the estimate the wrong way and
@@ -83,3 +79,7 @@ if __name__ == "__main__":
         R = np.array([[np.cos(th), -np.sin(th), 0], [np.sin(th), np.cos(th), 0], [0, 0, 1]])
         b = 2.7 * a @ R.T + np.array([3.0, -1.0, 0.5])
         self.assertLess(sim3_ate(a, b), 1e-9)
+
+
+if __name__ == "__main__":
+    unittest.main()
