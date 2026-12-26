@@ -1,0 +1,266 @@
+{
+  "protocol": {
+    "cos_threshold": 0.9,
+    "frac_threshold": 0.2,
+    "rules": {
+      "I": "cos>=0.90",
+      "S": "frac>=0.20",
+      "P": "I or S",
+      "C": "I and S (deployed)"
+    }
+  },
+  "sequences": {
+    "00": {
+      "I": {
+        "accepted": 11387,
+        "tp": 1467,
+        "fp": 9920,
+        "precision": 0.1288,
+        "recall": 0.9244,
+        "f1": 0.2261
+      },
+      "S": {
+        "accepted": 292,
+        "tp": 292,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.184,
+        "f1": 0.3108
+      },
+      "P": {
+        "accepted": 11387,
+        "tp": 1467,
+        "fp": 9920,
+        "precision": 0.1288,
+        "recall": 0.9244,
+        "f1": 0.2261
+      },
+      "C": {
+        "accepted": 292,
+        "tp": 292,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.184,
+        "f1": 0.3108
+      },
+      "n_rows": 18180,
+      "n_pos": 1587
+    },
+    "05": {
+      "I": {
+        "accepted": 6936,
+        "tp": 707,
+        "fp": 6229,
+        "precision": 0.1019,
+        "recall": 0.9182,
+        "f1": 0.1835
+      },
+      "S": {
+        "accepted": 140,
+        "tp": 140,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.1818,
+        "f1": 0.3077
+      },
+      "P": {
+        "accepted": 6936,
+        "tp": 707,
+        "fp": 6229,
+        "precision": 0.1019,
+        "recall": 0.9182,
+        "f1": 0.1835
+      },
+      "C": {
+        "accepted": 140,
+        "tp": 140,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.1818,
+        "f1": 0.3077
+      },
+      "n_rows": 11060,
+      "n_pos": 770
+    },
+    "06": {
+      "I": {
+        "accepted": 3396,
+        "tp": 371,
+        "fp": 3025,
+        "precision": 0.1092,
+        "recall": 0.9392,
+        "f1": 0.1957
+      },
+      "S": {
+        "accepted": 197,
+        "tp": 134,
+        "fp": 63,
+        "precision": 0.6802,
+        "recall": 0.3392,
+        "f1": 0.4527
+      },
+      "P": {
+        "accepted": 3396,
+        "tp": 371,
+        "fp": 3025,
+        "precision": 0.1092,
+        "recall": 0.9392,
+        "f1": 0.1957
+      },
+      "C": {
+        "accepted": 197,
+        "tp": 134,
+        "fp": 63,
+        "precision": 0.6802,
+        "recall": 0.3392,
+        "f1": 0.4527
+      },
+      "n_rows": 4420,
+      "n_pos": 395
+    },
+    "KITTI07": {
+      "I": {
+        "accepted": 636,
+        "tp": 77,
+        "fp": 559,
+        "precision": 0.1211,
+        "recall": 0.7476,
+        "f1": 0.2084
+      },
+      "S": {
+        "accepted": 4,
+        "tp": 4,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0388,
+        "f1": 0.0748
+      },
+      "P": {
+        "accepted": 636,
+        "tp": 77,
+        "fp": 559,
+        "precision": 0.1211,
+        "recall": 0.7476,
+        "f1": 0.2084
+      },
+      "C": {
+        "accepted": 4,
+        "tp": 4,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.0388,
+        "f1": 0.0748
+      },
+      "n_rows": 2210,
+      "n_pos": 103
+    },
+    "Town03": {
+      "I": {
+        "accepted": 5153,
+        "tp": 0,
+        "fp": 5153,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "S": {
+        "accepted": 1820,
+        "tp": 0,
+        "fp": 1820,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "P": {
+        "accepted": 5171,
+        "tp": 0,
+        "fp": 5171,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "C": {
+        "accepted": 1802,
+        "tp": 0,
+        "fp": 1802,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "n_rows": 10000,
+      "n_pos": 0
+    },
+    "Town05": {
+      "I": {
+        "accepted": 7776,
+        "tp": 1,
+        "fp": 7775,
+        "precision": 0.0001,
+        "recall": 0.0065,
+        "f1": 0.0003
+      },
+      "S": {
+        "accepted": 4568,
+        "tp": 0,
+        "fp": 4568,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "P": {
+        "accepted": 8149,
+        "tp": 1,
+        "fp": 8148,
+        "precision": 0.0001,
+        "recall": 0.0065,
+        "f1": 0.0002
+      },
+      "C": {
+        "accepted": 4195,
+        "tp": 0,
+        "fp": 4195,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "n_rows": 10000,
+      "n_pos": 155
+    },
+    "Town07": {
+      "I": {
+        "accepted": 7174,
+        "tp": 546,
+        "fp": 6628,
+        "precision": 0.0761,
+        "recall": 0.9964,
+        "f1": 0.1414
+      },
+      "S": {
+        "accepted": 553,
+        "tp": 419,
+        "fp": 134,
+        "precision": 0.7577,
+        "recall": 0.7646,
+        "f1": 0.7611
+      },
+      "P": {
+        "accepted": 7174,
+        "tp": 546,
+        "fp": 6628,
+        "precision": 0.0761,
+        "recall": 0.9964,
+        "f1": 0.1414
+      },
+      "C": {
+        "accepted": 553,
+        "tp": 419,
+        "fp": 134,
+        "precision": 0.7577,
+        "recall": 0.7646,
+        "f1": 0.7611
+      },
+      "n_rows": 10000,
+      "n_pos": 548
+    }
+  }
+}
