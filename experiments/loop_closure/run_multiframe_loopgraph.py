@@ -83,6 +83,7 @@ def main():
         edges = edges[: args.limit]
 
     meas = []
+    reasons = {}
     for qi, cj in edges:
         kq = feats(qi)[0]
         # build a map anchored at qi from two later baselines
@@ -93,21 +94,25 @@ def main():
                 continue
             s0, s1 = match(qi, j)
             if len(s0) < 25:
+                reasons['matches'] = reasons.get('matches', 0) + 1
                 continue
             Xw, keep = triangulate_pair(K, poses[qi], poses[j], kq[s0], feats(j)[0][s1])
             pts.append(Xw)
             qidx.append(s0[keep])
         if not pts:
+            reasons['no_base'] = reasons.get('no_base', 0) + 1
             continue
         Xw = np.concatenate(pts)
         qidx = np.concatenate(qidx)
         if len(Xw) < 25:
+            reasons['tris'] = reasons.get('tris', 0) + 1
             continue
 
         s0, s1 = match(qi, cj)
         lut = {int(a): int(b) for a, b in zip(s0, s1)}
         sel = np.array([q for q in qidx if int(q) in lut], dtype=int)
         if len(sel) < 12:
+            reasons['overlap'] = reasons.get('overlap', 0) + 1
             continue
         mask = np.isin(qidx, sel)
         obj = Xw[mask]
@@ -116,6 +121,7 @@ def main():
                                                   reprojectionError=4.0, iterationsCount=500,
                                                   confidence=0.999)
         if not okp or inl is None or len(inl) < 8:
+            reasons['pnp'] = reasons.get('pnp', 0) + 1
             continue
         R, _ = cv2.Rodrigues(rvec)
         # solvePnP gives world-to-camera, so the camera centre is -R^T t and the
@@ -128,6 +134,7 @@ def main():
             continue
         meas.append((qi, cj, R, disp, poses[qi][:3, :3], truth, len(inl), len(obj)))
 
+    print("failure reasons:", reasons)
     out = {"tried": len(edges), "measured": len(meas), "ate_none_m": round(sim3_ate(est, gt), 3)}
     if meas:
         out["inliers_median"] = int(np.median([x[6] for x in meas]))
