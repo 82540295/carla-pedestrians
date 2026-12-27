@@ -110,3 +110,18 @@ The constant `ODO_TRANS_V_SCALE` exists because one camera leaves the scale of a
 translation unobservable. Switching the input to a pair removes the reason for the
 constant, not merely its value; `MAX_TRANS_V_THRESHOLD` goes with it, since it was there
 to catch the proxy's mis-matches and a solved pair reports its own inlier count instead.
+
+## Simulator: OpenHUTB, and its own client
+
+All CARLA frames for this branch come from the OpenHUTB simulator
+(`D:\openhutb\hutb_simulator\hutb\CarlaUE4.exe`), which carries Town01-Town15 plus the
+project's own `HutbCarlaCity`. It must be driven by the client shipped with it:
+`PythonAPI/carla/dist/hutb-2.10.1-*.whl`. The wheel is named `hutb` but installs the
+module as `carla`, so existing `import carla` scripts need no change.
+
+The official client does not work against it. carla 0.9.16 against this server dies on
+the first image with `Assertion failed ... carla/sensor/data/Array.h:132`, on Town03 and
+Town05 alike, with no frames written; the server reports its own build `3ea2130ed`, so
+this is a serialisation mismatch, not a map or a parameter. After such a crash the
+simulator keeps a bad state and simply restarting it yields get_world/load_world
+timeouts on port 2000 - kill the process, clear `Saved/`, then start again.
