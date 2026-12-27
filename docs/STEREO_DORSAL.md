@@ -99,3 +99,14 @@ ablation on the ventral side. If stereo turns out not to help the trajectory, th
 loss is one re-run rather than a rewrite. The loop-closure tables are re-derived
 last, because a better front end shrinks the error that loops were recovering and
 changes what those tables are evidence for.
+## The dorsal path now reads metres, not a gain
+
+`stereo_trans.m` returns the translation between two frames measured from a rectified
+pair: disparity gives depth at the left frame, PnP against the next left frame gives the
+motion. Over 239 consecutive pairs of KITTI 00 the per-frame relative error is 2.3%
+(median), against 77% for the best single constant in the monocular proxy.
+
+The constant `ODO_TRANS_V_SCALE` exists because one camera leaves the scale of a
+translation unobservable. Switching the input to a pair removes the reason for the
+constant, not merely its value; `MAX_TRANS_V_THRESHOLD` goes with it, since it was there
+to catch the proxy's mis-matches and a solved pair reports its own inlier count instead.
