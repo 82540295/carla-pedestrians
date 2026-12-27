@@ -953,6 +953,18 @@ the constant that fits them is one of four in the shipped configuration.}
 \label{fig:proxy}
 \end{figure}
 
+A rectified pair removes the quantity rather than recalibrating it. Disparity gives
+depth in metres at the left frame, PnP against the next left frame gives the motion, and
+nothing in that chain is tuned. On consecutive pairs the displacement error is $2.3\%$
+on KITTI 00 (239 pairs), $2.15\%$ on 05 and $1.76\%$ on 06, with no constant adjusted per
+sequence --- which is the structural difference, since the monocular path needs four
+constants across those datasets and the pair needs none. On the OpenHUTB simulator the
+same chain gives $5.9\%$ on Town03, against $77\%$ for the proxy on the same kind of
+frames: a fifty-degree wider field than KITTI costs accuracy, but it does not return the
+constant, and every one of the 240 frames solved. The claim we make is therefore not that
+the pair is more accurate than a tuned monocular pipeline --- it is that the accuracy no
+longer depends on a quantity chosen per dataset.
+
 This is stated as a measurement rather than as a criticism of that pipeline: a
 monocular system has no other way to obtain metres from one camera, and the proxy is
 cheap and needs no depth. It does mean that any claim about metric accuracy made by
