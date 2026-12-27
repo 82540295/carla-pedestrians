@@ -959,9 +959,10 @@ nothing in that chain is tuned. On consecutive pairs the displacement error is $
 on KITTI 00 (239 pairs), $2.15\%$ on 05 and $1.76\%$ on 06, with no constant adjusted per
 sequence --- which is the structural difference, since the monocular path needs four
 constants across those datasets and the pair needs none. On the OpenHUTB simulator the
-same chain gives $5.9\%$ on Town03, against $77\%$ for the proxy on the same kind of
-frames: a fifty-degree wider field than KITTI costs accuracy, but it does not return the
-constant, and every one of the 240 frames solved. The claim we make is therefore not that
+same chain gives $5.9\%$ on Town03 at $640\times480$ and $3.2\%$ at $1280\times720$,
+against $77\%$ for the proxy on the same kind of frames: a fifty-degree wider field than
+KITTI costs accuracy, and resolution buys it back, but neither changes the constant the
+chain has or does not have, and every one of the 240 frames solved at both resolutions. The claim we make is therefore not that
 the pair is more accurate than a tuned monocular pipeline --- it is that the accuracy no
 longer depends on a quantity chosen per dataset.
 

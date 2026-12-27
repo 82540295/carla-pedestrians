@@ -36,6 +36,7 @@ FPS = 20.0
 
 
 def main(argv=None) -> int:
+    global W, H
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=2000)
@@ -47,7 +48,6 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
-    global W, H
     W, H = a.width, a.height
     out = Path(a.out)
     (out / "image_0").mkdir(parents=True, exist_ok=True)
