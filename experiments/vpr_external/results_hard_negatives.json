@@ -1,0 +1,23 @@
+{
+  "00": {
+    "easy_negatives": 6572,
+    "hard_negatives": 9211,
+    "frac_median_hard": 0.015,
+    "frac_below_030": 9211,
+    "frac_below_030_pct": 100.0
+  },
+  "05": {
+    "easy_negatives": 3977,
+    "hard_negatives": 5828,
+    "frac_median_hard": 0.023,
+    "frac_below_030": 5828,
+    "frac_below_030_pct": 100.0
+  },
+  "06": {
+    "easy_negatives": 965,
+    "hard_negatives": 2752,
+    "frac_median_hard": 0.085,
+    "frac_below_030": 2752,
+    "frac_below_030_pct": 100.0
+  }
+}

@@ -960,6 +960,17 @@ such a pipeline rests on a constant, and that a stereo pair --- which measures t
 quantity with disparity to $1.8\%$ median scale error --- is not an upgrade of the same
 kind of approximation but a different kind of quantity.
 
+The numbers that make this concrete, on the metric labels of
+Section~\ref{sec:exp:loop}: at the descriptor gate of $0.90$, sequences 00, 05 and 06
+carry 9\,211, 5\,828 and 2\,752 candidate pairs that are further than twenty metres
+apart --- look-alikes that are not the same place, and the majority of all negatives.
+Patch agreement refuses every one of them, $100\%$ in each sequence, while all 906,
+410 and 215 true revisits survive the same threshold. A descriptor alone is not wrong
+about these pairs in the sense of ranking them first; it simply cannot refuse them at a
+threshold that keeps the revisits. That is the whole job of the second stage, and it is
+why the comparison in Table~\ref{tab:loop_closure} moves by a factor of six to
+twenty-seven rather than by a few percent.
+
 \subsection{A Lesion Table for the Two-Stage Decision}
 \label{sec:exp:lesion}
 The claim of this paper is structural: the system does what a person does, in the
