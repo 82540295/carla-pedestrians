@@ -17,6 +17,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+WIDTH = 640
 FX = FY = 320.0
 CX, CY = 320.0, 240.0
 BASELINE = 0.54
@@ -24,8 +25,12 @@ K = np.array([[FX, 0, CX], [0, FY, CY], [0, 0, 1.0]])
 
 
 def disparity(left, right):
+    # The search range has to follow the width: doubling the resolution doubles the
+    # disparity of every object, so a fixed 64 would silently double the nearest depth
+    # the matcher can see (2.7 m -> 5.4 m) and throw away the near field.
+    num_disp = int(64 * WIDTH / 640)
     m = cv2.StereoSGBM_create(
-        minDisparity=0, numDisparities=64, blockSize=5,
+        minDisparity=0, numDisparities=num_disp, blockSize=5,
         P1=8 * 5 * 5, P2=32 * 5 * 5, uniquenessRatio=10,
         speckleWindowSize=100, speckleRange=2, disp12MaxDiff=1,
         mode=cv2.STEREO_SGBM_MODE_HH)
@@ -70,6 +75,18 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     root = Path(a.run)
+    global WIDTH, FX, FY, CX, CY, BASELINE, K
+    meta = {}
+    mp = root / "meta.txt"
+    if mp.is_file():
+        for line in mp.read_text(encoding="utf-8").splitlines():
+            k, _, v = line.partition(" ")
+            meta[k.strip()] = v.strip()
+    WIDTH = int(meta.get("width", 640))
+    FX = FY = float(meta.get("fx", 320.0))
+    CX, CY = float(meta.get("cx", WIDTH / 2)), float(meta.get("cy", 240.0))
+    BASELINE = float(meta.get("baseline", 0.54))
+    K = np.array([[FX, 0, CX], [0, FY, CY], [0, 0, 1.0]])
     gt = np.loadtxt(root / "ground_truth.txt")
     n = min(len(gt) - 1, a.frames)
     rows, solved = [], 0

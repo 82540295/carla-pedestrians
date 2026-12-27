@@ -41,10 +41,14 @@ def main(argv=None) -> int:
     ap.add_argument("--port", type=int, default=2000)
     ap.add_argument("--town", default="Town03")
     ap.add_argument("--seconds", type=float, default=120.0)
+    ap.add_argument("--width", type=int, default=W)
+    ap.add_argument("--height", type=int, default=H)
     ap.add_argument("--speed", type=float, default=8.0, help="m/s target speed")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
+    global W, H
+    W, H = a.width, a.height
     out = Path(a.out)
     (out / "image_0").mkdir(parents=True, exist_ok=True)
     (out / "image_1").mkdir(parents=True, exist_ok=True)
