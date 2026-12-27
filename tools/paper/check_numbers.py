@@ -44,6 +44,22 @@ def main():
             collect(json.loads(f.read_text(encoding="utf-8")), values)
         except Exception:
             continue
+    # Numbers also arrive as CSV columns, .txt dumps and the .md tables the repeat and
+    # ablation runs write beside their JSON. Scanning only JSON left six values in the
+    # manuscript untraceable that were in fact produced by real runs.
+    text_suffixes = {".csv", ".txt", ".md"}
+    for f in RESULTS.rglob("*"):
+        if f.suffix.lower() not in text_suffixes or not f.is_file():
+            continue
+        try:
+            body = f.read_text(encoding="utf-8", errors="ignore")
+        except Exception:
+            continue
+        for tok in re.findall(r"-?\d+\.\d+", body):
+            try:
+                values.add(float(tok))
+            except ValueError:
+                continue
     print(f"numbers in results: {len(values)}")
 
     text = TEX.read_text(encoding="utf-8")
@@ -58,9 +74,12 @@ def main():
     missing = []
     for tok, dec, v in seen:
         tol = 0.51 * 10 ** (-dec)
-        if any(abs(v - x) <= tol for x in values):
+        # The regex captures magnitudes, and a minus sign in the prose may sit inside a
+        # math group, so test both signs: $-765.40$ against a stored -765.4045 is a match.
+        if any(abs(s * v - x) <= tol for x in values for s in (1.0, -1.0)):
             continue
-        if any(abs(v / 100.0 - x) <= 0.51 * 10 ** (-(dec + 2)) for x in values):
+        if any(abs(s * v / 100.0 - x) <= 0.51 * 10 ** (-(dec + 2))
+               for x in values for s in (1.0, -1.0)):
             continue
         missing.append((tok, dec))
 
