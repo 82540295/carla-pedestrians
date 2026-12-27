@@ -1,13 +1,13 @@
 {
   "seq": "00",
   "edges": 79,
-  "draws": 8,
+  "draws": 30,
   "ate_none": 24.865,
   "ate_full": 10.101,
   "drop_point_pct": 59.38,
   "drop_ci95": [
-    57.2,
-    60.4
+    54.5,
+    60.3
   ],
   "reproduces_published": true
 }
