@@ -447,7 +447,7 @@ core, and the loop line. All numbers in the table are regenerated from the
 released frames-free bundle by \texttt{experiments/reproduce\_kbs\_numbers.py};
 the repeat-run statistics are reported separately in
 Section~\ref{sec:exp:repeats}.
-Table~\ref{tab:main} is the main results table in TIP format. The learned descriptor and matcher comparisons appear in Tables~\ref{tab:desc} and \ref{tab:sgbaseline} instead of as extra rows, because they are scored on the same candidate population and are not end-to-end systems.
+Table~\ref{tab:main} is the main results table in TIP format. The learned descriptor and matcher comparisons appear in Tables~\ref{tab:desc} and \ref{tab:gates} instead of as extra rows, because they are scored on the same candidate population and are not end-to-end systems.
 
 \begin{table}[t]
 \centering
@@ -496,7 +496,7 @@ $10$\,m. The population holds $32\,210$ pairs with $806$ true edges
 cannot be evaluated on strided frames, so the population is a superset of what
 the deployed conjunction sees.
 
-Table~\ref{tab:patchap} gives average precision. As a ranking score the patch
+Table~\ref{tab:gates} gives average precision. As a ranking score the patch
 term is better on none of the three sequences that have true edges: $0.909$
 against $0.837$ on Town07, where the descriptor already succeeds, $0.241$
 against $0.217$ on KITTI~07, and $0.008$ for both on Town05, where the true
@@ -523,32 +523,6 @@ $0.15$, because the real retrace runs $5$--$10$\,m off the original pass
 Town05 no true edge reaches $0.94$ at all, so no verifier downstream of the
 cosine can recover them.
 
-\begin{table}[t]
-\centering
-\caption{Patch agreement as a verifier over the whole candidate population
-($10\,000$ pairs for the towns, $2\,210$ for KITTI~07; top-10 shortlist per
-query, $50$\,m arc separation, $60^\circ$ heading gate, true edge $<10$\,m,
-Town03 has no true edge). Average precision is a within-sequence ranking
-statistic, so the last column is the mean of the three sequences and not a
-pooled AP; the precision/recall rows count each sequence's own true edges.}
-\label{tab:patchap}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-& Town05 & Town07 & KITTI~07 & mean \\
-\midrule
-True edges        & 155     & 548     & 103    & -- \\
-AP cosine         & 0.008   & 0.909   & 0.241  & 0.386 \\
-AP patch $a_{tj}$ & 0.008   & 0.837   & 0.217  & 0.354 \\
-AP cascade        & 0.000   & 0.879   & 0.167  & 0.352 \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{precision / recall at the gate}} \\
-$\rho\geq0.94$                 & 0 / 0     & 28.5 / 96.5 & 34.0 / 33.0 & -- \\
-$+\,a_{tj}\geq0.10$            & 0 / 0     & 48.7 / 93.1 & 42.9 / 11.7 & -- \\
-$+\,a_{tj}\geq0.15$            & 0 / 0     & 61.4 / 87.4 & 80.0 / 7.8  & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \begin{figure}[t]
 \centering
@@ -572,38 +546,14 @@ weights are used for every sequence, frames are fed as grayscale at $640$\,px
 on the long side, and a pair is scored by the number of matches that a
 USAC\_MAGSAC fundamental-matrix fit with a $1.5$\,px threshold and $1\,000$
 iterations keeps as inliers. No candidate is re-mined, so every row is the same
-image pair with the same label as in Table~\ref{tab:patchap}.
+image pair with the same label as in Table~\ref{tab:gates}.
 
-\begin{table}[t]
-\centering
-\caption{Verification on identical candidate pairs. Every column is an average
-precision over the same rows; latency is wall-clock per pair on an RTX~5070
-Laptop GPU, covering both frames' keypoint extraction, matching and the robust
-fit. The last two rows are the cost of the front end itself.}
-\label{tab:sgbaseline}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-& Town05 & Town07 & KITTI~07 & mean \\
-\midrule
-True edges              & 155    & 548    & 103    & -- \\
-AP cosine               & 0.008  & 0.909  & 0.241  & 0.386 \\
-AP patch $a_{tj}$       & 0.008  & 0.837  & 0.217  & 0.354 \\
-AP SuperGlue inliers    & 0.097  & 0.931  & 0.921  & 0.650 \\
-AP SuperGlue inlier ratio & 0.125 & 0.649 & 0.884  & 0.553 \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{cost per decision}} \\
-SuperGlue, ms per pair  & \multicolumn{3}{c}{$67.7$ (Town07), $70.6$ (KITTI~07)} & -- \\
-patch term, ms per candidate & \multicolumn{3}{c}{$0.40$\,MMAC, $1.4$--$2.0$ amortised} & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 SuperGlue is the better ranker, and on the two sequences where the front end
 ranks badly it is not close: $0.921$ against $0.241$ on KITTI~07 and $0.097$
 against $0.008$ on Town05, while on Town07, where the descriptor already works,
 the gain is marginal ($0.931$ against $0.909$) and the inlier ratio is a worse
-score than plain cosine ($0.649$). Read with Table~\ref{tab:patchap} this
+score than plain cosine ($0.649$). Read with Table~\ref{tab:gates} this
 settles what the gate is for. It is not a verification rule that competes with
 a matcher; it is a front end cheap enough to score every frame in the gallery.
 Over the $1\,000$-frame sequences used here, ranking the whole gallery with
@@ -685,7 +635,7 @@ patch agreement is not a stronger ranking score ($0.571$ against $0.681$ on
 $00$, $0.524$ against $0.624$ on $06$, a tie on $05$). What the term buys is
 the same as before, precision at a fixed operating point rather than a better
 ordering, and the price of that precision is measured on the same rows in
-Table~\ref{tab:patchap}. Sequence $06$ separates the two effects cleanly: it is
+Table~\ref{tab:gates}. Sequence $06$ separates the two effects cleanly: it is
 a short, sharply repeating loop, so retrieval is nearly saturated ($98.2\%$
 recall@$1$, $100\%$ recall@$5$) while the AP gap is the widest, which is what
 one expects from a same-viewpoint test applied to a track that returns along a
@@ -1255,10 +1205,10 @@ KITTI~09 & 5  & 100.0 / 100.0 & 100.0 / 100.0 & 100.0 / 100.0 \\
 \label{sec:exp:transfer}
 The previous two subsections move in opposite directions: a trained descriptor
 retrieves better, but the deployed gate was tuned on the frozen one. We
-therefore rebuild the candidate population of Table~\ref{tab:patchap} three
+therefore rebuild the candidate population of Table~\ref{tab:gates} three
 times, once per retriever scoring the ten candidates, and run the same
 verification stage over all three (Table~\ref{tab:transfer}). The DINOv2-S rows
-reproduce Table~\ref{tab:patchap} exactly at the deployed threshold
+reproduce Table~\ref{tab:gates} exactly at the deployed threshold
 ($28.5\%$ precision at $96.5\%$ recall on Town07), so the label set is the one
 of that table; the other two shortlists cover $561$ and $780$ of Town07's
 positives, which is why the rows are not divided by the same number.
@@ -1299,7 +1249,7 @@ scored by the frozen DINOv2-S, by CosPlace or by EigenPlaces, identical protocol
 ($10\,000$ pairs for the towns, $2\,210$ for KITTI~07). AP is within-population;
 P/R are at the deployed $0.94$ and at $0.90$ combined with agreement
 $\ge0.20$. The DINOv2-S rows are the operating points of
-Table~\ref{tab:patchap}.}
+Table~\ref{tab:gates}.}
 \label{tab:transfer}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -1527,7 +1477,7 @@ The core is reported with at least three seeds per route and paired one-sided Wi
 \begin{table}[t]
 \centering
 \caption{Components of the verifier ablated on the fixed candidate population
-of Table~\ref{tab:patchap}. Top: mean-pooled versus max-pooled versus
+of Table~\ref{tab:gates}. Top: mean-pooled versus max-pooled versus
 facade-band descriptors, and the patch term, as average precision. Bottom: the
 ORB inlier gate at its deployed threshold of $0.30$.}
 \label{tab:ablation}
