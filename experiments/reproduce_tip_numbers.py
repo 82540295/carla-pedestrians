@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the KBS-snapshot numbers from the released frames-free bundle.
+"""Reproduce the reported numbers from the released frames-free bundle.
 
 This is the TIP-workspace counterpart of ``legacy/neuro/kbs/run_all_checks.py``. It
 implements the checks on top of the :mod:`bilm` package (independent code path) and

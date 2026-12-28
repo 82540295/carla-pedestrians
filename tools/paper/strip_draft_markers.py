@@ -18,7 +18,7 @@ OLD_HEADER = r"""%% ============================================================
 %%  - Format: IEEEtran, journal, two-column, 10 pt.
 %%  - Red [TBD: ...] markers = results/analyses that must be produced before
 %%    submission (see docs/TIP_CHECKLIST.md and docs/REVISION_MAP.md).
-%%  - Numbers that are NOT red are verified by experiments/reproduce_kbs_numbers.py
+%%  - Numbers that are NOT red are verified by experiments/reproduce_tip_numbers.py
 %%    against the frames-free bundle (report: experiments/reproduce_report.json).
 %% ============================================================================
 """

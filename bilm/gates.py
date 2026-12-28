@@ -6,12 +6,16 @@ The deployed loop gate accepts a candidate pair ``(t, j*)`` iff
     streak(t, j*)     >= 15                  (persistence, frames)
     |dpsi|            <= 60 deg              (orientation gate)
     t - j*            >= 300                 (frame separation)
+    EKF arc           >= 50 m                (arc separation, checked upstream)
     sum_i |c_i|       <= 35 m                (cumulative correction budget)
-    ORB inlier share  >= 0.30                (geometric verification, when run)
+    ORB inliers       >= 10                  (geometric verification, when run)
+    ORB inlier share  >= 0.10
+    patch agreement   >= 0.30                (share of 1036 patch pairs above 0.9)
 
-Constants are the deployed set of the KBS manuscript (Table: "deployed loop-closure
+Constants are the deployed set of the manuscript (Table: "deployed loop-closure
 gate set"). ``arc_min_m = 50`` is the minimum EKF-odometry arc separation between the
-two frames before a candidate is considered at all.
+two frames before a candidate is considered at all. The 0.30 constant belongs to the
+patch-agreement gate; the ORB inlier share threshold is 0.10.
 """
 
 from __future__ import annotations
@@ -46,7 +50,7 @@ class LoopGate:
     min_separation: int = 300
     arc_min_m: float = 50.0
     budget_m: float = 35.0
-    inlier_floor: float = 0.30
+    inlier_floor: float = 0.10
 
 
 @dataclass(frozen=True)
@@ -109,7 +113,8 @@ def patch_agreement(a: np.ndarray, b: np.ndarray, threshold: float = 0.9) -> flo
 
     ``a`` and ``b`` are ``(K, D)`` patch-token grids of two frames, row-aligned. This is
     the per-patch agreement statistic that separates genuine revisits from false edges
-    (17.2% / 11.1% vs 1.2--3.0% at threshold 0.9 in the KBS audit).
+    (48.4% of patch pairs above 0.9 for true pairs against 2.0% for false candidates
+    on the moving-frame Town07 population).
     """
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)

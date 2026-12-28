@@ -42,6 +42,9 @@ class TestVerdict(unittest.TestCase):
 
     def test_rejects_geometry(self):
         self.assertEqual(gates.verdict(self._good(inlier_share=0.065)), (False, "geometry"))
+        # the deployed ORB inlier share floor is 0.10; 0.30 is the patch-agreement gate
+        self.assertEqual(gates.verdict(self._good(inlier_share=0.09)), (False, "geometry"))
+        self.assertTrue(gates.verdict(self._good(inlier_share=0.10))[0])
         # geometry check not run -> no rejection on that term
         self.assertTrue(gates.verdict(self._good(inlier_share=None))[0])
 

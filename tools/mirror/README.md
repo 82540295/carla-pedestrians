@@ -20,7 +20,7 @@ git clone https://git.code.tencent.com/tipshuju/bilm-cache.git D:\data\bilm-cach
 python D:\data\bilm-cache\restore.py --dest D:\bilm_tip\cache
 # bundle
 git -c core.autocrlf=false clone https://git.code.tencent.com/tipshuju/bilm-assets.git D:\data\assets
-python experiments\reproduce_kbs_numbers.py `
+python experiments\reproduce_tip_numbers.py `
     --data-root D:\data\frames\NLM_Repro_Assets_20261128\datasets `
     --backup-root D:\data\assets\repro_assets --json report.json
 ```

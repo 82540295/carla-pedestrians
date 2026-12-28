@@ -36,7 +36,7 @@ from claims).
 
 ## 3. Number verification against the frames-free bundle
 
-Run: `experiments/reproduce_kbs_numbers.py` (report: `experiments/reproduce_report.json`, 219 checks, after the 2026-12-23 bundle patch).
+Run: `experiments/reproduce_tip_numbers.py` (report: `experiments/reproduce_report.json`, 219 checks, after the 2026-12-23 bundle patch).
 
 | Status | Count | Meaning |
 |---|---|---|

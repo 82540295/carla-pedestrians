@@ -106,7 +106,7 @@ Status legend: `[x]` done in this workspace · `[ ]` pending · `[~]` partially 
 
 - [x] `bilm/` pure-Python package (sequences, seqio, geometry, metrics, gates, manifest, vpr, stats, CLI).
 - [x] 41 unit tests pass (`python -m unittest discover -s tests`).
-- [x] `experiments/reproduce_kbs_numbers.py`: PASS 218 / FAIL 0 / SKIP 1 / KNOWN_GAP 0 (bundle patched 2026-12-23).
+- [x] `experiments/reproduce_tip_numbers.py`: PASS 218 / FAIL 0 / SKIP 1 / KNOWN_GAP 0 (bundle patched 2026-12-23).
 - [x] Frozen reference numbers copied to `experiments/reference/`.
 - [x] `experiments/vpr_bench/run_sequence_vpr.py` + `results_sequence_vpr.json` + `RESULTS.md`.
 - [x] `experiments/multiseed_stats/compute_multiseed.py` + `results_multiseed.json` + `MULTISEED.md`

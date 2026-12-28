@@ -51,7 +51,7 @@ python -m bilm verify-manifest D:\bilm_tip\assets\repro_assets
 python -m bilm evaluate --sequence-dir D:\bilm_tip\assets\repro_assets\datasets\Town05Data_IMU_Fusion
 
 # full reproduction check (report written to experiments/reproduce_report.json)
-python experiments\reproduce_kbs_numbers.py `
+python experiments\reproduce_tip_numbers.py `
     --data-root  D:\bilm_tip\assets\repro_assets\datasets `
     --backup-root D:\bilm_tip\assets\repro_assets\baselines\_p11_backup_20261014 `
     --json experiments\reproduce_report.json
@@ -61,7 +61,7 @@ Expected last line: `summary: PASS 218  FAIL 0  SKIP 1  KNOWN_GAP 0` (exit code 
 
 ## 3. What the report means
 
-`experiments/reproduce_kbs_numbers.py` re-checks 219 cells against
+`experiments/reproduce_tip_numbers.py` re-checks 219 cells against
 `experiments/reference/expected_values.json` and `se3_metrics.json`:
 
 | Status | Count | Meaning |

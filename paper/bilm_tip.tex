@@ -49,7 +49,8 @@ visual--vestibular system that we describe only as far as the image-level claims
 require. Scene descriptors are mean-pooled frozen
 DINOv2 patch tokens, and a loop candidate is accepted only when descriptor
 similarity, temporal persistence, orientation agreement, frame separation,
-cumulative correction budget, and ORB inlier share all pass. A per-patch
+arc separation, cumulative correction budget, ORB inlier share and per-patch
+agreement all pass. A per-patch
 agreement statistic separates genuine revisits from false candidates
 ($48.4\%$ of patch pairs above $0.9$ agreement for a true revisit against $2.0\%$
 for a false candidate). Read as a front end
@@ -65,11 +66,15 @@ unchanged across three front ends whose retrieval differs by seventeen points.
 The ventral identity
 stream, gated by a dorsal structure stream, feeds a ten-state EKF in which visual
 and vestibular velocity estimates are fused in the frequency domain with
-complementary low- and high-pass responses crossing at $10$\,rad/s.
-On four CARLA towns and two KITTI sequences the loop line
-reduces Sim(3) ATE RMSE on five of six sequences, and an untuned gate lowers
-held-out KITTI~09 shape error by 6.8\%. An open,
-frames-free reproduction bundle regenerates the reported cells of this paper.
+complementary low- and high-pass responses: the design crossover is $10$\,rad/s,
+while the deployed gain measures $63$--$200$\,rad/s with coherence $0.48$--$0.53$.
+Closed loop, the loop line cuts anchored terminal drift on a closed CARLA
+turnaround from $765.84\pm24.57$\,m to $15.23\pm23.11$\,m in all six repeats, and
+verified loops cut a drifting stereo front end's error by $30$--$59\%$ on KITTI
+odometry $00/05/06$; on fixed-start town routes the repeats show no established
+margin over the scale-corrected EKF (Town05 $p=0.78$) or the EKF core (Town03
+$p=0.44$). An untuned gate lowers held-out KITTI~09 shape error by 6.8\%, and an
+open, frames-free reproduction bundle regenerates the reported cells.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -120,7 +125,8 @@ The contributions of this paper are listed below. Two trained place-recognition 
 frozen DINOv2-S patch tokens. Given two frames $t$ and $j$, we compute a
 mean-pooled scene descriptor, per-patch cosine agreement, and an ORB inlier
 share; a candidate is accepted only if similarity, persistence, orientation,
-separation, correction budget and inlier share pass together. A true revisit puts $48.4\%$ of its $1036$ patch pairs above $0.9$ agreement, a false
+frame and arc separation, correction budget, inlier share ($\geq0.10$, at least
+$10$ inliers) and per-patch agreement ($\geq0.30$) pass together. A true revisit puts $48.4\%$ of its $1036$ patch pairs above $0.9$ agreement, a false
 candidate $2.0\%$; the mean agreement is far weaker evidence on its own, $79.5\%$
 against $49.0\%$, because mismatched views still agree on average over half the grid. Scored over $11\,213$ town candidate
 pairs drawn from moving frames the statistic turns out to be a same-viewpoint
@@ -128,7 +134,7 @@ test rather than a retrieval score: the share of its patch pairs above $0.9$
 falls from $74.6\%$ below $1$\,m of residual to $24.4\%$ at $3$--$5$\,m, and
 applied to the $2\,142$ pairs the geometric gate accepts on Town07 it leaves
 $23$, at $58.97\%$ recall, every one of them a true revisit.
-\item \textbf{A front end priced against a learned matcher.} On the candidate pairs shared with SuperPoint--SuperGlue, the cheap stage keeps every
+\item \textbf{A front end priced against a learned matcher.} On the candidate pairs shared with SuperPoint--SuperGlue \cite{superpoint2018,superglue2020}, the cheap stage keeps every
 true edge inside ten proposals (recall@$10=1.00$) at $0.40$\,MMAC per candidate,
 and the matcher it feeds decides the answer: rank-one accuracy over the pooled
 sequences rises from $65.7\%$ to $91.6\%$ when SuperGlue re-ranks those ten
@@ -141,10 +147,11 @@ as a replacement.
 The ventral stream is gated by the dorsal stream before its velocity estimate
 is combined with the vestibular estimate through a complementary design with a
 nominal crossover of $\omega_c=10$\,rad/s, so slow visual motion and fast
-inertial transients are weighted without arbitration; Section~\ref{sec:exp:patch}
-measures the response the deployed Kalman gain actually applies, which is
-wider-band than the design curve and is reported as such.
-The ablation is against the variants of the same code --- pure visual, pure inertial, and the full core --- and not against ORB-SLAM3, VINS-Fusion or OpenVINS. Those systems are tuned for their own sensor suites; running them here would require re-tuning this core as well, and the comparison would then measure the tuning. Section~VI states this as the boundary of the claim.
+inertial transients are weighted without arbitration; Section~\ref{sec:exp:abl}
+measures the response the deployed Kalman gain actually applies: on four
+sequences the estimated crossover is $63$--$200$\,rad/s with coherence
+$0.48$--$0.53$, wider-band than the design curve, and it is reported as such.
+The ablation is against the variants of the same code --- pure visual, pure inertial, and the full core --- and not against ORB-SLAM3, VINS-Fusion or OpenVINS. Those systems are tuned for their own sensor suites; running them here would require re-tuning this core as well, and the comparison would then measure the tuning. Section~\ref{sec:discussion} states this as the boundary of the claim.
 \item \textbf{Reproducible evaluation package.} A pure-Python toolkit
 (\texttt{bilm}), unit tests, and a frames-free reproduction bundle that
 regenerates the reported trajectory metrics cell by cell on the released
@@ -156,7 +163,7 @@ system is organised the way the task is performed rather than the way it is usua
 decomposed: a place first feels familiar, and only a second, costlier step decides
 whether that feeling is allowed to change the map. Section~\ref{sec:method:verify}
 makes the two steps separate objects, Section~\ref{sec:exp:loop} switches the second
-one off on purpose and reports what that costs, and Section~VI names the one step a
+one off on purpose and reports what that costs, and Section~\ref{sec:discussion} names the one step a
 person can take and this implementation cannot. Everything else in the paper --- the
 filter, the map, the retrieval --- exists to give that distinction something to act
 on.
@@ -178,7 +185,7 @@ head-direction networks extend the idea to continuous attractors
 works couple them to deep visual features or event sensors
 \cite{shen2024orbneuro,lu2025hybridneuro}. These systems establish the
 computational vocabulary---template, experience, loop edge---but leave the
-verification of loop edges essentially heuristic. The bio-inspired vision and place-recognition literature on which the architecture draws is cited in Sections~\ref{sec:related} and II-B.
+verification of loop edges essentially heuristic. The bio-inspired vision and place-recognition literature on which the architecture draws is cited in Sections~II-A and II-B.
 
 \subsection{Visual Place Recognition and Loop-Closure Verification}
 Modern place recognition is dominated by learned global descriptors: NetVLAD
@@ -203,7 +210,7 @@ joint estimator; loosely coupled pipelines fuse filtered velocity estimates.
 Frequency-domain complementary filtering occupies the classical middle ground
 \cite{Angelaki2004,Cullen2012}. Learned dense depth has made monocular scale
 estimation a viable alternative to filter-internal scale states
-\cite{teed2021droid}. The fusion stage is deliberately not a learned one: its five observation branches and their covariances are fixed, so it can be read and re-derived by a reader. Learned inertial--visual odometry is therefore outside the scope of the comparison, and that boundary is stated in Section~VI rather than left to the reader.
+\cite{teed2021droid}. The fusion stage is deliberately not a learned one: its five observation branches and their covariances are fixed, so it can be read and re-derived by a reader. Learned inertial--visual odometry is therefore outside the scope of the comparison, and that boundary is stated in Section~\ref{sec:discussion} rather than left to the reader.
 
 %% ==================== III. METHOD ====================
 \section{Method}
@@ -283,21 +290,21 @@ H_{\mathrm{LP}}(\omega)=\frac{1}{1+(\omega/\omega_c)^{2}},\qquad
 H_{\mathrm{HP}}(\omega)=1-H_{\mathrm{LP}}(\omega),
 \label{eq:complement}
 \end{equation}
-with a design crossover $\omega_c=10$\,rad/s, so $H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ at
-all frequencies (\figref{fig:fusion}).
+with a design crossover $\omega_c=10$\,rad/s (the design intent; the deployed
+gain, measured in Section~\ref{sec:exp:abl}, is wider-band), so
+$H_{\mathrm{LP}}+H_{\mathrm{HP}}=1$ at all frequencies (\figref{fig:fusion}).
 
-The crossover is a design value, and Section~\ref{sec:exp} measures what the
+The crossover here is a design intent, and Section~\ref{sec:exp:abl} measures what the
 deployed filter actually does rather than assuming it. The response is estimated
-from the recorded signals by Welch's method: with $d_t=v^{\mathrm{vis}}_t-v^{\mathrm{imu}}_t$
+from the recorded signals by Welch's method \cite{welch1967}: with $d_t=v^{\mathrm{vis}}_t-v^{\mathrm{imu}}_t$
 as input and $r_t=v^{\mathrm{fused}}_t-v^{\mathrm{imu}}_t$ as output, the transfer
 estimate $\hat H(\omega)=S_{rd}(\omega)/S_{dd}(\omega)$ is fitted to the
 low-pass magnitude of \eqref{eq:complement}, with the magnitude-squared coherence
 reported alongside so that a fit on incoherent bins is visible as such. The
 estimate is formed on the same 20\,Hz cadence as the filter, with the sample rate
 of each sequence taken from its own timestamps rather than assumed. The measured
-crossover is reported in Section~\ref{sec:exp} together with its coherence; it is
-not $10$\,rad/s, and the manuscript says so instead of quoting the design value
-as a result.
+crossover is reported in Section~\ref{sec:exp:abl} together with its coherence; it is
+not $10$\,rad/s, and we quote the measured value rather than the design one.
 
 \begin{figure}[t]
 \centering
@@ -385,7 +392,9 @@ sequences; the held-out KITTI~09 run uses the same set.
 
 \begin{table}[t]
 \centering
-\caption{Deployed loop-closure gate set.}
+\caption{Deployed loop-closure gate set. Geometry: $1.0$\,px ORB match, at
+least $10$ inliers, inlier share $\geq0.10$; the $0.30$ constant is the
+patch-agreement threshold, not an ORB share.}
 \label{tab:gateconst}
 \begin{tabular}{@{}lll@{}}
 \toprule
@@ -397,7 +406,8 @@ Orientation    & $|\Delta\psi|$           & $\leq 60^\circ$ \\
 Separation     & $t-j$                    & $\geq 300$ frames \\
 Arc separation & EKF-odometry arc         & $\geq 50$\,m \\
 Budget         & $\sum_i |c_i|$           & $\leq 35$\,m \\
-Geometry       & ORB inlier share         & $\geq 0.30$ \\
+Geometry       & ORB inliers / inlier share & $\geq 10$ / $\geq 0.10$ \\
+Patch agreement & $a_{tj}$ of Eq.~\eqref{eq:patch-agree} & $\geq 0.30$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -431,35 +441,43 @@ asserting it.
 \subsection{Datasets and Protocol}
 Six sequences are used: four CARLA towns (Town05, Town03, Town07, Town10HD;
 5\,000 frames each), KITTI~07 (1\,101 frames) and held-out KITTI~09.
-The evaluated set is the six sequences of Section~\ref{sec:exp}. EuRoC and TartanAir are not included: the filter constants are fixed across all runs by design, and re-sweeping them for a different sensor suite would change the object under test rather than extend it. Trajectory error is reported under two alignment calibers:
-SE(3) rigid alignment (tests metric scale) and Sim(3) alignment (shape only);
-terminal drift is the final aligned position error over ground-truth path
-length.
+The evaluated set is the six sequences of Section~\ref{sec:exp}. EuRoC and TartanAir are not included: the filter constants are fixed across all runs by design, and re-sweeping them for a different sensor suite would change the object under test rather than extend it. Trajectory error is reported under Sim(3) alignment (shape and scale); terminal drift is the final aligned position error over ground-truth path
+length. Rigid SE(3) errors for the same runs are in the released repository.
 
 \subsection{Trajectory Accuracy}
 Table~\ref{tab:main} lists the Sim(3) ATE RMSE of monocular ORB VO, the EKF
-core, and the loop line. All numbers in the table are regenerated from the
-released frames-free bundle by \texttt{experiments/reproduce\_kbs\_numbers.py};
-the repeat-run statistics are reported separately in
+core, the EKF with the depth-scale branch (EKF+scale), and the loop line. All
+numbers in the table are regenerated from the released frames-free bundle by
+\texttt{experiments/reproduce\_tip\_numbers.py}; repeat-run statistics are in
 Section~\ref{sec:exp:repeats}.
-Table~\ref{tab:main} is the main results table in TIP format. The learned descriptor and matcher comparisons appear in Tables~\ref{tab:desc} and \ref{tab:gates} instead of as extra rows, because they are scored on the same candidate population and are not end-to-end systems.
+The learned descriptor and matcher comparisons appear in
+Tables~\ref{tab:kitti}--\ref{tab:matcher_swap}, \ref{tab:desc} and
+\ref{tab:transfer} instead of as extra rows, because they score the same
+candidate population and are not end-to-end systems. The scale branch is a
+CARLA-trained head and is not run on KITTI; with the loop line it forms the
+full system, whose single runs on the four towns are $18.07$ (Town05), $15.31$
+(Town03), $28.75$ (Town07) and $14.44$\,m (Town10HD) and whose repeats are the
+Full rows of Table~\ref{tab:repeats}.
 
 \begin{table}[t]
 \centering
-\caption{Sim(3) ATE RMSE (m) on the six sequences (verified from the released
-bundle; single runs). These are the only numbers in the paper produced by the full visual--inertial estimator; every other table scores an image-level decision.}
+\caption{Sim(3) ATE RMSE (m) on the six sequences (released bundle; single
+runs). EKF+scale is the core with the depth-scale branch (CARLA towns only);
+the loop line is the core plus verified loops, without that branch. Town rows
+are archived single runs; repeat estimates are in
+Tables~\ref{tab:repeats} and \ref{tab:p2repeats}.}
 \label{tab:main}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Sequence & Length (m) & VO & EKF & Loop line \\
+Sequence & Length (m) & VO & EKF & EKF+scale & Loop line \\
 \midrule
-Town05     & 485.6 & 48.26 & 44.44 & 41.14 \\
-Town03     & 473.5 & 49.10 & 23.36 & 22.91 \\
-Town07     & 617.9 & 50.07 & 40.64 & 39.49 \\
-Town10HD   & 452.3 & 35.86 & 18.61 & 18.61 \\
-KITTI07    & 692.1 & 27.84 & 22.09 & 18.45 \\
-KITTI09    &  --   & 207.83 & 40.13 & 37.40 \\
+Town05     & 485.6 & 48.26 & 44.44 & 20.10 & 41.14 \\
+Town03     & 473.5 & 49.10 & 23.36 & 16.07 & 22.91 \\
+Town07     & 617.9 & 50.07 & 40.64 & 27.90 & 39.49 \\
+Town10HD   & 452.3 & 35.86 & 18.61 & 14.44 & 18.61 \\
+KITTI07    & 692.1 & 27.84 & 22.09 & --    & 18.45 \\
+KITTI09    &  --   & 207.83 & 40.13 & --   & 37.40 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -475,28 +493,35 @@ against $49.0\%$, so the share and not the mean is what the gate thresholds.
 \centering
 \includegraphics[width=\linewidth]{patch_agreement.pdf}
 \caption{Per-patch agreement separates genuine revisits from false loop
-candidates.}
+candidates. (a) Row-mean patch cosine down the $28$ patch rows for five example
+pairs, residuals in the legend. (b) Two single examples: a true revisit
+(frames $1065\rightarrow7$, $17\%$ of patches above $0.9$) and a false pair
+($1101\rightarrow148$, $1\%$). Population means over the moving-frame Town07
+pairs are $48.4\%$ (true) and $2.0\%$ (false) (\S\ref{sec:exp:patch}); the
+gates are calibrated on that statistic.}
 \label{fig:patch}
 \end{figure}
 
 Five edges cannot say how often the statistic fires, so the same statistic is
 scored over the candidate populations of the four towns, built as in
-\S\ref{sec:exp:loop}: frames sampled every five, resized to $518\times392$ and
+\S\ref{sec:exp:abl}: frames sampled every five, resized to $518\times392$ and
 re-encoded with the frozen DINOv2-S encoder, which reproduces the shipped
 embeddings to a cosine of $1.00000$, with candidates drawn only from frames that
-are moving, because $57$--$60\%$ of the frames in these sequences sit within
+are moving, because $56$--$60\%$ of the frames in these sequences sit within
 $2$\,cm of the previous one. The four populations hold $11\,213$ pairs with
 $154$ true edges (Town03 $42$, Town05 $35$, Town07 $39$, Town10HD $38$), a true
 edge being a pair within $5$\,m and $60^\circ$ with the $5$--$20$\,m band
 excluded. The streak gate cannot be evaluated on strided frames, so the
 population is a superset of what the deployed conjunction sees.
 
-As a ranking score the patch term is not a better retrieval score; it is a
-same-viewpoint test. On the resampled Town07 pairs the share above $0.9$ has a
-mean of $74.6\%$ below $1$\,m of residual and $35.3\%$, $35.9\%$ and $24.4\%$ in
-the $1$--$2$, $2$--$3$ and $3$--$5$\,m bins, and no true pair beyond $1$\,m puts
-a quarter of its patches above $0.9$. Those bins hold $9$, $7$, $6$ and $17$
-pairs, so the profile is quoted as a direction and not fitted. It is why the
+As a ranking score the patch term is not a better retrieval score on the town
+populations or behind the trained front ends; it is a same-viewpoint test, with
+one exception among the eight profiled rows of Table~\ref{tab:transfer}: the frozen
+descriptor on KITTI~07, where its average precision is $0.409$ against $0.323$
+for the cosine. On the resampled Town07 pairs the share above $0.9$ has a mean of $74.6\%$ below
+$1$\,m of residual and falls to $35.3\%$, $35.9\%$ and $24.4\%$ in the
+$1$--$2$, $2$--$3$ and $3$--$5$\,m bins; those bins hold $9$, $7$, $6$ and $17$
+pairs, so the profile is quoted as a direction, not fitted. It is why the
 gate can be a threshold rather than a learned score.
 
 Read as a second stage the term is a precision filter, and on the moving
@@ -506,11 +531,12 @@ precision and $92.3\%$ recall, $0.20$ gives $91.2\%$ at $79.5\%$, and the
 deployed $0.30$ gives $23$ pairs, all of them true, at $58.97\%$ recall. The
 price is recall, and it is paid at the operating point: each of the four towns
 loses between $6$ and $16$ true pairs to the $0.30$ threshold and gains none. On
-KITTI the same threshold cannot be raised, because there the inlier share of a
-true pair sits below $0.30$---recall falls to $68.6\%$, $47.6\%$ and $47.4\%$ at
-$0.30$ and to $3.75\%$ at $0.60$ on sequences 00, 05 and 06---so the $0.10$
-constant is what keeps recall at $99\%$, and the scale of the statistic is
-front-end dependent, as \S\ref{sec:exp:transfer} reports for the cosine.
+KITTI the inlier share cannot carry the same $0.30$: there recall falls to
+$68.6\%$, $47.6\%$ and $47.4\%$ at an inlier share of $0.30$ and to $3.75\%$,
+$2.07\%$ and $0.53\%$ at $0.60$ on sequences 00, 05 and 06, so it is the
+deployed $0.10$ that keeps recall at $99.2\%$, $98.8\%$ and $93.2\%$, and the
+scale of the statistic is front-end dependent, as \S\ref{sec:exp:transfer}
+reports for the cosine.
 
 
 
@@ -518,12 +544,13 @@ front-end dependent, as \S\ref{sec:exp:transfer} reports for the cosine.
 \label{sec:exp:sg}
 
 The patch term is a hand-defined rule, so the fair objection is that a learned
-matcher would do the same job better. To answer it, SuperPoint--SuperGlue is
+matcher would do the same job better. To answer it, SuperPoint--SuperGlue
+\cite{superpoint2018,superglue2020} is
 run over the identical candidate rows: SuperPoint is capped at $1\,024$
 keypoints (detector threshold $0.005$, NMS radius $4$), the outdoor SuperGlue
 weights are used for every sequence, frames are fed as grayscale at $640$\,px
 on the long side, and a pair is scored by the number of matches that a
-USAC\_MAGSAC fundamental-matrix fit with a $1.5$\,px threshold and $1\,000$
+USAC\_MAGSAC \cite{raguram2013usac} fundamental-matrix fit with a $1.5$\,px threshold and $1\,000$
 iterations keeps as inliers. No candidate is re-mined, so every row is the same
 image pair with the same label as in Table~\ref{tab:gates}.
 
@@ -535,12 +562,14 @@ the gain is marginal ($0.931$ against $0.909$) and the inlier ratio is a worse
 score than plain cosine ($0.649$). Read with Table~\ref{tab:gates} this
 settles what the gate is for. It is not a verification rule that competes with
 a matcher; it is a front end cheap enough to score every frame in the gallery.
-Over the $1\,000$-frame sequences used here, ranking the whole gallery with
-SuperGlue costs $68$\,s per query at $67.7$\,ms per pair, whereas the same
-matcher applied to the ten candidates this front end proposes costs $0.7$\,s,
-and the shortlist retains every true edge in all three sequences
-(recall@$10=1.00$; recall@$1$ is $0.18$, $0.12$ and $0.05$, so the ordering
-inside the shortlist is left to the verifier). The drop-in replacement is thus
+On Town05 and Town07 ($1\,000$ frames each, the two shortlisted town
+sequences), ranking the whole gallery with SuperGlue costs $68$\,s per query at
+$67.7$\,ms per pair, whereas the same matcher applied to the ten candidates
+this front end proposes costs $0.7$\,s, and the shortlist retains every true
+edge in each of the three sequences that have one---Town05, Town07 and
+KITTI~07 (recall@$10=1.00$; recall@$1$ is $0.05$, $0.18$ and $0.12$
+respectively, so the ordering inside the shortlist is left to the verifier).
+The drop-in replacement is thus
 one line of configuration, and the reported trajectory and sequence-level
 numbers are a floor for a system that spends $10$\,ms of GPU time per query
 rather than $68$\,s.
@@ -549,14 +578,17 @@ rather than $68$\,s.
 \centering
 \includegraphics[width=\linewidth]{cascade_curve.pdf}
 \caption{Rank-one accuracy of the full retrieval decision against the number of
-proposals the verifier is allowed to inspect, pooled over the three sequences
-with true edges ($143$ queries that have a positive in the shortlist). At one
-proposal every method is the cosine top-1 by construction; the verifier's value
-appears as the budget grows. SuperGlue re-ranking reaches $91.6\%$ at ten
-proposals ($0.68$\,s per query), plain cosine stays at $65.7\%$, and patch
-agreement falls below the top-1 it started from because it reorders by
-viewpoint agreement rather than by identity. The dashed line is the best any
-verifier could do with the same proposals.}
+proposals the verifier may inspect, pooled over Town05, Town07 and KITTI~07,
+the three sequences whose top-10 shortlist holds a positive ($143$ queries:
+$44$, $76$, $23$); the retrieval positive is $10$\,m as in
+Tables~\ref{tab:vpr} and \ref{tab:desc}, distinct from the $<5$\,m
+loop-verification positive of \S\ref{sec:exp:abl}. At one proposal
+every method is the cosine top-1 by construction; the verifier's value appears
+as the budget grows. SuperGlue re-ranking reaches $91.6\%$ at ten proposals
+($0.68$\,s per query), plain cosine stays at $65.7\%$, and patch agreement falls
+below the top-1 it started from because it reorders by viewpoint agreement
+rather than by identity. The dashed line is the best any verifier could do with
+the same proposals.}
 \label{fig:cascade}
 \end{figure}
 
@@ -583,13 +615,18 @@ in any design decision and whose poses are supplied with the dataset. Three
 sequences are used: $00$ ($909$ strided frames, $3\,721$\,m), $05$ ($553$,
 $2\,204$\,m) and $06$ ($221$, $1\,232$\,m). Frames are sampled every fifth
 image, a query is compared with the top $20$ earlier frames that lie at least
-$50$\,m back along the ground-truth path and within $10$\,m of it, and the
-frozen DINOv2-S descriptor is used exactly as in
-Section~\ref{sec:exp:patch}. No parameter is retuned for this benchmark.
+$50$\,m back along the ground-truth path; a retrieved frame is a hit when it
+lies within $10$\,m of the query along that path. This $10$\,m retrieval
+positive is the protocol of this subsection and
+Tables~\ref{tab:kitti}--\ref{tab:matcher_swap}, distinct from the $<5$\,m
+loop-verification positive of \S\ref{sec:exp:abl}. The frozen DINOv2-S
+descriptor is used as in Section~\ref{sec:exp:patch}. No parameter is
+retuned for this benchmark.
 
 \begin{table}[t]
 \centering
-\caption{KITTI odometry, image-only. Recall is over the $50$\,m arc prefix;
+\caption{KITTI odometry, image-only, with the $10$\,m retrieval positive.
+Recall is over the $50$\,m arc prefix;
 average precision is over the top-$20$ candidate population of the same
 sequences, with SuperGlue scored on the identical rows. The patch term neither
 helps nor hurts on $05$ and costs $0.08$--$0.10$ AP on the other two, while the
@@ -717,8 +754,9 @@ Sequence & SuperGlue & LightGlue \\
 \end{table}
 
 Table~\ref{tab:matcher_swap} asks whether the previous paragraph is a statement
-about verification or a statement about SuperGlue. LightGlue replaces it on the
-same shortlist, behind the same SuperPoint detector at the same resolution, and
+about verification or a statement about SuperGlue. LightGlue \cite{lightglue2023}
+replaces it on the same shortlist, behind the same SuperPoint detector at the
+same resolution, and
 the ordering is unchanged and slightly tighter: $0.967/0.961/0.942$ against
 $0.964/0.955/0.932$, at roughly $50$\,ms per pair on the same machine. Two
 matchers from different codebases, trained with different objectives and
@@ -1086,7 +1124,7 @@ recognise the place. Scoring the same queries against the mined revisit labels
 shipped with the bundle reproduces these values on Town05, Town03 and KITTI~07
 and raises Town07 to $97.4\%$, where the mined label set is broader than the
 10\,m ball. This is a property of the untuned representation rather
-than of the protocol---the 128-d head of the KBS snapshot, fitted on these very
+than of the protocol---an earlier 128-d scale head, fitted on these very
 sequences, scores $98.4\%$ and $48.1\%$ R@1 on the same queries (in-sample,
 quoted as a reference only and excluded from every comparison). The same
 asymmetry appears in the event-level sweep: merging the top-1 past frame of
@@ -1132,12 +1170,12 @@ sequences, so the rows are directly comparable
 Table~\ref{tab:vpr} and the table reports it.
 
 Neither trained descriptor dominates the frozen one on every sequence. On the
-same-view revisits both do: Town07 reaches $93.4/97.4/98.7$ (EigenPlaces) and
-$67.1/96.0/96.0$ (CosPlace) against $63.2/72.4/90.8$ for the frozen descriptor,
-KITTI~07 reaches $100\%$ at $N=1$ for both against $62.5\%$, and KITTI~09
-saturates for all three. Town03 reverses: six queries, CosPlace $33.3\%$
-R@1, EigenPlaces $0.0\%$, frozen $0.0\%$---too few queries to read as anything
-but a spread.
+same-view revisits both do: Town07 reaches $93.4\%$ at rank one and $98.7\%$
+at rank ten (EigenPlaces) and $67.1\%$ / $96.0\%$ (CosPlace) against $63.2\%$ /
+$90.8\%$ for the frozen descriptor, KITTI~07 reaches $100\%$ at $N=1$ for both
+against $62.5\%$, and KITTI~09 saturates for all three. Town03 reverses: six
+queries, CosPlace $33.3\%$ R@1, EigenPlaces $0.0\%$, frozen $0.0\%$---too few
+queries to read as anything but a spread.
 
 Town05 is the sequence that separates the three. Its revisit is a second pass
 that approaches from a different heading, and there the frozen descriptor keeps
@@ -1208,9 +1246,11 @@ Threshold-free, the patch term transports. Its average precision inside the
 CosPlace population is $0.870$ on Town07 against $0.848$ in the frozen one, and
 $0.848$ inside the EigenPlaces population---the same ranking quality measured on
 candidates it never proposed, because it is computed from DINOv2 tokens on both
-sides and never looks at the retriever's score. The cosine does not transport:
-inside the EigenPlaces population its own AP is $0.956$, the best of the three,
-and the values still sit on a different scale.
+sides and never looks at the retriever's score. The cosine is not portable in
+the same sense: its own AP is $0.949$, $0.985$ and $0.956$ on Town07 and
+$0.323$, $0.652$ and $0.667$ on KITTI~07 under the three populations, and its
+scores sit on a different scale in each, so a fixed threshold is calibrated to
+the retriever rather than to the pair.
 
 Thresholded, the conjunction does not transport at all. On Town07 the deployed
 $0.94$ keeps $99.7\%$ of the true edges under the frozen descriptor, $7.2\%$
@@ -1236,12 +1276,15 @@ recall ceiling it cannot lift here (\S\ref{sec:discussion}).
 
 \begin{table}[t]
 \centering
-\caption{The same verifier on three candidate populations: the top-10 shortlist
-scored by the frozen DINOv2-S, by CosPlace or by EigenPlaces, identical protocol on
-the moving-frame draw of \S\ref{sec:exp:abl}, $4\,616$--$5\,759$ pairs per town row
-and $2\,099$--$2\,121$ for KITTI~07. AP is within-population; P/R are at the
-deployed $0.94$ and at $0.90$ combined with agreement $\ge0.20$. Town05 has no true
-edge at $<5$\,m under the frozen descriptor, so its R@10 and AP are dashes.}
+\caption{The same verifier on three candidate populations: each row scores the
+top-10 shortlist of the frozen DINOv2-S, CosPlace or EigenPlaces on the
+moving-frame draw of \S\ref{sec:exp:abl}. Row pair counts are shortlist pairs
+(at most $10N_q$: $4\,616$--$5\,759$ for Town05/Town07 at $597$ and $512$
+queries, $2\,099$--$2\,121$ for KITTI~07 at $215$), not the $2\,784$--$2\,819$
+candidate pairs per town of \S\ref{sec:exp:abl}. AP is within-population; P/R
+are at the deployed $0.94$ and at $0.90$ combined with agreement $\ge0.20$.
+Town05 has no true edge at $<5$\,m under the frozen descriptor, so its R@10
+and AP are dashes.}
 \label{tab:transfer}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -1371,7 +1414,7 @@ changes. Pooling is not neutral, and the ablation that would quantify it is deli
 not reported: it was measured against label columns that do not survive the
 relabelling, so a comparison of pooling rules on those rows would inherit the
 error. The deployed descriptor is mean-pooled because it is the
-one the KBS runs were produced with, and changing it would invalidate the
+one the reported runs were produced with, and changing it would invalidate the
 trajectory numbers; the ablation marks the pooling rule as a free parameter to
 revisit rather than a result of this paper.
 
@@ -1405,8 +1448,8 @@ precision/recall on sequences 00, 05 and 06. On Town07 the gate accepts
 $2\,142$ pairs of which $39$ are true, a precision of $1.82\%$: epipolar
 consistency survives the repeated facades, and the false pairs carry a median
 inlier share of $0.52$ (interquartile $0.45$--$0.61$) against $0.73$
-($0.67$--$0.78$) for the true ones. Patch agreement at $0.30$ reads $58.97\%$
-precision and $58.97\%$ recall there. The $4.45\%$ this population reported
+($0.67$--$0.78$) for the true ones. Patch agreement at $0.30$ reads $100.00\%$
+precision at $58.97\%$ recall there ($23$ pairs, all true). The $4.45\%$ this population reported
 before came from parked duplicates; with them removed Town07 sits in the same
 $1.5$--$2.4\%$ band as the other three towns.
 
@@ -1419,30 +1462,36 @@ rather than from a sequence name. On the three saturated towns patch agreement
 then reaches $26.92\%$, $35.80\%$ and $80.00\%$ precision at $83.33\%$,
 $82.86\%$ and $63.16\%$ recall. It is a refinement and never a rescue: on
 Town07 it accepts no true pair the geometric gate rejects and drops $16$ that
-the gate keeps, and on KITTI it costs $610$ true edges. Saturation is also
-local, not a property of a sequence---on the index-sampled draw, at the densest
-revisit region of each town, the same gate reads $86.05\%$, $27.07\%$ and
-$3.16\%$---so the monitor has to run over a window. Neither verifier repairs Town05, and in the saturated regime
-one accepted pair in forty on Town03 is a true revisit.
+the gate keeps, and on KITTI a $0.30$ threshold would keep only $300$ of the
+$1\,302$ true edges of Table~\ref{tab:gates} ($20.9\%$, $19.5\%$, $37.9\%$
+recall on 00/05/06), so the patch row is not deployed there. Saturation is also
+local: on the dense-block draw of Town03, Town05 and Town10HD (Town07 not
+run), the gate reads $86.05\%$, $27.07\%$ and $3.16\%$ at each town's densest
+revisit region, so the monitor has to run over a window. Neither verifier repairs Town05, and in the saturated
+regime one accepted pair in forty on Town03 is a true revisit.
 
-Table~\ref{tab:gates} states the same result at one operating point for every
-sequence, all labels recomputed under the single definition used here ($<5$\,m,
-heading under $60^{\circ}$, $5$--$20$\,m excluded). It supersedes the two earlier
-tables in this section, which were built on inherited label columns and on a
-$<10$\,m definition of a true edge: those labels disagree with ground truth on
-every sequence they cover, by $50$ edges on Town05, $221$ on Town03, $171$ on
-Town07 and $80$ on KITTI~07, so the ranking and precision figures computed from
-them are withdrawn rather than renumbered. Recomputing them under the definition
-here is the next revision, not a correction to this one.
+Table~\ref{tab:gates} states the same result at one operating point, with every
+label under the loop-verification definition of \S\ref{sec:exp:patch}: a true
+edge is a pair within $5$\,m with heading difference under $60^{\circ}$ and the
+$5$--$20$\,m band excluded. The retrieval audits of Tables~\ref{tab:vpr} and
+\ref{tab:desc}, \S\ref{sec:exp:kitti}, \S\ref{sec:exp:transfer} and
+Fig.~\ref{fig:cascade} use a looser positive---a hit within $10$\,m of the
+query along the ground-truth path---because they score place recognition, not
+loop verification, and each use states its definition. Earlier versions, built
+on inherited label columns and a $<10$\,m definition, disagree with ground
+truth by $50$ edges on Town05, $221$ on Town03, $171$ on Town07 and $80$ on
+KITTI~07, so their figures are withdrawn rather than renumbered.
 
 \begin{table}[t]
 \centering
 \caption{The two verifiers at one operating point, every sequence relabelled
-under the definition of \S\ref{sec:exp:abl}. Geometry is the inlier gate
+under the loop-verification definition of \S\ref{sec:exp:patch} ($<5$\,m,
+heading under $60^{\circ}$, $5$--$20$\,m excluded). Geometry is the inlier gate
 (1.0\,px, at least 10 inliers and an inlier share of $0.10$); patch is the share
 of the 1036 patch pairs with cosine above $0.9$, thresholded at $0.30$. Candidates for the towns come from moving frames only (\S\ref{sec:exp:abl}), and the true-edge column counts the positives in
 each population. Cells are precision / recall in percent; the patch column is left empty where the gate is
-not needed because the acceptance rate stays below the saturation trigger.}
+not needed because the acceptance rate stays below the saturation trigger.
+KITTI~07 is omitted as in-sample (see the limit in \S\ref{sec:discussion}).}
 \label{tab:gates}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrcc@{}}
@@ -1455,7 +1504,7 @@ KITTI 06 & 190 & 96.20 / 93.16 & -- \\
 Town03 & 42 & 2.38 / 100.00 & 26.92 / 83.33 \\
 Town05 & 35 & 2.43 / 100.00 & 35.80 / 82.86 \\
 Town10HD & 38 & 1.45 / 100.00 & 80.00 / 63.16 \\
-Town07 & 39 & 1.82 / 100.00 & 58.97 / 58.97 \\
+Town07 & 39 & 1.82 / 100.00 & 100.00 / 58.97 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1539,15 +1588,16 @@ claims therefore cover the four CARLA towns, and the two steep segments are
 reported but not used to argue generality in terrain.
 (ii)~\emph{Simulation-trained scale head, dropped as a claim.} The head does not
 transfer zero-shot to real KITTI imagery, so the real-drive evaluation uses
-VO and EKF rows only, and the KBS scale numbers are not repeated as results.
+VO and EKF rows only, and the depth-scale numbers are not repeated as results.
 (iii)~\emph{In-sample embedding on KITTI~07, excluded.} The loop-line row there
 is fitted on the same sequence and serves as a reference, not as evidence.
 (iv)~\emph{Same-viewpoint verifier, restricted and quantified.} The share above $0.9$ agreement
 falls from $74.6\%$ below $1$\,m to $24.4\%$ at $3$--$5$\,m on the Town07
 moving-frame pairs, so the patch term prunes the
 candidates a descriptor already proposes and cannot rescue a retrace filmed from
-another lane; on KITTI~07 a $0.10$ threshold cuts recall to $6.1\%$
-(\S\ref{sec:exp:patch}). It is a confirmation test, not a retrieval method.
+another lane; on KITTI~07 agreement at $0.20$ behind a $0.90$ cosine recovers
+$100\%$ precision at $11.1$--$12.5\%$ recall (Table~\ref{tab:transfer}). It is
+a confirmation test, not a retrieval method.
 (v)~\emph{Frozen front end, scoped.} EigenPlaces beats it on four of the five
 sequences with queries and ties on the fifth, and it is the only front end here
 that retrieves the Town05 revisit at all (Table~\ref{tab:desc}); the
@@ -1584,9 +1634,10 @@ KITTI~07 VO and EKF rows.
 \label{sec:conclusion}
 BILM verifies loop-closure candidates with frozen patch tokens: a descriptor
 proposes, and a per-patch agreement statistic decides, inside a gate set of
-persistence, orientation, arc separation and correction budget. On the $11\,213$ town pairs assembled here the agreement score is a
+descriptor similarity, persistence, orientation, frame and arc separation,
+correction budget, ORB geometry and patch agreement. On the $11\,213$ town pairs assembled here the agreement score is a
 usable second stage
-rather than a better retrieval score---$58.97\%$ precision at $58.97\%$ recall on
+rather than a better retrieval score---$100.00\%$ precision at $58.97\%$ recall on
 the relabelled Town07 population, at the operating point where the geometric gate
 has saturated---for $0.40$\,MMAC per candidate, $1$--$2\%$ of the
 encoder. The audit that precedes it is what makes the design defensible: cosine

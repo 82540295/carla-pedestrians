@@ -11,7 +11,7 @@ clean rebuild on top of the KBS submission snapshot:
 ```
 bilm/                     Pure-Python toolkit (sequence I/O, alignment, metrics, loop gates, VPR, stats, manifest)
 experiments/
-  reproduce_kbs_numbers.py  Re-checks the frozen KBS numbers from the frames-free bundle
+  reproduce_tip_numbers.py  Re-checks the frozen KBS numbers from the frames-free bundle
   reproduce_report.json     Last run: PASS 218 / FAIL 0 / SKIP 1 / KNOWN_GAP 0
   reference/                Frozen reference numbers (expected_values, se3_metrics, final_metrics)
   vpr_bench/                Sequence-level VPR audit of the frozen descriptor (results + RESULTS.md)
@@ -28,7 +28,7 @@ legacy/neuro/             KBS-era code, MATLAB reference implementation and KBS 
 pip install -r requirements.txt
 python -m unittest discover -s tests -v          # 36 tests
 python -m bilm evaluate --sequence-dir <bundle>/datasets/Town05Data_IMU_Fusion
-python experiments/reproduce_kbs_numbers.py \
+python experiments/reproduce_tip_numbers.py \
     --data-root  <bundle>/datasets \
     --backup-root <bundle>/baselines/_p11_backup_20261014 \
     --json experiments/reproduce_report.json
