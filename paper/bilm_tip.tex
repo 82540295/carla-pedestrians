@@ -385,13 +385,13 @@ a_{tj}=\frac{1}{K}\sum_{k=1}^{K}\mathbb{1}\!\left[
 \label{eq:patch-agree}
 \end{equation}
 A candidate is accepted if and only if all gates in
-Table~\ref{tab:gates} pass. The constants were frozen once on the tuned
+Table~\ref{tab:gateconst} pass. The constants were frozen once on the tuned
 sequences; the held-out KITTI~09 run uses the same set.
 
 \begin{table}[t]
 \centering
 \caption{Deployed loop-closure gate set.}
-\label{tab:gates}
+\label{tab:gateconst}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Gate & Quantity & Constant \\
@@ -778,7 +778,7 @@ graph. We build one here: a stereo visual odometry front end with its own loop
 closure disabled supplies a drifting trajectory, each verified pair contributes a
 relative pose measured by triangulating a small map around the query frame and PnP
 against the candidate, and a translation-only graph distributes the correction.
-Table~\ref{tab:loop_closure} reports the result on the three odometry sequences.
+The result on the three odometry sequences is reported below.
 
 The front end is deliberately stereo and this is a scoping decision, not an
 oversight: monocular odometry leaves the scale of every translation unobservable,
@@ -794,6 +794,7 @@ each anchor frame may contribute at most three edges, taken in order of similari
 pairs less than a hundred frames apart are not candidates at all. The remainder is
 therefore held in reserve rather than discarded as untrustworthy, and the graph sees a
 subset chosen for spread across anchors rather than the full set ranked by score.
+Table~\ref{tab:audit} records where the rest of the candidates stopped.
 
 \begin{table}[t]
 \centering
@@ -822,8 +823,8 @@ candidate above $0.90$ cosine similarity inflates trajectory error by 6.7, 14 an
 times on 00, 05 and 06, and the better the front end, the more damage a false
 acceptance does, because a well-localised trajectory has more to lose from a wrong
 correction. Acted on with the looking stage behind it, the same candidates cut error
-by 59.4, 30.3 and 54.7 percent. What separates the two columns of
-Table~\ref{tab:loop_closure} is not the front end, the graph or the candidate set,
+by 59.4, 30.3 and 54.7 percent. What separates those two outcomes is not the
+front end, the graph or the candidate set,
 but whether the second stage was asked. An earlier gate setting that admitted the 63
 false constraints of Table~\ref{tab:constraint_prec} made 06 worse instead of
 better, which is the same effect seen from the other side: what changed 06 from a
@@ -927,8 +928,8 @@ Patch agreement refuses every one of them, $100\%$ in each sequence, while all 9
 410 and 215 true revisits survive the same threshold. A descriptor alone is not wrong
 about these pairs in the sense of ranking them first; it simply cannot refuse them at a
 threshold that keeps the revisits. That is the whole job of the second stage, and it is
-why the comparison in Table~\ref{tab:loop_closure} moves by a factor of six to
-twenty-seven rather than by a few percent.
+why the comparison above moves by a factor of seven to twenty-seven rather
+than by a few percent.
 
 \subsection{A Lesion Table for the Two-Stage Decision}
 \label{sec:exp:lesion}
@@ -1379,7 +1380,10 @@ same image to within $1.7$ grey levels, where any cosine of the two frames is
 $0.998$. Relabelling the file against the definition adopted here, $<5$\,m and a heading
 difference under $60^{\circ}$ with the $5$--$20$\,m band excluded, leaves $377$
 positives, $7681$ negatives and $1942$ excluded, and none of the $548$ inherited
-positives is one of them.
+positives is one of them. That file is itself an index-sampled draw on a mostly
+parked sequence, so it is used only to retire the earlier claim: every number
+reported below comes from the moving-frame draw, where Town07 holds $39$
+positives rather than $377$.
 
 Before the numbers, the population. $57.2\%$, $56.2\%$, $59.9\%$ and
 $58.0\%$ of the frames of Town03, Town05, Town07 and Town10HD lie within
@@ -1412,9 +1416,9 @@ then reaches $26.92\%$, $35.80\%$ and $80.00\%$ precision at $83.33\%$,
 $82.86\%$ and $63.16\%$ recall. It is a refinement and never a rescue: on
 Town07 it accepts no true pair the geometric gate rejects and drops $16$ that
 the gate keeps, and on KITTI it costs $610$ true edges. Saturation is also
-local, not a property of a sequence---at the densest revisit region of each town
-the same gate reads $86.05\%$, $27.07\%$ and $3.16\%$---so the monitor has to
-run over a window. Neither verifier repairs Town05, and in the saturated regime
+local, not a property of a sequence---on the index-sampled draw, at the densest
+revisit region of each town, the same gate reads $86.05\%$, $27.07\%$ and
+$3.16\%$---so the monitor has to run over a window. Neither verifier repairs Town05, and in the saturated regime
 one accepted pair in forty on Town03 is a true revisit.
 
 Table~\ref{tab:gates} states the same result at one operating point for every
