@@ -1,11 +1,8 @@
 %% ============================================================================
-%%  BILM -- IEEE Transactions on Image Processing (TIP) working manuscript
-%%  STATUS: DRAFT SKELETON for internal circulation. Not for submission yet.
+%%  BILM -- IEEE Transactions on Image Processing (TIP) manuscript
 %%  - Format: IEEEtran, journal, two-column, 10 pt.
-%%  - Red [TBD: ...] markers = results/analyses that must be produced before
-%%    submission (see docs/TIP_CHECKLIST.md and docs/REVISION_MAP.md).
-%%  - Numbers that are NOT red are verified by experiments/reproduce_kbs_numbers.py
-%%    against the frames-free bundle (report: experiments/reproduce_report.json).
+%%  - Numbers are checked by tools/paper/check_numbers.py against the results tree;
+%%    the structural audit is tools/paper/audit_tex.py.
 %% ============================================================================
 \pdfminorversion=7
 \documentclass[journal]{IEEEtran}
@@ -14,13 +11,10 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{multirow}
-\usepackage{xcolor}
 \usepackage{url}
 \usepackage{cite}
 \graphicspath{{fig/}}
 
-% Draft markers (remove before submission)
-\newcommand{\pending}[1]{\textcolor{red}{[TBD: #1]}}
 \newcommand{\figref}[1]{Fig.~\ref{#1}}
 
 \DeclareMathOperator*{\argmin}{\arg\!\min}
@@ -33,11 +27,10 @@
 \title{Which Revisits to Trust: Budgeted Loop Verification with Frozen Patch Tokens for Monocular Visual--Inertial Localization}
 
 \author{Haidong Wang, Rongbo Yang, Caixia Ning, Yang Gao, and Xiangyu Liu%
-\thanks{Working manuscript skeleton for IEEE Transactions on Image Processing (internal draft; not for submission).}%
 \thanks{H. Wang, R. Yang, C. Ning, Y. Gao, and X. Liu are with the School of Artificial Intelligence and Robotics, Hunan University of Technology and Business, Changsha 410205, China (e-mail: open@hutb.edu.cn).}%
 \thanks{H. Wang is also with Xiangjiang Laboratory, Changsha 410205, China.}}
 
-\markboth{IEEE Transactions on Image Processing (working draft)}%
+\markboth{IEEE Transactions on Image Processing}%
 {Wang \MakeLowercase{\textit{et al.}}: Budgeted Loop Verification with Frozen Patch Tokens}
 
 \maketitle
@@ -76,7 +69,7 @@ complementary low- and high-pass responses crossing at $10$\,rad/s.
 On four CARLA towns and two KITTI sequences the loop line
 reduces Sim(3) ATE RMSE on five of six sequences, and an untuned gate lowers
 held-out KITTI~09 shape error by 6.8\%. An open,
-frames-free reproduction bundle regenerates the reported cells of this draft.
+frames-free reproduction bundle regenerates the reported cells of this paper.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -121,7 +114,7 @@ per-patch agreement statistic that requires no additional training. The fused
 velocity estimate enters a ten-state EKF whose process model is organised around
 the complementary frequency split of the two velocity streams.
 
-The contributions of this draft are listed below. Two trained place-recognition networks, CosPlace and EigenPlaces, appear throughout because their weights need no registration; the discussion states why the others do not appear.
+The contributions of this paper are listed below. Two trained place-recognition networks, CosPlace and EigenPlaces, appear throughout because their weights need no registration; the discussion states why the others do not appear.
 \begin{itemize}
 \item \textbf{Patch-consistent loop verification.} A training-free verifier on
 frozen DINOv2-S patch tokens. Given two frames $t$ and $j$, we compute a
@@ -260,9 +253,11 @@ and runs at 39--76\,FPS on one CPU core. Two constants govern when the map grows
 and neither of them is a time constant. A new experience node is created if the
 current frame is either unfamiliar or far enough from every existing node:
 \begin{equation}
-d_{\cos}(\phi_t,\phi_j)>\tau_{VT}\ \ \forall j\in\mathcal{E}
-\quad\text{or}\quad
+\begin{aligned}
+&d_{\cos}(\phi_t,\phi_j)>\tau_{VT}\ \ \forall j\in\mathcal{E}\\
+&\qquad\text{or}\qquad
 \bigl\|(\hat x_t,\hat y_t,\hat z_t)-(x_j,y_j,z_j)\bigr\|>d_{\mathrm{thresh}}
+\end{aligned}
 \label{eq:node_insert}
 \end{equation}
 with $\tau_{VT}=0.08$ and $d_{\mathrm{thresh}}=0.5$\,m. Here $VT$ abbreviates
@@ -342,18 +337,18 @@ prior applied after every visual correction. Branch 1 is implemented but disable
 in every reported run.}
 \label{tab:branches}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{1.25pt}
 \begin{tabular}{@{}clcr@{}}
 \toprule
 \# & observation $\mathbf{z}$ & dim & $\chi^2(d;\alpha_\chi)$ \\
 \midrule
-1$^{\dagger}$ & yaw from integrated lateral acceleration (turning frames) & 1 & 3.84 \\
-2 & visual-odometry displacement over the interval, scaled by $s$ & 2 & 9.21 \\
-3 & level prior on roll and pitch & 2 & 9.21 \\
+1$^{\dagger}$ & yaw from integrated lateral acceleration (turns) & 1 & 3.84 \\
+2 & VO displacement over the interval, scaled by $s$ & 2 & 9.21 \\
+3 & level prior on roll, pitch & 2 & 9.21 \\
 4 & log metric scale, from depth statistics or turn kinematics & 1 & 6.63 \\
-5 & re-anchored visual increment over 30 frames, scaled by $s$ & 2 & 13.82 \\
+5 & re-anchored visual increment, 30 frames, scaled by $s$ & 2 & 13.82 \\
 \midrule
-U & altitude, roll and pitch against the initial pose & 3 & none \\
+U & altitude, roll, pitch against the initial pose & 3 & none \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -649,14 +644,15 @@ precision of the patch term barely moves, while the ordering quality of each
 front end's own cosine varies by up to a quarter. Numbers are
 R@1 in percent and AP, for sequences 00 / 05 / 06.}
 \label{tab:kitti_frontends}
+\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
-front end & R@1, 00 / 05 & AP $\rho$, 00 / 05 / 06 & AP $a_{tj}$, 00 / 05 / 06 \\
+front end & R@1 (00/05) & AP $\rho$ (00/05/06) & AP $a_{tj}$ (00/05/06) \\
 \midrule
-DINOv2-S (frozen) & 82.0 / 68.1 & 0.681 / 0.667 / 0.624 & 0.571 / 0.664 / 0.524 \\
-DINOv2-S + VLAD   & 82.5 / 72.4 & 0.708 / 0.706 / 0.605 & 0.561 / 0.633 / 0.515 \\
-CosPlace          & 84.2 / 73.3 & 0.798 / 0.727 / 0.859 & 0.571 / 0.646 / 0.559 \\
+DINOv2-S (frozen) & 82.0 / 68.1 & 0.681/0.667/0.624 & 0.571/0.664/0.524 \\
+DINOv2-S + VLAD   & 82.5 / 72.4 & 0.708/0.706/0.605 & 0.561/0.633/0.515 \\
+CosPlace          & 84.2 / 73.3 & 0.798/0.727/0.859 & 0.571/0.646/0.559 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -805,7 +801,7 @@ Table~\ref{tab:constraint_prec} measures: pairs that pass both gates while lying
 closer than ten metres, which is a constraint between nearby frames rather than a
 loop.}
 \label{tab:audit}
-\small
+\footnotesize
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
 Seq. & Candidates & Descriptor & Patch & Passed, $<10$\,m & Edges kept \\
@@ -951,7 +947,8 @@ what actually happened. Predictions were written before the runs and are not
 restated to fit them.}
 \label{tab:lesion}
 \small
-\begin{tabular}{@{}p{2.6cm}p{3.1cm}p{4.1cm}@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}p{2.05cm}p{2.5cm}p{3.3cm}@{}}
 \toprule
 Stage removed & Predicted failure & Observed \\
 \midrule
