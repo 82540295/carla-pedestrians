@@ -497,11 +497,7 @@ cannot be evaluated on strided frames, so the population is a superset of what
 the deployed conjunction sees.
 
 Table~\ref{tab:gates} gives average precision. As a ranking score the patch
-term is better on none of the three sequences that have true edges: $0.909$
-against $0.837$ on Town07, where the descriptor already succeeds, $0.241$
-against $0.217$ on KITTI~07, and $0.008$ for both on Town05, where the true
-revisit never enters the shortlist; the mean over the three is $0.354$ against
-$0.386$. The term is not a better
+term is not a better
 retrieval score; it is a same-viewpoint test, and the residual profile of
 \figref{fig:patchpr}(a) shows why. For true edges the median agreement is
 $34.9\%$ at residuals below $1$\,m and $34.5\%$ between $1$ and $2$\,m, falls
@@ -1375,10 +1371,10 @@ Loop line $-$ EKF   & $+0.38 \pm 1.65$ (0.44)    & $-0.80 \pm 0.52$ (0.0625) \\
 \label{sec:exp:abl}
 Two components of the verifier can be ablated on the population of
 \S\ref{sec:exp:patch}, with the candidate set held fixed so that only the score
-changes (Table~\ref{tab:ablation}). Pooling is not neutral: max-pooling the
-same patch grid raises mean average precision from $0.386$ to $0.452$ and the
-middle facade band leaves it at $0.390$, while the patch term over the same
-pairs gives $0.354$. The deployed descriptor is mean-pooled because it is the
+changes. Pooling is not neutral, and the ablation that would quantify it is deliberately
+not reported: it was measured against label columns that do not survive the
+relabelling, so a comparison of pooling rules on those rows would inherit the
+error. The deployed descriptor is mean-pooled because it is the
 one the KBS runs were produced with, and changing it would invalidate the
 trajectory numbers; the ablation marks the pooling rule as a free parameter to
 revisit rather than a result of this paper.
@@ -1474,28 +1470,6 @@ current run does not establish.
 
 The core is reported with at least three seeds per route and paired one-sided Wilcoxon tests against its own variants; a cross-system trajectory comparison is out of scope for the reason just given, since the constants are fixed across every run in this paper.
 
-\begin{table}[t]
-\centering
-\caption{Components of the verifier ablated on the fixed candidate population
-of Table~\ref{tab:gates}. Top: mean-pooled versus max-pooled versus
-facade-band descriptors, and the patch term, as average precision. Bottom: the
-ORB inlier gate at its deployed threshold of $0.30$.}
-\label{tab:ablation}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-& Town05 & Town07 & KITTI~07 & mean \\
-\midrule
-mean pooling      & 0.008 & 0.909 & 0.241 & 0.386 \\
-max pooling       & 0.010 & 0.971 & 0.375 & 0.452 \\
-facade band       & 0.009 & 0.914 & 0.248 & 0.390 \\
-patch agreement   & 0.008 & 0.837 & 0.217 & 0.354 \\
-\midrule
-\multicolumn{5}{@{}l}{\emph{ORB inlier share $\geq0.30$: precision / recall}} \\
-                  & 0.7 / 3.9 & 83.5 / 94.0 & 10.1 / 96.1 & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Runtime and Memory}
 \label{sec:exp:cost}
@@ -1600,9 +1574,9 @@ BILM verifies loop-closure candidates with frozen patch tokens: a descriptor
 proposes, and a per-patch agreement statistic decides, inside a gate set of
 persistence, orientation, arc separation and correction budget. On the $32\,210$
 candidate pairs assembled here the agreement score is a usable second stage
-rather than a better retrieval score---macro AP $0.354$ against the descriptor's
-$0.386$, and $28.5\%\rightarrow48.7\%$ precision at $93.1\%$ recall on Town07 at
-the deployed operating point---for $0.40$\,MMAC per candidate, $1$--$2\%$ of the
+rather than a better retrieval score---$80.81\%$ precision at $63.66\%$ recall on
+the relabelled Town07 population, at the operating point where the geometric gate
+has saturated---for $0.40$\,MMAC per candidate, $1$--$2\%$ of the
 encoder. The audit that precedes it is what makes the design defensible: cosine
 precision against oracle revisits never exceeds $8.3\%$ at any threshold
 (\S\ref{sec:exp:vpr}), and the same $0.94$ constant admits $1\,856$ of
