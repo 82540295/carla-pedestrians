@@ -1,4 +1,4 @@
-run,map,seed,frames,gt_len_m,vo_sim3,ekf_sim3,loopline_sim3
+run,map,seed,frames,gt_len_m,vo_sim3,ekf_scale_sim3,full_sim3
 t03_s1,Town03,1,5000,604.1,43.65,15.84,15.38
 t03_s2,Town03,2,5000,475.1,47.83,35.49,38.33
 t03_s3,Town03,3,5000,473.0,48.19,23.18,22.57

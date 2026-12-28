@@ -17,9 +17,9 @@ traffic seed changed:
 3. **Town03 / Town10HD fixed-start repeats (P2 repeat set, 2026-12-07)**:
    four seeds each (1-4), 5 000 frames, traffic 20/20, fixed start pose.
    ``data/p2_town03_town10_repeats.csv``: per-run Sim(3) ATE RMSE (m) of VO,
-   EKF core (``fusion_pose.txt``) and the loop line (S2off, PR head on; the
-   depth-scale replay left the EKF trajectory byte-identical in this batch, so
-   EKF+scale is not a separate column here).
+   EKF+scale (all eight replays ran with the depth-scale head active) and the
+   loop line (S2off, PR head on; the full system).  The unscaled EKF core was
+   not replayed in this batch and is not reported.
 
 For every method the script reports mean +/- sample std (ddof = 1), median and
 range.  For the pre-declared paired questions it reports the paired difference
@@ -74,10 +74,10 @@ CL_PAIRS = [
 # P2 repeat set (Town03 / Town10HD, seeds 1-4) -- Sim(3) ATE RMSE in metres
 P2_METHODS = [
     ("vo", "VO", "vo_sim3"),
-    ("ekf", "EKF", "ekf_sim3"),
-    ("loopline", "Loop line (S2off)", "loopline_sim3"),
+    ("ekf_scale", "EKF+scale", "ekf_scale_sim3"),
+    ("full", "Full (S2off)", "full_sim3"),
 ]
-P2_PAIRS = [("loopline", "ekf"), ("ekf", "vo")]
+P2_PAIRS = [("full", "ekf_scale"), ("ekf_scale", "vo")]
 P2_MAP_ORDER = ["Town03", "Town10HD"]
 
 
@@ -259,9 +259,10 @@ def write_markdown(res: dict, path: str) -> None:
     p2 = res["p2_repeats"]
     L.append("\n## 3. Town03 / Town10HD fixed-start repeats (P2 repeat set, 4 seeds each, 2026-12-07)\n")
     L.append("Traffic 20 vehicles / 20 pedestrians, fixed start pose, 5 000 frames per run; only the")
-    L.append("traffic seed (1–4) changes. Sim(3) ATE RMSE (m). The depth-scale replay left the EKF")
-    L.append("trajectory unchanged in this batch (`fusion_pose_scaled == fusion_pose`), so EKF+scale is")
-    L.append("not a separate column; the loop line runs with the re-anchoring operator off (S2off).\n")
+    L.append("traffic seed (1–4) changes. Sim(3) ATE RMSE (m). All eight runs were replayed")
+    L.append("with the depth-scale head active, so the EKF row is the scale-corrected EKF")
+    L.append("(EKF+scale of Table III) and the loop line (re-anchoring off, S2off) is the full")
+    L.append("system; the unscaled core was not replayed in this batch and is not listed.\n")
     p2names = {k: n for k, n, _ in P2_METHODS}
     for mp in p2["maps"]:
         b = p2["by_map"][mp]
