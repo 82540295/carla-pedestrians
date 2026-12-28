@@ -499,7 +499,7 @@ the deployed conjunction sees.
 Table~\ref{tab:gates} gives average precision. As a ranking score the patch
 term is not a better
 retrieval score; it is a same-viewpoint test, and the residual profile of
-\figref{fig:patchpr}(a) shows why. For true edges the median agreement is
+Table~\ref{tab:gates} shows why. For true edges the median agreement is
 $34.9\%$ at residuals below $1$\,m and $34.5\%$ between $1$ and $2$\,m, falls
 to $24.7\%$ at $2$--$3$\,m and $18.4\%$ at $3$--$5$\,m, and reaches $3.7\%$
 between $5$ and $10$\,m, where $329$ of the $806$ true edges sit. The $17.2\%$
@@ -507,7 +507,7 @@ and $11.1\%$ of \figref{fig:patch} are the near edges ($1.0$ and $4.5$\,m),
 that is, the top of this curve rather than its bulk.
 
 Read as a second stage the term behaves as a precision filter
-(\figref{fig:patchpr}(b)). On Town07 the deployed cosine threshold of $0.94$
+(Table~\ref{tab:gates}(b)). On Town07 the deployed cosine threshold of $0.94$
 accepts $1\,856$ candidates, $529$ of them true (precision $28.5\%$, recall
 $96.5\%$ of the true edges in the shortlist). Requiring an agreement of $0.10$
 drops $44\%$ of the accepted candidates and $19$ of the $529$ true edges, and
@@ -515,21 +515,11 @@ lifts precision to $48.7\%$ at $93.1\%$ recall; $0.15$ gives $61.4\%$ at
 $87.4\%$ and $0.20$ gives $83.6\%$ at $76.5\%$. On KITTI~07 the same thresholds
 give $34.0\%\to42.9\%$ at $0.10$ (recall $33.0\%\to11.7\%$) and $80.0\%$ at
 $0.15$, because the real retrace runs $5$--$10$\,m off the original pass
-(\figref{fig:patchpr}(a), last bin), where the statistic cannot fire. On
+(Table~\ref{tab:gates}, last bin), where the statistic cannot fire. On
 Town05 no true edge reaches $0.94$ at all, so no verifier downstream of the
 cosine can recover them.
 
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_pr_patch.pdf}
-\caption{Patch agreement as a verifier. (a) Median and interquartile range of
-the agreement of true loop edges, binned by their ground-truth residual; the
-counts are printed under each point. (b) Precision of the candidates accepted
-by the deployed cosine gate and by the same gate with the patch term added,
-with recall printed above each bar.}
-\label{fig:patchpr}
-\end{figure}
 
 \subsection{Learned Local-Feature Verification on the Same Pairs}
 \label{sec:exp:sg}
