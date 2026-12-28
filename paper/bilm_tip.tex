@@ -830,6 +830,34 @@ false constraints of Table~\ref{tab:constraint_prec} made 06 worse instead of
 better, which is the same effect seen from the other side: what changed 06 from a
 loss to a 54.7 percent gain was removing false loops, not changing the graph.
 
+
+Figure~\ref{fig:populations} draws the candidate pairs behind that comparison,
+labelled by ground-truth distance. At the descriptor gate of $0.90$, sequences 00,
+05 and 06 carry 9\,211, 5\,828 and 2\,752 candidate pairs that are further than
+twenty metres apart --- look-alikes that are not the same place, and the majority of
+all negatives. Patch agreement refuses every one of them, $100\%$ in each sequence:
+not one of the $17\,791$ gets past $0.274$ against a threshold of $0.30$. The cost
+sits on the other population. Of the 871, 375 and 204 true revisits that pass the
+descriptor gate, the same threshold keeps 162, 66 and 72 --- $18.6$, $17.6$ and
+$35.3$ percent, the 300 constraints of Table~\ref{tab:constraint_prec}. A descriptor
+alone is not wrong about these pairs in the sense of ranking them first; it simply
+cannot refuse them at a threshold that keeps the revisits. That is the whole job of
+the second stage, and it is why the comparison in Table~\ref{tab:loop_closure} moves
+by a factor of seven to twenty-seven rather than by a few percent.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{patch_two_populations.pdf}
+\caption{The two populations the gate has to separate, on the KITTI odometry pairs of
+Section~\ref{sec:exp:loop}, both already above the $0.90$ descriptor gate. Grey:
+pairs more than twenty metres apart, look-alikes that are not the same place. Red:
+true revisits, within five metres and sixty degrees. The dashed line is the deployed
+patch-agreement threshold of $0.30$. Every grey pair lies to its left (the largest
+value among the $17\,791$ is $0.274$); the red population straddles it, and the
+threshold keeps $162$, $66$ and $72$ of the $871$, $375$ and $204$ revisits.}
+\label{fig:populations}
+\end{figure}
+
 Two limits on these numbers belong here rather than in a footnote. The graph solves
 for translation only: rotations are held at their odometry values, so the residual
 rotational drift of the front end is passed through to the evaluation and no claim is
@@ -907,29 +935,6 @@ cheap and needs no depth. It does mean that any claim about metric accuracy made
 such a pipeline rests on a constant, and that a stereo pair --- which measures the same
 quantity with disparity to $1.8\%$ median scale error --- is not an upgrade of the same
 kind of approximation but a different kind of quantity.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{patch_two_populations.pdf}
-\caption{The two populations the gate has to separate, on the metric labels of
-Section~\ref{sec:exp:loop}. Grey: pairs above the $0.90$ descriptor gate but more than
-twenty metres apart. Red: true revisits, within five metres and sixty degrees. The
-dashed line is the deployed threshold. The populations are almost disjoint, and the
-threshold sits in the gap: every true revisit is to its right, and the far look-alikes
-are not merely rarer to its right but absent there.}
-\label{fig:populations}
-\end{figure}
-
-The numbers that make this concrete, on the metric labels of
-Section~\ref{sec:exp:loop}: at the descriptor gate of $0.90$, sequences 00, 05 and 06
-carry 9\,211, 5\,828 and 2\,752 candidate pairs that are further than twenty metres
-apart --- look-alikes that are not the same place, and the majority of all negatives.
-Patch agreement refuses every one of them, $100\%$ in each sequence, while all 906,
-410 and 215 true revisits survive the same threshold. A descriptor alone is not wrong
-about these pairs in the sense of ranking them first; it simply cannot refuse them at a
-threshold that keeps the revisits. That is the whole job of the second stage, and it is
-why the comparison above moves by a factor of seven to twenty-seven rather
-than by a few percent.
 
 \subsection{A Lesion Table for the Two-Stage Decision}
 \label{sec:exp:lesion}

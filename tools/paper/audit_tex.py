@@ -39,12 +39,21 @@ def main() -> int:
     lines = text.split("\n")
 
     labels = re.findall(r"\\label\{([^}]+)\}", text)
+    # tables pulled in with \input have their labels in another file
+    inputs = re.findall(r"\\input\{([^}]+)\}", text)
+    for name in inputs:
+        rel = name if name.endswith(".tex") else name + ".tex"
+        path = TEX.parent / rel
+        if path.exists():
+            labels += re.findall(r"\\label\{([^}]+)\}", path.read_text(encoding="utf-8"))
+        else:
+            print(f"input file missing: {rel}")
     dup = [k for k, v in collections.Counter(labels).items() if v > 1]
     refs = set(re.findall(r"\\(?:ref|eqref|figref)\{([^}]+)\}", text))
     missing = sorted(refs - set(labels))
     unused = sorted(set(labels) - refs)
 
-    print(f"labels {len(labels)}, unique {len(set(labels))}")
+    print(f"labels {len(labels)}, unique {len(set(labels))} (inputs: {inputs or 'none'})")
     print(f"duplicate labels: {dup or 'none'}")
     print(f"refs with no label: {missing or 'none'}")
     print(f"labels never referenced: {unused or 'none'}")
