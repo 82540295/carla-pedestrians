@@ -1433,15 +1433,40 @@ one the KBS runs were produced with, and changing it would invalidate the
 trajectory numbers; the ablation marks the pooling rule as a free parameter to
 revisit rather than a result of this paper.
 
-The geometric gate is the stronger of the two verifiers wherever it fires. At
-the deployed inlier share of $0.30$ it keeps $515$ of the $548$ true edges on
-Town07 at $83.5\%$ precision, against $48.7\%$ for the patch term at its best
-threshold; on KITTI~07 it keeps $99$ of $103$ true edges but only at $10.1\%$
-precision, because a $160\times120$ frame yields too few ORB matches; on
-Town05 the median pair has three matches, so the gate rejects almost
-everything and recovers $6$ of $155$ true edges. The two verifiers therefore
-fail in opposite directions---the patch term on viewpoint change, the
-geometric check on low texture and resolution---and neither repairs Town05.
+The geometric gate is the stronger of the two verifiers wherever it fires, and
+the earlier claim that it keeps $515$ of $548$ true edges on Town07 at $83.5\%$
+precision is withdrawn. Those labels came from a candidate file that does not
+survive inspection: its distance column disagrees with ground truth by up to
+$228.6$\,m, and its patch column gives $0.90$ for pairs at $0.00$\,m that are the
+same image to within $1.7$ grey levels, where any cosine of the two frames is
+$0.998$. Relabelling the file against the definition adopted here, $<5$\,m and a heading
+difference under $60^{\circ}$ with the $5$--$20$\,m band excluded, leaves $377$
+positives, $7681$ negatives and $1942$ excluded, and none of the $548$ inherited
+positives is one of them.
+
+On the corrected labels the two verifiers fail in opposite directions, which is
+the result this paper can defend. On KITTI the geometric gate holds
+$100.00\%$/$99.22\%$, $100.00\%$/$98.82\%$ and $96.20\%$/$93.16\%$
+precision/recall on sequences 00, 05 and 06. On Town07 it accepts $8472$ pairs of
+which $377$ are true, a precision of $4.45\%$: epipolar consistency survives the
+repeated facades, and the false pairs carry a median inlier share of $0.647$
+against $0.744$ for the true ones, so no threshold separates them. Patch
+agreement at $0.30$ reads $80.81\%$ precision and $63.66\%$ recall there.
+
+The two regimes are separable without labels, by the acceptance rate of the
+geometric gate itself: $0.3\%$ on KITTI~07, $55.4\%$ on Town05, $66.2\%$ on
+Town03, $82.4\%$ on Town07 and $93.4\%$ on Town10HD, against precisions of
+$100\%$, $2.78\%$, $2.89\%$, $14.2\%$ and $2.50\%$. A gate that accepts half the
+candidates has stopped discriminating, and that is visible from its own output
+rather than from a sequence name. On the three saturated towns patch agreement
+then reaches $32.41\%$, $42.68\%$ and $85.94\%$ precision at $88.68\%$,
+$81.40\%$ and $83.33\%$ recall. It is a refinement and never a rescue: on Town07
+it accepts no true pair the geometric gate rejects and drops $137$ that the gate
+keeps, and on KITTI it costs $610$ true edges. Saturation is also local, not a
+property of a sequence---at the densest revisit region of each town the same gate
+reads $86.05\%$, $27.07\%$ and $3.16\%$---so the monitor has to run over a window.
+Neither verifier repairs Town05, and in the saturated regime one accepted pair in
+three is still wrong on Town03.
 
 What the deployed filter does to the two velocity streams is measurable, and it
 does not coincide with the design curve of \figref{fig:fusion}. Treating the
