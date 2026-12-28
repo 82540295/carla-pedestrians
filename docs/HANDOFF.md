@@ -13,8 +13,10 @@ does, and that each stage can be removed and shown to break something specific:
    reject look-alikes: at the 0.90 floor that keeps true revisits, 9 211 pairs on KITTI 00
    sit above the gate while being more than twenty metres apart.
 2. **Verification** - patch agreement between the two frames. The second stage is what
-   decides whether a loop closure is worth anything: it rejects every one of those 9 211
-   look-alikes and keeps every true revisit (906 on 00, 410 on 05, 215 on 06).
+   decides whether a loop closure is worth anything: at the 0.30 agreement threshold it
+   rejects every one of those far look-alikes (9 211 / 5 828 / 2 752 on 00/05/06, the
+   largest agreement 0.274) and keeps 162 / 66 / 72 of the 871 / 375 / 204 true revisits
+   that pass the descriptor gate (the 300 constraints of Table tab:constraint_prec).
 
 Performance is treated as a constraint of the same order, not as the selling point, per
 the supervisor's direction: the method should resemble what a person does, and the
