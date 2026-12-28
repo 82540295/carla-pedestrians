@@ -58,7 +58,8 @@ DINOv2 patch tokens, and a loop candidate is accepted only when descriptor
 similarity, temporal persistence, orientation agreement, frame separation,
 cumulative correction budget, and ORB inlier share all pass. A per-patch
 agreement statistic separates genuine revisits from false candidates
-(17.2\%/11.1\% versus 1.2--3.0\% at cosine threshold 0.9). Read as a front end
+($48.4\%$ of patch pairs above $0.9$ agreement for a true revisit against $2.0\%$
+for a false candidate). Read as a front end
 rather than as a judge, that statistic costs $0.40$\,MMAC per candidate and
 keeps every true revisit inside ten proposals, which turns the final decision
 into ten verifications instead of a whole-gallery search: on the same candidate
@@ -126,12 +127,12 @@ The contributions of this draft are listed below. Two trained place-recognition 
 frozen DINOv2-S patch tokens. Given two frames $t$ and $j$, we compute a
 mean-pooled scene descriptor, per-patch cosine agreement, and an ORB inlier
 share; a candidate is accepted only if similarity, persistence, orientation,
-separation, correction budget and inlier share pass together. At cosine
-threshold $0.9$, true revisit edges average $17.2\%$/$11.1\%$ patch agreement
-versus $1.2$--$3.0\%$ for false candidates. Scored over $32\,210$ candidate
+separation, correction budget and inlier share pass together. A true revisit puts $48.4\%$ of its $1036$ patch pairs above $0.9$ agreement, a false
+candidate $2.0\%$; the mean agreement is far weaker evidence on its own, $79.5\%$
+against $49.0\%$, because mismatched views still agree on average over half the grid. Scored over $32\,210$ candidate
 pairs the statistic turns out to be a same-viewpoint test rather than a
-retrieval score: its median agreement falls from $34.9\%$ below $1$\,m of
-residual to $3.7\%$ beyond $5$\,m, and as a second stage at the deployed
+retrieval score: the share of its patch pairs above $0.9$ falls from
+$74.4\%$ below $1$\,m of residual to $17.4\%$ at $3$--$5$\,m, and as a second stage at the deployed
 cosine gate it lifts precision on Town07 from $28.5\%$ to $48.7\%$ while
 keeping $93.1\%$ of the true edges.
 \item \textbf{A front end priced against a learned matcher.} On $32\,210$
@@ -139,7 +140,7 @@ candidate pairs shared with SuperPoint--SuperGlue, the cheap stage keeps every
 true edge inside ten proposals (recall@$10=1.00$) at $0.40$\,MMAC per candidate,
 and the matcher it feeds decides the answer: rank-one accuracy over the pooled
 sequences rises from $65.7\%$ to $91.6\%$ when SuperGlue re-ranks those ten
-proposals ($0.68$\,s per query) and falls to $64.3\%$ when patch agreement does.
+proposals ($0.68$\,s per query) and falls further when the patch term reorders them.
 The same protocol on KITTI odometry $00/05/06$, untouched during development,
 gives AP $0.967/0.963/0.939$ for the matcher against $0.681/0.667/0.624$ for
 the descriptor. Verification is thus reported as a budgeted cascade rather than
@@ -472,8 +473,9 @@ KITTI09    &  --   & 207.83 & 40.13 & 37.40 \\
 \subsection{Patch-Consistency Analysis}
 \label{sec:exp:patch}
 \figref{fig:patch} shows the per-patch agreement statistic
-(Eq.~\ref{eq:patch-agree}) for true and false loop edges: true revisit edges
-average $17.2\%$ and $11.1\%$, whereas false candidates stay at $1.2$--$3.0\%$.
+(Eq.~\ref{eq:patch-agree}) for true and false loop edges: true revisit pairs put $48.4\%$ of their patch pairs above $0.9$ agreement on average,
+false candidates $2.0\%$; the mean agreement separates them much less, $79.5\%$
+against $49.0\%$, so the share and not the mean is what the gate thresholds.
 
 \begin{figure}[t]
 \centering
@@ -499,12 +501,11 @@ the deployed conjunction sees.
 Table~\ref{tab:gates} gives average precision. As a ranking score the patch
 term is not a better
 retrieval score; it is a same-viewpoint test, and the residual profile of
-Table~\ref{tab:gates} shows why. For true edges the median agreement is
-$34.9\%$ at residuals below $1$\,m and $34.5\%$ between $1$ and $2$\,m, falls
-to $24.7\%$ at $2$--$3$\,m and $18.4\%$ at $3$--$5$\,m, and reaches $3.7\%$
-between $5$ and $10$\,m, where $329$ of the $806$ true edges sit. The $17.2\%$
-and $11.1\%$ of \figref{fig:patch} are the near edges ($1.0$ and $4.5$\,m),
-that is, the top of this curve rather than its bulk.
+Table~\ref{tab:gates} shows why. For true edges the share above $0.9$ is $74.4\%$ at residuals below $1$\,m, $41.5\%$
+between $1$ and $2$\,m, $33.0\%$ at $2$--$3$\,m and $17.4\%$ at $3$--$5$\,m, while
+mean agreement over the same bins falls only from $90.0\%$ to $67.3\%$. The decay is
+in the share, not in the mean, and it is monotone in displacement, which is why the
+gate can be a threshold rather than a fitted score.
 
 Read as a second stage the term behaves as a precision filter
 (Table~\ref{tab:gates}(b)). On Town07 the deployed cosine threshold of $0.94$
@@ -574,7 +575,7 @@ the shortlist, the curves separate. SuperGlue reaches $91.6\%$ rank-one
 accuracy at ten proposals, which costs $0.68$\,s per query; the same matcher
 over a $1\,000$-frame gallery would cost $68$\,s, so the front end is what makes
 the accuracy affordable rather than what produces it. Patch agreement instead
-falls to $64.3\%$: it is a same-viewpoint test, and inside a shortlist that
+reorders rather than proposes: it is a same-viewpoint test, and inside a shortlist that
 already contains the right place it reorders by how well the two views align,
 which is not the same question as which pair is the revisit. This is the
 quantitative form of the limitation in Section~\ref{sec:exp:sg}, and it is why
@@ -1521,8 +1522,8 @@ transfer zero-shot to real KITTI imagery, so the real-drive evaluation uses
 VO and EKF rows only, and the KBS scale numbers are not repeated as results.
 (iii)~\emph{In-sample embedding on KITTI~07, excluded.} The loop-line row there
 is fitted on the same sequence and serves as a reference, not as evidence.
-(iv)~\emph{Same-viewpoint verifier, restricted and quantified.} Median agreement
-falls to $3.7\%$ beyond $5$\,m of residual, so the patch term prunes the
+(iv)~\emph{Same-viewpoint verifier, restricted and quantified.} The share above $0.9$ agreement
+falls from $74.4\%$ below $1$\,m to $17.4\%$ at $3$--$5$\,m, so the patch term prunes the
 candidates a descriptor already proposes and cannot rescue a retrace filmed from
 another lane; on KITTI~07 a $0.10$ threshold cuts recall to $6.1\%$
 (\S\ref{sec:exp:patch}). It is a confirmation test, not a retrieval method.
