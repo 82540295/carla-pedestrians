@@ -1,0 +1,4 @@
+sequence,summary
+Town03,Town03    pairs  2784 pos   42 | geo acc  1762 ( 63.3%) P   2.38% R 100.00%
+Town05,Town05    pairs  2798 pos   35 | geo acc  1439 ( 51.4%) P   2.43% R 100.00%
+Town10HD,Town10HD  pairs  2812 pos   38 | geo acc  2620 ( 93.2%) P   1.45% R 100.00%
