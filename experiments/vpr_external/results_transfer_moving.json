@@ -1,0 +1,119 @@
+{
+ "Town05": {
+  "frames": 999,
+  "moving": 630,
+  "retrievers": {
+   "dinov2s": {
+    "queries": 597,
+    "queries_with_positive": 11,
+    "recall_at_10": 0.0,
+    "pairs": 5759,
+    "true": 0,
+    "ap_cos": 0.0,
+    "ap_agr": 0.0,
+    "cos094": "0.0 / 0.0",
+    "cos090_agr020": "0.0 / 0.0"
+   },
+   "cosplace": {
+    "queries": 597,
+    "queries_with_positive": 11,
+    "recall_at_10": 0.4545,
+    "pairs": 5495,
+    "true": 22,
+    "ap_cos": 0.0027,
+    "ap_agr": 0.0021,
+    "cos094": "0.0 / 0.0",
+    "cos090_agr020": "0.0 / 0.0"
+   },
+   "eigenplaces": {
+    "queries": 597,
+    "queries_with_positive": 11,
+    "recall_at_10": 1.0,
+    "pairs": 5211,
+    "true": 47,
+    "ap_cos": 0.3511,
+    "ap_agr": 0.0046,
+    "cos094": "0.0 / 0.0",
+    "cos090_agr020": "0.0 / 0.0"
+   }
+  }
+ },
+ "Town07": {
+  "frames": 1000,
+  "moving": 514,
+  "retrievers": {
+   "dinov2s": {
+    "queries": 512,
+    "queries_with_positive": 71,
+    "recall_at_10": 0.7324,
+    "pairs": 4849,
+    "true": 358,
+    "ap_cos": 0.9494,
+    "ap_agr": 0.8477,
+    "cos094": "23.7 / 99.7",
+    "cos090_agr020": "66.0 / 78.8"
+   },
+   "cosplace": {
+    "queries": 512,
+    "queries_with_positive": 71,
+    "recall_at_10": 0.7465,
+    "pairs": 4618,
+    "true": 388,
+    "ap_cos": 0.9846,
+    "ap_agr": 0.8702,
+    "cos094": "100.0 / 7.2",
+    "cos090_agr020": "100.0 / 54.9"
+   },
+   "eigenplaces": {
+    "queries": 512,
+    "queries_with_positive": 71,
+    "recall_at_10": 0.831,
+    "pairs": 4616,
+    "true": 398,
+    "ap_cos": 0.9559,
+    "ap_agr": 0.8475,
+    "cos094": "0.0 / 0.0",
+    "cos090_agr020": "100.0 / 7.0"
+   }
+  }
+ },
+ "KITTI07": {
+  "frames": 221,
+  "moving": 215,
+  "retrievers": {
+   "dinov2s": {
+    "queries": 215,
+    "queries_with_positive": 17,
+    "recall_at_10": 0.6471,
+    "pairs": 2121,
+    "true": 16,
+    "ap_cos": 0.3234,
+    "ap_agr": 0.4095,
+    "cos094": "21.1 / 50.0",
+    "cos090_agr020": "100.0 / 12.5"
+   },
+   "cosplace": {
+    "queries": 215,
+    "queries_with_positive": 17,
+    "recall_at_10": 0.6471,
+    "pairs": 2103,
+    "true": 17,
+    "ap_cos": 0.6525,
+    "ap_agr": 0.389,
+    "cos094": "100.0 / 11.8",
+    "cos090_agr020": "100.0 / 11.8"
+   },
+   "eigenplaces": {
+    "queries": 215,
+    "queries_with_positive": 17,
+    "recall_at_10": 0.7059,
+    "pairs": 2099,
+    "true": 18,
+    "ap_cos": 0.6667,
+    "ap_agr": 0.3681,
+    "cos094": "0.0 / 0.0",
+    "cos090_agr020": "100.0 / 11.1"
+   }
+  }
+ }
+}
