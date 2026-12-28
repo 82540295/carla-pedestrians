@@ -1468,6 +1468,41 @@ reads $86.05\%$, $27.07\%$ and $3.16\%$---so the monitor has to run over a windo
 Neither verifier repairs Town05, and in the saturated regime one accepted pair in
 three is still wrong on Town03.
 
+Table~\ref{tab:gates} states the same result at one operating point for every
+sequence, all labels recomputed under the single definition used here ($<5$\,m,
+heading under $60^{\circ}$, $5$--$20$\,m excluded). It supersedes the two earlier
+tables in this section, which were built on inherited label columns and on a
+$<10$\,m definition of a true edge: those labels disagree with ground truth on
+every sequence they cover, by $50$ edges on Town05, $221$ on Town03, $171$ on
+Town07 and $80$ on KITTI~07, so the ranking and precision figures computed from
+them are withdrawn rather than renumbered. Recomputing them under the definition
+here is the next revision, not a correction to this one.
+
+\begin{table}[t]
+\centering
+\caption{The two verifiers at one operating point, every sequence relabelled
+under the definition of \S\ref{sec:exp:abl}. Geometry is the inlier gate
+(1.0\,px, at least 10 inliers and an inlier share of $0.10$); patch is the share
+of the 1036 patch pairs with cosine above $0.9$, thresholded at $0.30$. Cells are
+precision / recall in percent; the patch column is left empty where the gate is
+not needed because the acceptance rate stays below the saturation trigger.}
+\label{tab:gates}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+Sequence & True edges & Geometry & Saturated, with patch \\
+\midrule
+KITTI 00 & 774 & 100.00 / 99.22 & -- \\
+KITTI 05 & 338 & 100.00 / 98.82 & -- \\
+KITTI 06 & 190 & 96.20 / 93.16 & -- \\
+Town03 & 53 & 2.89 / 100.00 & 32.41 / 88.68 \\
+Town05 & 43 & 2.78 / 100.00 & 42.68 / 81.40 \\
+Town10HD & 66 & 2.50 / 100.00 & 85.94 / 83.33 \\
+Town07 & 377 & 4.45 / 100.00 & 80.81 / 63.66 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 What the deployed filter does to the two velocity streams is measurable, and it
 does not coincide with the design curve of \figref{fig:fusion}. Treating the
 recorded streams as a black box, the residual $r=v_{\mathrm{fused}}-v_{\mathrm{imu}}$
