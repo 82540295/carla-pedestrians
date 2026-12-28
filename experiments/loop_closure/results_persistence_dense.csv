@@ -1,0 +1,13 @@
+town,gate,positives,accepted,true_accept,precision,recall
+Town03,geo,147,543,147,0.2707,1.0000
+Town03,geo+persist_W5_k2,147,543,147,0.2707,1.0000
+Town03,geo+persist_W10_k2,147,543,147,0.2707,1.0000
+Town03,geo+persist_W10_k3,147,543,147,0.2707,1.0000
+Town05,geo,111,129,111,0.8605,1.0000
+Town05,geo+persist_W5_k2,111,129,111,0.8605,1.0000
+Town05,geo+persist_W10_k2,111,129,111,0.8605,1.0000
+Town05,geo+persist_W10_k3,111,129,111,0.8605,1.0000
+Town10HD,geo,111,3516,111,0.0316,1.0000
+Town10HD,geo+persist_W5_k2,111,3516,111,0.0316,1.0000
+Town10HD,geo+persist_W10_k2,111,3516,111,0.0316,1.0000
+Town10HD,geo+persist_W10_k3,111,3516,111,0.0316,1.0000
