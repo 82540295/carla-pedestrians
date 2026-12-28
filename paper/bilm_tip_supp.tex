@@ -1,0 +1,356 @@
+\pdfminorversion=7
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{cite}
+\graphicspath{{fig/}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+
+\title{Supplementary Material for\\ Which Revisits to Trust: Budgeted Loop Verification with Frozen Patch Tokens for Monocular Visual--Inertial Localization}
+\author{Haidong Wang, Rongbo Yang, Caixia Ning, Yang Gao, and Xiangyu Liu}
+\maketitle
+
+\noindent\textit{Section, table and figure numbers prefixed with S refer to this document; references to Tables I--XIV or Sections I--VI are to the main paper.}
+
+\section{Repeat Runs and Paired Tests}
+\label{sec:exp:repeats}
+The town rows of Table III of the main paper are archived single runs. Three repeat sets
+re-run a route with every parameter frozen and only the traffic seed
+changed: five complete repeats of the Town05 route (seeds 2003 and 2005--2008;
+three further seeds aborted before 5\,000 frames and are not scored), six
+repeats of the closed-loop Town01 turnaround, and four repeats each of the
+Town03 and Town10HD fixed-start routes (seeds 1--4). Table~\ref{tab:repeats}
+and Table~\ref{tab:p2repeats} report
+the per-run spread and the paired one-sided Wilcoxon signed-rank tests
+(exact null distribution; all numbers regenerate from
+\texttt{experiments/multiseed\_stats}).
+
+On Town05 the repeats establish the scale branch: EKF+scale lowers Sim(3) ATE
+RMSE by $17.02\pm4.93$\,m against the EKF core in all five repeats ($p=0.031$,
+the smallest attainable for $n=5$), and the EKF core in turn beats VO in all
+five ($p=0.031$). The loop line adds nothing on top of the scale branch on this
+route---Full (S2off) $-$ EKF+scale is $+0.92\pm2.31$\,m, better in 2 of 5
+repeats, $p=0.78$---so the town loop-line margins are not claimed as established gains.
+
+The closed-loop turnaround is where the loop line separates. The EKF core
+accumulates $765.84\pm24.57$\,m of anchored terminal drift; the loop line with
+re-anchoring enabled (S2on) ends at $15.23\pm23.11$\,m (median $6.69$\,m,
+range $3.04$--$62.27$\,m), lower in all six repeats (paired median
+$-765.40$\,m, bootstrap 95\% CI $-783.6$ to $-702.9$\,m; one-sided
+$p=0.0156$, the smallest attainable for $n=6$), a recovery factor of
+$11.7$--$257.0\times$ (median $115\times$). The same runs with the re-anchoring
+operator disabled but the drift field kept end at $371.40\pm303.60$\,m, so the
+operator rather than the field carries the recovery. The loop line (S2on) is
+also below EKF+scale in all six repeats ($p=0.0156$), while EKF+scale does not
+separate from the core on this route ($+18.71\pm45.21$\,m, $p=0.84$).
+
+Town03 and Town10HD are repeated on fixed-start routes (four seeds each,
+5\,000 frames, 20 vehicles and 20 pedestrians; Table~\ref{tab:p2repeats}).
+All eight runs were replayed with the depth-scale head active, so the EKF row
+is the scale-corrected EKF and the loop line with re-anchoring off (S2off) is
+the full-system row; the unscaled core was not replayed and is not listed. All
+fixed-start town runs (these, the Town05 repeats and the archived single runs)
+use S2off; S2on is kept for the closed-loop turnaround
+(Table~\ref{tab:repeats}). On Town10HD the full system (S2off) is below
+EKF+scale in all four repeats, $-0.80\pm0.52$\,m ($p=0.0625$, the smallest
+attainable for $n=4$); on Town03 it is not, $+0.38\pm1.65$\,m, better in 3 of
+4 ($p=0.44$). With four repeats no test falls below $0.0625$, so this set
+reports spread and direction: the full-system (S2off) margin over EKF+scale is
+small and town-dependent, as on Town05; both towns reproduce the
+EKF+scale-over-VO margin in all four repeats ($p=0.0625$).
+
+\begin{table}[t]
+\centering
+\caption{Repeat runs with frozen parameters (traffic seed only). Top: Town05
+fixed-start route, 5 repeats, Sim(3) ATE RMSE (m). Bottom: closed-loop Town01
+turnaround, 6 repeats, anchored full-Sim(3) terminal drift (m; 400-frame skip,
+500-frame anchor). Mean $\pm$ sample std, median and [min--max]. S2off:
+re-anchoring off, drift field kept (fixed-start town runs); S2on: re-anchoring
+on (closed-loop turnaround).}
+\label{tab:repeats}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{Town05, 5 repeats, Sim(3) ATE RMSE (m)}} \\
+\midrule
+Method & Mean $\pm$ std & Median [min--max] \\
+\midrule
+VO             & 49.28 $\pm$ 11.50 & 53.54 [29.38--58.16] \\
+EKF            & 38.03 $\pm$ 7.18  & 37.16 [29.25--47.31] \\
+EKF+scale      & 21.01 $\pm$ 7.44  & 21.44 [12.96--31.72] \\
+Full (S2off)   & 21.94 $\pm$ 9.32  & 22.68 [12.18--36.45] \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Town01 turnaround, 6 repeats, anchored terminal drift (m)}} \\
+\midrule
+Method & Mean $\pm$ std & Median [min--max] \\
+\midrule
+EKF core       & 765.84 $\pm$ 24.57 & 771.74 [731.49--796.42] \\
+EKF+scale      & 784.55 $\pm$ 58.82 & 766.13 [725.61--865.09] \\
+Loop line (S2off) & 371.40 $\pm$ 303.60 & 257.03 [202.97--986.19] \\
+Loop line (S2on)  & 15.23 $\pm$ 23.11  & 6.69 [3.04--62.27] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Second fixed-start repeat set: Town03 and Town10HD, 4 traffic seeds
+each (seeds 1--4, 5\,000 frames), Sim(3) ATE RMSE (m). All runs were replayed
+with the depth-scale head active: the EKF row uses the EKF+scale configuration
+of Table III of the main paper (repeat means, not the archived single runs), and the
+full-system row is the loop line with re-anchoring off (S2off), the fixed-start
+town configuration; the unscaled core was not replayed here. Last two rows:
+paired difference $a-b$ (m), one-sided Wilcoxon $p$ in brackets (smallest
+attainable $0.0625$ at $n=4$).}
+\label{tab:p2repeats}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Town03 & Town10HD \\
+\midrule
+VO                  & 47.21 $\pm$ 2.45 & 41.23 $\pm$ 9.06 \\
+EKF+scale           & 24.18 $\pm$ 8.21 & 12.83 $\pm$ 2.97 \\
+Full (S2off)        & 24.56 $\pm$ 9.74 & 12.02 $\pm$ 3.16 \\
+\midrule
+EKF+scale $-$ VO    & $-23.03 \pm 7.22$ (0.0625) & $-28.41 \pm 9.01$ (0.0625) \\
+Full $-$ EKF+scale  & $+0.38 \pm 1.65$ (0.44)    & $-0.80 \pm 0.52$ (0.0625) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{Runtime and Memory}
+\label{sec:exp:cost}
+Table~\ref{tab:cost} prices the verification path on one desktop CPU (24
+threads, no GPU on the measurement host). The frozen encoder dominates by
+three orders of magnitude: $31.93$\,GMAC per frame against $0.40$\,MMAC per
+verified candidate. Because only $0.47$ candidates per frame clear the cosine
+threshold in the population of Section~IV-C, the verifier adds
+$1.4$--$2.0$\,ms per frame, $1$--$2\%$ of the encoder, and the whole path
+runs at $0.12$--$0.18$\,s per frame in batch 1 and $0.09$--$0.13$\,s at batch
+size eight on this host (three independent runs; the host is a shared
+desktop, so the spread across runs is wider than across repeats). The encoder
+is therefore the only lever that matters for throughput, and it is frozen: the
+trainable part of the system is a $4.8$k-weight MLP. Memory is one fp32 copy
+of the encoder ($88$\,MB) plus one $384$-dimensional descriptor per frame
+($1.5$\,kB); patch grids ($1.6$\,MB per frame) exist only while a candidate is
+being verified.
+
+\begin{table}[t]
+\centering
+\caption{Cost of the verification path, single desktop CPU (24 threads, no
+GPU). MACs are analytic; latencies are medians of seven runs on this host.}
+\label{tab:cost}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Component & Parameters & MAC / frame & Latency \\
+\midrule
+DINOv2-S encoder (frozen)        & 22.06\,M & 31.93\,G & 0.12--0.18\,s \\
+Scale head MLP (trainable)       & 4.8\,k   & 4.8\,k   & $<0.01$\,ms \\
+Pooled retrieval, 5\,000 frames  & --       & 1.92\,M  & 0.37\,ms \\
+Patch agreement, per candidate   & --       & 0.40\,M  & 2.8--4.2\,ms \\
+ORB match, per candidate         & --       & --       & 0.06\,ms \\
+\midrule
+Verifier, amortised per frame    & --       & 0.19\,M  & 1.4--2.0\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+\section{What the Mono Displacement Proxy Actually Measures}
+\label{sec:exp:proxy}
+Everything above concerns the judge. This subsection concerns one number that the
+monocular pipeline cannot avoid, and it is reported because it is the reason the
+stereo pair is worth its second camera. Without depth, the translation between two
+frames is read off how much the picture changed: the column brightness profile is
+normalised, shifted within a search window, and the residual at the best alignment is
+multiplied by a constant to become metres. That constant is tuned per dataset --- the
+implementation carries one value for KITTI, another for EuRoC, another for CARLA and a
+fourth for its high-speed preset, a spread of two to one.
+
+We ran the deployed function itself (\texttt{compare\_segments}, with the constants of
+the shipped configuration) on sequence 00, every fifth frame, 191 pairs, and compared
+its output with ground-truth displacement. The result is Fig.~\ref{fig:proxy}: the
+correlation is $r=0.225$ ($\rho=0.226$), and with the best single constant the median
+relative error of the implied displacement is $77\%$. The proxy is not a distance that
+is poorly calibrated; it is a quantity dominated by texture and motion blur in which
+distance accounts for a small part of the variance, which is why a constant chosen on
+one dataset does not transfer to another.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{proxy_vs_truth.pdf}
+\caption{The deployed monocular displacement proxy against ground truth on KITTI 00,
+every fifth frame, 191 pairs. The red line is the best single constant. A proxy that
+tracked distance would put the points on a line through the origin; these do not, and
+the constant that fits them is one of four in the shipped configuration.}
+\label{fig:proxy}
+\end{figure}
+
+A rectified pair removes the quantity rather than recalibrating it. Disparity gives
+depth in metres at the left frame, PnP against the next left frame gives the motion, and
+nothing in that chain is tuned. On consecutive pairs the displacement error is $2.3\%$
+on KITTI 00 (239 pairs), $2.15\%$ on 05 and $1.76\%$ on 06, with no constant adjusted per
+sequence --- which is the structural difference, since the monocular path needs four
+constants across those datasets and the pair needs none. On the OpenHUTB simulator the
+same chain gives $5.9\%$ on Town03 at $640\times480$ and $3.2\%$ at $1280\times720$,
+against $77\%$ for the proxy on the same kind of frames: a fifty-degree wider field than
+KITTI costs accuracy, and resolution buys it back, but neither changes the constant the
+chain has or does not have, and every one of the 240 frames solved at both resolutions. The claim we make is therefore not that
+the pair is more accurate than a tuned monocular pipeline --- it is that the accuracy no
+longer depends on a quantity chosen per dataset.
+
+This is stated as a measurement rather than as a criticism of that pipeline: a
+monocular system has no other way to obtain metres from one camera, and the proxy is
+cheap and needs no depth. It does mean that any claim about metric accuracy made by
+such a pipeline rests on a constant, and that a stereo pair --- which measures the same
+quantity with disparity to $1.8\%$ median scale error --- is not an upgrade of the same
+kind of approximation but a different kind of quantity.
+
+
+
+
+\section{Ablations, Relabelled Audit and Fusion Check}
+\label{sec:supp:abl}
+Two components of the verifier can be ablated on the population of
+Section IV-C of the main paper, with the candidate set held fixed so that only the score
+changes. Pooling is not neutral, and the ablation that would quantify it is deliberately
+not reported: it was measured against label columns that do not survive the
+relabelling, so a comparison of pooling rules on those rows would inherit the
+error. The deployed descriptor is mean-pooled because it is the
+one the reported runs were produced with, and changing it would invalidate the
+trajectory numbers; the ablation marks the pooling rule as a free parameter to
+revisit rather than a result of this paper.
+
+The geometric gate is the stronger of the two verifiers wherever it fires, and
+the earlier claim that it keeps $515$ of $548$ true edges on Town07 at $83.5\%$
+precision is withdrawn. Those labels came from a candidate file that does not
+survive inspection: its distance column disagrees with ground truth by up to
+$228.6$\,m, and its patch column gives $0.90$ for pairs at $0.00$\,m that are the
+same image to within $1.7$ grey levels, where any cosine of the two frames is
+$0.998$. Relabelling the file against the definition adopted here, $<5$\,m and a heading
+difference under $60^{\circ}$ with the $5$--$20$\,m band excluded, leaves $377$
+positives, $7681$ negatives and $1942$ excluded, and none of the $548$ inherited
+positives is one of them. That file is itself an index-sampled draw on a mostly
+parked sequence, so it is used only to retire the earlier claim: every number
+reported below comes from the moving-frame draw, where Town07 holds $39$
+positives rather than $377$.
+
+Before the numbers, the population. $57.2\%$, $56.2\%$, $59.9\%$ and
+$58.0\%$ of the frames of Town03, Town05, Town07 and Town10HD lie within
+$2$\,cm of the previous frame, so a sampler that runs over frame indices spends
+most of its budget on the same image twice and every average it produces
+inherits the duplicates. Candidates are therefore drawn from moving frames
+only: both endpoints must cover at least $1$\,m over $\pm25$ frames, with the
+rest of the protocol unchanged (stride $5$, index gap $5$--$900$, $3\,000$
+pairs, seed $0$), which leaves $2\,784$--$2\,819$ pairs per town.
+
+On the corrected labels the two verifiers fail in opposite directions, which is
+the result this paper can defend. On KITTI the geometric gate holds
+$100.00\%$/$99.22\%$, $100.00\%$/$98.82\%$ and $96.20\%$/$93.16\%$
+precision/recall on sequences 00, 05 and 06. On Town07 the gate accepts
+$2\,142$ pairs of which $39$ are true, a precision of $1.82\%$: epipolar
+consistency survives the repeated facades, and the false pairs carry a median
+inlier share of $0.52$ (interquartile $0.45$--$0.61$) against $0.73$
+($0.67$--$0.78$) for the true ones. Patch agreement at $0.30$ reads $100.00\%$
+precision at $58.97\%$ recall there ($23$ pairs, all true). The $4.45\%$ this population reported
+before came from parked duplicates; with them removed Town07 sits in the same
+$1.5$--$2.4\%$ band as the other three towns.
+
+The two regimes are separable without labels, by the acceptance rate of the
+geometric gate itself: $0.3\%$ on KITTI~07, $51.4\%$ on Town05, $63.3\%$ on
+Town03, $76.0\%$ on Town07 and $93.2\%$ on Town10HD, against precisions of
+$100\%$, $2.43\%$, $2.38\%$, $1.82\%$ and $1.45\%$. A gate that accepts half the
+candidates has stopped discriminating, and that is visible from its own output
+rather than from a sequence name. On the three saturated towns patch agreement
+then reaches $26.92\%$, $35.80\%$ and $80.00\%$ precision at $83.33\%$,
+$82.86\%$ and $63.16\%$ recall. It is a refinement and never a rescue: on
+Town07 it accepts no true pair the geometric gate rejects and drops $16$ that
+the gate keeps, and on KITTI a $0.30$ threshold would keep only $300$ of the
+$1\,302$ true edges of Table~\ref{tab:gates} ($20.9\%$, $19.5\%$, $37.9\%$
+recall on 00/05/06; Table~\ref{tab:gates} uses the $0.94$-gated pairs, while
+Fig. 6 of the main paper uses the $0.90$ gate), so the patch row is not
+deployed there. Saturation is also
+local: on the dense-block draw of Town03, Town05 and Town10HD (Town07 not
+run), the gate reads $86.05\%$, $27.07\%$ and $3.16\%$ at each town's densest
+revisit region, so the monitor has to run over a window. Neither verifier repairs Town05, and in the saturated
+regime one accepted pair in forty on Town03 is a true revisit.
+
+Table~\ref{tab:gates} states the same result at one operating point, with every
+label under the loop-verification definition of Section IV-C of the main paper: a true
+edge is a pair within $5$\,m with heading difference under $60^{\circ}$ and the
+$5$--$20$\,m band excluded. The retrieval audits of Tables XII and XIII of the main paper, Section IV-E of the main paper, Section IV-L of the main paper and
+Fig. 4 of the main paper use a looser positive---a hit within $10$\,m of the
+query along the ground-truth path---because they score place recognition, not
+loop verification, and each use states its definition. Earlier versions, built
+on inherited label columns and a $<10$\,m definition, disagree with ground
+truth by $50$ edges on Town05, $221$ on Town03, $171$ on Town07 and $80$ on
+KITTI~07, so their figures are withdrawn rather than renumbered.
+
+\begin{table}[t]
+\centering
+\caption{The two verifiers at one operating point, every sequence relabelled
+under the loop-verification definition of Section IV-C of the main paper ($<5$\,m,
+heading under $60^{\circ}$, $5$--$20$\,m excluded). Geometry is the inlier gate
+(1.0\,px, at least 10 inliers and an inlier share of $0.10$); patch is the share
+of the 1036 patch pairs with cosine above $0.9$, thresholded at $0.30$. Town
+candidates come from moving frames only (this section), without a
+similarity gate; the KITTI rows are the candidate pairs above the $0.94$
+similarity gate (Fig. 6 of the main paper uses $0.90$, a superset). True
+edges count the positives per population. Cells are precision / recall in
+percent; the patch column is left empty where the acceptance rate stays below
+the saturation trigger. KITTI~07 is omitted as in-sample
+(Section V of the main paper).}
+\label{tab:gates}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrcc@{}}
+\toprule
+Sequence & True edges & Geometry & Saturated, with patch \\
+\midrule
+KITTI 00 & 774 & 100.00 / 99.22 & -- \\
+KITTI 05 & 338 & 100.00 / 98.82 & -- \\
+KITTI 06 & 190 & 96.20 / 93.16 & -- \\
+Town03 & 42 & 2.38 / 100.00 & 26.92 / 83.33 \\
+Town05 & 35 & 2.43 / 100.00 & 35.80 / 82.86 \\
+Town10HD & 38 & 1.45 / 100.00 & 80.00 / 63.16 \\
+Town07 & 39 & 1.82 / 100.00 & 100.00 / 58.97 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+What the deployed filter does to the two velocity streams is measurable, and it
+does not coincide with the design curve of Fig.~2 of the main paper. Treating the
+recorded streams as a black box, the residual $r=v_{\mathrm{fused}}-v_{\mathrm{imu}}$
+against $d=v_{\mathrm{vis}}-v_{\mathrm{imu}}$ gives a transfer whose magnitude
+in the usable band ($0.2$--$60$\,rad/s at the $20$\,Hz cadence) fits
+$1/\sqrt{1+(\omega/\omega_c)^2}$ with $\omega_c$ between $63$ and $200$\,rad/s
+on four sequences, not $10$\,rad/s, and the coherence between $r$ and $d$ over
+that band is only $0.48$--$0.53$. A Kalman gain driven by the process and
+measurement covariances does not implement the hand-set pair: it trusts the
+visual stream over a wider band than the figure suggests, and it is not
+linear time-invariant because the gain changes with the innovation and with
+the VO quality factor. The frequency-domain view is therefore a design
+intent---it says which stream should dominate where---and the numbers above are
+what it becomes in the implementation. Section III-C of the main paper is
+written as the intent and marked accordingly; replacing it with a literal
+complementary pair at $\omega_c=10$\,rad/s is a one-line change in the filter
+and would be the cleaner claim if the resulting accuracy held, which the
+current run does not establish.
+
+
+
+
+\end{document}
+
