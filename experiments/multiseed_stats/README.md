@@ -57,7 +57,8 @@ this batch and is not a column here. The loop line runs with
   operator, not the drift field, carries the recovery.
 * P2 repeat set (Town03 / Town10HD, n = 4): all eight runs were replayed with
   the depth-scale head active, so the EKF row is EKF+scale and the loop line
-  (S2off) is the full system; the unscaled core was not replayed. On Town10HD
+  (S2off) is the full-system row for the fixed-start town configuration; the
+  unscaled core was not replayed. On Town10HD
   the full system is below EKF+scale in all 4 repeats, `−0.80 ± 0.52` m
   (p = 0.0625, the smallest attainable for n = 4); on Town03 it is not,
   `+0.38 ± 1.65` m, better in 3/4 (p = 0.44). EKF+scale beats VO in all 4

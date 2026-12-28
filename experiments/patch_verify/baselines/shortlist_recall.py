@@ -4,7 +4,11 @@ The gate is not a verifier, it is a router.  What matters for a cascade is not
 its AP over all candidates but how few candidates it must forward to a
 learned verifier before the verifier sees (almost) every positive.  This
 script measures exactly that, on the candidate rows shared by the patch
-verifier and the SuperGlue baseline.
+verifier and the SuperGlue baseline.  ``recall@k`` here is the mean over
+queries of the fraction of that query's positives kept; it is not the
+query-level top-1 hit rate reported in ``experiments/cascade`` (e.g. Town05
+captures 5.1% of positives at k=1 while its cosine top-1 is a positive for
+12 of 44 positive-bearing queries = 27.3%).
 
     python experiments/patch_verify/baselines/shortlist_recall.py
 """
@@ -104,7 +108,7 @@ def main(argv=None):
         cells = [f"{t['recall'][n][k]}" for n in SCORES for k in ks]
         lines.append(f"| {seq} | {t['candidates_per_query']} | " + " | ".join(cells) + " |")
     with open(args.md, "w") as fh:
-        fh.write("# Shortlist recall (mean over queries with positives)\n\n")
+        fh.write("# Shortlist recall (mean, over queries with positives, of the fraction of each query's positives kept)\n\n")
         fh.write("\n".join(lines) + "\n")
     print(f"wrote {args.md}")
     return 0

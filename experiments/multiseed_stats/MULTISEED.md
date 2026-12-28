@@ -54,8 +54,9 @@ Recovery factor (EKF core terminal drift ÷ loop-line terminal drift, same run):
 Traffic 20 vehicles / 20 pedestrians, fixed start pose, 5 000 frames per run; only the
 traffic seed (1–4) changes. Sim(3) ATE RMSE (m). All eight runs were replayed
 with the depth-scale head active, so the EKF row is the scale-corrected EKF
-(EKF+scale of Table III) and the loop line (re-anchoring off, S2off) is the full
-system; the unscaled core was not replayed in this batch and is not listed.
+(EKF+scale of Table III) and the loop line (re-anchoring off, S2off) is the
+full-system row for the fixed-start town configuration; the unscaled core was
+not replayed in this batch and is not listed.
 
 ### Town03, 4 repeats (t03_s1, t03_s2, t03_s3, t03_s4)
 

@@ -1,4 +1,4 @@
-# Shortlist recall (mean over queries with positives)
+# Shortlist recall (mean, over queries with positives, of the fraction of each query's positives kept)
 
 | seq | cand/q | cos R@1 | cos R@2 | cos R@3 | cos R@5 | cos R@10 | patch R@1 | patch R@2 | patch R@3 | patch R@5 | patch R@10 | p90 R@1 | p90 R@2 | p90 R@3 | p90 R@5 | p90 R@10 | sg_inliers R@1 | sg_inliers R@2 | sg_inliers R@3 | sg_inliers R@5 | sg_inliers R@10 | sg_ratio R@1 | sg_ratio R@2 | sg_ratio R@3 | sg_ratio R@5 | sg_ratio R@10 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

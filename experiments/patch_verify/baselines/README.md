@@ -76,3 +76,11 @@ and accurate enough to keep every positive in a shortlist of ten
 (`shortlist_recall.py`, recall@10 = 1.0 on all three sequences), which is what
 makes learned verification affordable at all: brute-force SuperGlue over a
 1000-frame gallery costs 70 s per query, over a 10-item shortlist 0.7 s.
+
+**Two different recall numbers.** `SHORTLIST.md` uses recall@k = mean over
+queries of the fraction of that query's positives kept (many queries have
+several positives, so Town05 is 0.051 at k=1). The cascade figure in the paper
+(`experiments/cascade/results_cascade.json`, Fig. 4) instead reports a
+query-level top-1 hit rate on the same 143 positive-bearing queries: cosine
+top-1 is a positive for 12/44, 68/76 and 14/23 queries, i.e. 94/143 = 65.7%
+pooled. Do not quote the SHORTLIST.md R@1 values as top-1 accuracy.

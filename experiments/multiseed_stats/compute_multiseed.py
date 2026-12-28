@@ -18,8 +18,9 @@ traffic seed changed:
    four seeds each (1-4), 5 000 frames, traffic 20/20, fixed start pose.
    ``data/p2_town03_town10_repeats.csv``: per-run Sim(3) ATE RMSE (m) of VO,
    EKF+scale (all eight replays ran with the depth-scale head active) and the
-   loop line (S2off, PR head on; the full system).  The unscaled EKF core was
-   not replayed in this batch and is not reported.
+   loop line (S2off, PR head on; the full-system row for the fixed-start town
+   configuration).  The unscaled EKF core was not replayed in this batch and is
+   not reported.
 
 For every method the script reports mean +/- sample std (ddof = 1), median and
 range.  For the pre-declared paired questions it reports the paired difference
@@ -261,8 +262,9 @@ def write_markdown(res: dict, path: str) -> None:
     L.append("Traffic 20 vehicles / 20 pedestrians, fixed start pose, 5 000 frames per run; only the")
     L.append("traffic seed (1–4) changes. Sim(3) ATE RMSE (m). All eight runs were replayed")
     L.append("with the depth-scale head active, so the EKF row is the scale-corrected EKF")
-    L.append("(EKF+scale of Table III) and the loop line (re-anchoring off, S2off) is the full")
-    L.append("system; the unscaled core was not replayed in this batch and is not listed.\n")
+    L.append("(EKF+scale of Table III) and the loop line (re-anchoring off, S2off) is the")
+    L.append("full-system row for the fixed-start town configuration; the unscaled core was")
+    L.append("not replayed in this batch and is not listed.\n")
     p2names = {k: n for k, n, _ in P2_METHODS}
     for mp in p2["maps"]:
         b = p2["by_map"][mp]

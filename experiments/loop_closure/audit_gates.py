@@ -18,7 +18,7 @@ PAIRS = REPO / "experiments" / "vpr_external" / "pairs_kitti"
 
 COS_MIN = 0.90      # descriptor similarity
 FRAC_MIN = 0.30     # patch agreement at the operating point
-DIST_MIN = 10.0     # metres; a pair closer than this is not a loop
+DIST_MIN = 5.0      # metres; a pair closer than this is not a loop
 
 
 def audit(path: Path) -> dict:

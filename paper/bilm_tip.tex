@@ -71,9 +71,9 @@ while the deployed gain measures $63$--$200$\,rad/s with coherence $0.48$--$0.53
 Closed loop, the loop line cuts anchored terminal drift on a closed CARLA
 turnaround from $765.84\pm24.57$\,m to $15.23\pm23.11$\,m in all six repeats, and
 verified loops cut a drifting stereo front end's error by $30$--$59\%$ on KITTI
-odometry $00/05/06$; on fixed-start town routes the repeats show no established
-margin over the scale-corrected EKF (Town05 $p=0.78$, Town03 $p=0.44$; Town10HD
-lower in all four, $p=0.0625$). An untuned gate lowers held-out KITTI~09 shape
+odometry $00/05/06$; on fixed-start town routes (full system with re-anchoring
+off) the repeats show no established margin over the scale-corrected EKF
+(Town05 $p=0.78$, Town03 $p=0.44$; Town10HD lower in all four, $p=0.0625$). An untuned gate lowers held-out KITTI~09 shape
 error by 6.8\%, and an
 open, frames-free reproduction bundle regenerates the reported cells.
 \end{abstract}
@@ -452,10 +452,11 @@ Section~\ref{sec:exp:repeats}.
 The learned descriptor and matcher comparisons appear in
 Tables~\ref{tab:kitti}--\ref{tab:matcher_swap}, \ref{tab:desc} and
 \ref{tab:transfer} instead of as extra rows, because they score the same
-candidate population and are not end-to-end systems. The scale branch is a
-CARLA-trained scale branch is not run on KITTI, where the full system equals
+candidate population and are not end-to-end systems. The CARLA-trained scale branch is not run on KITTI, where the full system equals
 the loop line ($18.45$ and $37.40$\,m); on the towns the full system is
-EKF+scale plus verified loops ($18.07$, $15.31$, $28.75$, $14.44$\,m). Only
+EKF+scale plus verified loops ($18.07$, $15.31$, $28.75$, $14.44$\,m), run
+with re-anchoring off (S2off). Among the town runs, re-anchoring is enabled
+(S2on) only on the closed-loop turnaround of Table~\ref{tab:repeats}. Only
 Town05 repeats a full-system row beside the unscaled core
 (Table~\ref{tab:repeats}); Table~\ref{tab:p2repeats} repeats EKF+scale and
 the full system (S2off) on Town03 and Town10HD, without an unscaled core.
@@ -465,8 +466,9 @@ the full system (S2off) on Town03 and Town10HD, without an unscaled core.
 \caption{Sim(3) ATE RMSE (m) on six sequences (archived single runs; repeat
 estimates differ and are in Tables~\ref{tab:repeats} and \ref{tab:p2repeats}).
 EKF+scale: core with depth-scale branch (towns only); loop line: core plus
-verified loops without it; Full: EKF+scale plus verified loops (equals the loop
-line on KITTI).}
+verified loops without it; Full: EKF+scale plus verified loops with
+re-anchoring off (S2off) on fixed-start town routes (equals the loop line on
+KITTI).}
 \label{tab:main}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -570,10 +572,10 @@ end cheap enough to score the gallery. On the two shortlisted town sequences
 ($1\,000$ frames), ranking the gallery with SuperGlue costs $68$\,s per query
 at $67.7$\,ms per pair, against $0.7$\,s on the ten proposals, and the
 shortlist retains every $10$\,m retrieval positive in each of the three
-sequences that have one---Town05, Town07 and KITTI~07 (recall@$10=1.00$;
-recall@$1$, the share of positive-bearing queries whose top entry is a
-positive, is $0.05$, $0.18$, $0.12$, so ordering inside the shortlist is left
-to the verifier). The drop-in replacement is one line of configuration; the
+sequences that have one---Town05, Town07 and KITTI~07 (recall@$10=1.00$). The
+cosine top-1 is already a positive for $94$ of the $143$ positive-bearing
+queries ($65.7\%$, Fig.~\ref{fig:cascade}); what remains is re-ordering inside
+the shortlist, which the verifier supplies. The drop-in replacement is one line of configuration; the
 reported trajectory numbers are a floor for a system spending $10$\,ms per
 query rather than $68$\,s.
 
@@ -591,7 +593,7 @@ Table~\ref{tab:vpr} (all frames: $127$, $382$, $78$) or Table~\ref{tab:desc}
 $<5$\,m loop-verification positive of \S\ref{sec:exp:abl}. At one proposal
 every method is the cosine top-1 by construction; the verifier's value appears
 as the budget grows. SuperGlue re-ranking reaches $91.6\%$ at ten proposals
-($0.68$\,s per query), plain cosine stays at $65.7\%$, and patch agreement falls
+($0.68$\,s per query), plain cosine top-1 stays at $65.7\%$ ($94/143$), and patch agreement falls
 below the top-1 it started from because it reorders by viewpoint agreement
 rather than by identity. The dashed line is the best any verifier could do with
 the same proposals.}
@@ -608,7 +610,8 @@ the accuracy affordable rather than what produces it. Patch agreement instead
 reorders rather than proposes: it is a same-viewpoint test, and inside a shortlist that
 already contains the right place it reorders by how well the two views align,
 which is not the same question as which pair is the revisit. This is the
-quantitative form of the limitation in Section~\ref{sec:exp:sg}, and it is why
+quantitative form of the limitation in Section~\ref{sec:exp:patch} and listed
+in Section~\ref{sec:discussion}(iv), and it is why
 the architecture here puts the cheap stage first and leaves the last decision
 to a verifier that can be swapped.
 
@@ -836,14 +839,14 @@ Table~\ref{tab:audit} records where the rest of the candidates stopped.
 \caption{Every candidate, and the first gate that refused it. A rejected pair is
 recorded once, under the gate that stopped it, so the table is a decision trace rather
 than a score. The fourth column is the set that
-Table~\ref{tab:constraint_prec} measures: pairs that pass both gates while lying
-closer than ten metres, which is a constraint between nearby frames rather than a
-loop.}
+Table~\ref{tab:constraint_prec} measures: pairs passing both gates within five
+metres and under $60^\circ$ heading (the $5$--$20$\,m band excluded), a
+constraint between nearby frames rather than a loop.}
 \label{tab:audit}
 \footnotesize
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Seq. & Candidates & Descriptor & Patch & Passed, $<10$\,m & Edges kept \\
+Seq. & Candidates & Descriptor & Patch & Passed, $<5$\,m & Edges kept \\
 \midrule
 00 & 18\,180 & 6\,793 & 11\,225 & 162 & 79 \\
 05 & 11\,060 & 4\,124 & 6\,870  & 66  & 33 \\
@@ -1327,33 +1330,35 @@ On Town05 the repeats establish the scale branch: EKF+scale lowers Sim(3) ATE
 RMSE by $17.02\pm4.93$\,m against the EKF core in all five repeats ($p=0.031$,
 the smallest attainable for $n=5$), and the EKF core in turn beats VO in all
 five ($p=0.031$). The loop line adds nothing on top of the scale branch on this
-route---Full $-$ EKF+scale is $+0.92\pm2.31$\,m, better in 2 of 5 repeats,
-$p=0.78$---so the town loop-line margins are not claimed as established gains.
+route---Full (S2off) $-$ EKF+scale is $+0.92\pm2.31$\,m, better in 2 of 5
+repeats, $p=0.78$---so the town loop-line margins are not claimed as established gains.
 
 The closed-loop turnaround is where the loop line separates. The EKF core
-accumulates $765.84\pm24.57$\,m of anchored terminal drift; the deployed loop
-line ends at $15.23\pm23.11$\,m (median $6.69$\,m, range $3.04$--$62.27$\,m),
-lower in all six repeats (paired median $-765.40$\,m, bootstrap 95\% CI
-$-783.6$ to $-702.9$\,m; one-sided $p=0.0156$, the smallest attainable for
-$n=6$), a recovery factor of $11.7$--$257.0\times$ (median $115\times$). The
-same runs with the re-anchoring operator disabled but the drift field kept end
-at $371.40\pm303.60$\,m, so the operator rather than the field carries the
-recovery. The loop line is also below EKF+scale in all six repeats
-($p=0.0156$), while EKF+scale does not separate from the core on this route
-($+18.71\pm45.21$\,m, $p=0.84$).
+accumulates $765.84\pm24.57$\,m of anchored terminal drift; the loop line with
+re-anchoring enabled (S2on) ends at $15.23\pm23.11$\,m (median $6.69$\,m,
+range $3.04$--$62.27$\,m), lower in all six repeats (paired median
+$-765.40$\,m, bootstrap 95\% CI $-783.6$ to $-702.9$\,m; one-sided
+$p=0.0156$, the smallest attainable for $n=6$), a recovery factor of
+$11.7$--$257.0\times$ (median $115\times$). The same runs with the re-anchoring
+operator disabled but the drift field kept end at $371.40\pm303.60$\,m, so the
+operator rather than the field carries the recovery. The loop line (S2on) is
+also below EKF+scale in all six repeats ($p=0.0156$), while EKF+scale does not
+separate from the core on this route ($+18.71\pm45.21$\,m, $p=0.84$).
 
-The third set re-runs Town03 and Town10HD fixed-start routes (four seeds each,
-5\,000 frames, 20 vehicles and 20 pedestrians). All eight runs were replayed
-with the depth-scale head active, so the EKF row of Table~\ref{tab:p2repeats}
-is the scale-corrected EKF (EKF+scale in Table~\ref{tab:main}) and the loop
-line with re-anchoring off is the full system; the unscaled core was not
-replayed and is not listed. On Town10HD the full system is below EKF+scale in
-all four repeats, $-0.80\pm0.52$\,m ($p=0.0625$, the smallest attainable for
-$n=4$); on Town03 it is not, $+0.38\pm1.65$\,m, better in 3 of 4 ($p=0.44$).
-With four repeats no test falls below $0.0625$, so this set reports spread and
-direction: the full system's margin over EKF+scale is small and town-dependent,
-as on Town05; both towns reproduce the EKF+scale-over-VO margin in all four
-repeats ($p=0.0625$).
+Town03 and Town10HD are repeated on fixed-start routes (four seeds each,
+5\,000 frames, 20 vehicles and 20 pedestrians; Table~\ref{tab:p2repeats}).
+All eight runs were replayed with the depth-scale head active, so the EKF row
+is the scale-corrected EKF and the loop line with re-anchoring off (S2off) is
+the full-system row; the unscaled core was not replayed and is not listed. All
+fixed-start town runs (these, the Town05 repeats and the archived single runs)
+use S2off; S2on is kept for the closed-loop turnaround
+(Table~\ref{tab:repeats}). On Town10HD the full system (S2off) is below
+EKF+scale in all four repeats, $-0.80\pm0.52$\,m ($p=0.0625$, the smallest
+attainable for $n=4$); on Town03 it is not, $+0.38\pm1.65$\,m, better in 3 of
+4 ($p=0.44$). With four repeats no test falls below $0.0625$, so this set
+reports spread and direction: the full-system (S2off) margin over EKF+scale is
+small and town-dependent, as on Town05; both towns reproduce the
+EKF+scale-over-VO margin in all four repeats ($p=0.0625$).
 
 \begin{table}[t]
 \centering
@@ -1361,7 +1366,8 @@ repeats ($p=0.0625$).
 fixed-start route, 5 repeats, Sim(3) ATE RMSE (m). Bottom: closed-loop Town01
 turnaround, 6 repeats, anchored full-Sim(3) terminal drift (m; 400-frame skip,
 500-frame anchor). Mean $\pm$ sample std, median and [min--max]. S2off:
-re-anchoring operator disabled, drift field kept; S2on: deployed loop line.}
+re-anchoring off, drift field kept (fixed-start town runs); S2on: re-anchoring
+on (closed-loop turnaround).}
 \label{tab:repeats}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrr@{}}
@@ -1373,7 +1379,7 @@ Method & Mean $\pm$ std & Median [min--max] \\
 VO             & 49.28 $\pm$ 11.50 & 53.54 [29.38--58.16] \\
 EKF            & 38.03 $\pm$ 7.18  & 37.16 [29.25--47.31] \\
 EKF+scale      & 21.01 $\pm$ 7.44  & 21.44 [12.96--31.72] \\
-Full           & 21.94 $\pm$ 9.32  & 22.68 [12.18--36.45] \\
+Full (S2off)   & 21.94 $\pm$ 9.32  & 22.68 [12.18--36.45] \\
 \midrule
 \multicolumn{3}{@{}l}{\emph{Town01 turnaround, 6 repeats, anchored terminal drift (m)}} \\
 \midrule
@@ -1391,10 +1397,12 @@ Loop line (S2on)  & 15.23 $\pm$ 23.11  & 6.69 [3.04--62.27] \\
 \centering
 \caption{Second fixed-start repeat set: Town03 and Town10HD, 4 traffic seeds
 each (seeds 1--4, 5\,000 frames), Sim(3) ATE RMSE (m). All runs were replayed
-with the depth-scale head active: the EKF row is EKF+scale of
-Table~\ref{tab:main}, and the loop line (S2off) is the full system; the unscaled
-core was not replayed here. Last two rows: paired difference $a-b$ (m),
-one-sided Wilcoxon $p$ in brackets (smallest attainable $0.0625$ at $n=4$).}
+with the depth-scale head active: the EKF row uses the EKF+scale configuration
+of Table~\ref{tab:main} (repeat means, not the archived single runs), and the
+full-system row is the loop line with re-anchoring off (S2off), the fixed-start
+town configuration; the unscaled core was not replayed here. Last two rows:
+paired difference $a-b$ (m), one-sided Wilcoxon $p$ in brackets (smallest
+attainable $0.0625$ at $n=4$).}
 \label{tab:p2repeats}
 \setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lrr@{}}
@@ -1582,17 +1590,16 @@ Verifier, amortised per frame    & --       & 0.19\,M  & 1.4--2.0\,ms \\
 
 %% ==================== V. DISCUSSION ====================
 \section{Discussion and Limitations}
-Two kinds of statement live in this paper and it is worth separating them before the
-limitations, because conflating them is what makes bio-inspired work easy to dismiss.
+Two kinds of statement live in this paper, and conflating them is what makes
+bio-inspired work easy to dismiss.
 The commitments are structural and testable: two stages where the second must be asked
 before the map changes, every stage removable with a predicted failure, and a decision
-trace per candidate. The metaphors are pedagogical: a door plate, d\'ej\`a vu, a person
-turning her head. The metaphors carry no evidence and are not defended as if they did;
-where the analogy fails --- a fixed-baseline pair has no vergence, the gate cannot ask
-for another view --- it is listed below rather than smoothed over.
+trace per candidate. The metaphors (a door plate, d\'ej\`a vu, a person turning
+her head) carry no evidence and are not defended as if they did; where the
+analogy fails---a fixed-baseline pair has no vergence, the gate cannot ask for
+another view---it is listed below.
 \label{sec:discussion}
-Five limits bound what this paper claims, and each is stated with the
-disposition we take rather than left for the reviewer to find.
+Five limits bound what this paper claims, each stated with the disposition we take.
 (i)~\emph{Planar core, restricted.} The ten-state EKF fixes roll and pitch, and
 two of the six routes exceed the $5^\circ$ planar assumption; the trajectory
 claims therefore cover the four CARLA towns, and the two steep segments are
@@ -1605,29 +1612,27 @@ repeated as results.
 is fitted on the same sequence and serves as a reference, not as evidence.
 (iv)~\emph{Same-viewpoint verifier, restricted and quantified.} The share above $0.9$ agreement
 falls from $74.6\%$ below $1$\,m to $24.4\%$ at $3$--$5$\,m on the Town07
-moving-frame pairs, so the patch term prunes the
-candidates a descriptor already proposes and cannot rescue a retrace filmed from
-another lane; on KITTI~07 agreement at $0.20$ behind a $0.90$ cosine recovers
-$100\%$ precision at $11.1$--$12.5\%$ recall (Table~\ref{tab:transfer}). It is
-a confirmation test, not a retrieval method.
+moving-frame pairs, so patch agreement prunes candidates a descriptor already
+proposes and cannot rescue a retrace filmed from another lane; on KITTI~07
+agreement at $0.20$ behind a $0.90$ cosine recovers $100\%$ precision at
+$11.1$--$12.5\%$ recall (Table~\ref{tab:transfer}), a confirmation test rather
+than a retrieval method.
 (v)~\emph{Frozen front end, scoped.} EigenPlaces beats it on four of the five
-sequences with queries and ties on the fifth, and it is the only front end here
-that retrieves the Town05 revisit at all (Table~\ref{tab:desc}); the
-contribution is the decision layer, with the front end treated as replaceable.
+sequences with queries and ties on the fifth, and alone retrieves the Town05
+revisit (Table~\ref{tab:desc}); the contribution is the decision layer, not the
+front end.
 
 \emph{What is not measured, and why.} Three comparisons a referee may expect are
-absent, each for a reason that is stated rather than hidden. Against an external
-VIO (ORB-SLAM2, VINS-Mono, VINS-Fusion) we cannot compare fairly here: those
-systems are tuned for their sensor suites and this core's constants are fixed
+absent, each for a stated reason. Against an external
+VIO (ORB-SLAM2, VINS-Mono, VINS-Fusion) we cannot compare fairly: those
+systems are tuned for their sensor suites while this core's constants are fixed
 across every run, so a cross-system table would measure re-tuning; the KITTI
-rows are compared against variants of this code, and the claim's boundary is
-the verification layer, not the filter. Against NetVLAD, MixVPR and AnyLoc we cannot
-compare on Nordland because their weights are distributed through request forms
-and drive links that this host cannot reach; CosPlace and EigenPlaces are
-reported instead, and both are scored threshold-free so that our calibration
-cannot flatter them. Oxford RobotCar is not used for the same class of reason
-(credentialed SDK), and EuRoC is not used because the filter constants would have
-to be re-swept for its sensor suite.
+rows compare variants of this code, and the claim's boundary is the
+verification layer, not the filter. NetVLAD, MixVPR and AnyLoc cannot be
+compared on Nordland (weights behind request forms and drive links this host
+cannot reach); CosPlace and EigenPlaces are reported instead, scored
+threshold-free. Oxford RobotCar (credentialed SDK) and EuRoC (filter constants
+would need re-sweeping) are likewise absent.
 
 What survives is narrower: an audit that says a descriptor cannot decide alone
 (\S\ref{sec:exp:vpr}), a verifier scored as detection on a fixed population
@@ -1651,12 +1656,12 @@ usable second stage
 rather than a better retrieval score---$100.00\%$ precision at $58.97\%$ recall on
 the relabelled Town07 population, at the operating point where the geometric gate
 has saturated---for $0.40$\,MMAC per candidate, $1$--$2\%$ of the
-encoder. The audit that precedes it is what makes the design defensible: cosine
+encoder. The audit makes the design defensible: cosine
 precision against oracle revisits never exceeds $8.3\%$ at any threshold
 (\S\ref{sec:exp:vpr}), and the same $0.94$ constant keeps $99.7\%$ of the true edges under
 the frozen descriptor, $7.2\%$ under CosPlace and none under EigenPlaces
-(\S\ref{sec:exp:transfer}), so the decision has to be made by a statistic that
-does not depend on the retriever's scale. Closed loop, the resulting decisions
+(\S\ref{sec:exp:transfer}), so the decision must be made by a statistic
+independent of the retriever's scale. Closed loop, the resulting decisions
 move trajectories: EKF$+$scale lowers Sim(3) ATE by $17.02\pm4.93$\,m on Town05
 in all five repeats, and the loop line reaches $15.23\pm23.11$\,m against
 $765.84\pm24.57$\,m of EKF drift on the closed Town01 turnaround in all six.
@@ -1673,9 +1678,8 @@ Research Project of Hunan University of Technology and Business
 
 \section*{Data and Code Availability}
 The evaluation toolkit, unit tests and reproduction script are in this
-repository (\texttt{bilm/}, \texttt{experiments/}); the frames-free
-reproduction bundle is distributed by the authors (see
-\texttt{docs/REPRODUCE\_TIP.md}).
+repository (\texttt{bilm/}, \texttt{experiments/}); the frames-free bundle is
+available from the authors (\texttt{docs/REPRODUCE\_TIP.md}).
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
