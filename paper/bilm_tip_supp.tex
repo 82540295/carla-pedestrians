@@ -37,9 +37,10 @@ the per-run spread and the paired one-sided Wilcoxon signed-rank tests
 On Town05 the repeats establish the scale branch: EKF+scale lowers Sim(3) ATE
 RMSE by $17.02\pm4.93$\,m against the EKF core in all five repeats ($p=0.031$,
 the smallest attainable for $n=5$), and the EKF core in turn beats VO in all
-five ($p=0.031$). The loop line adds nothing on top of the scale branch on this
-route---Full (S2off) $-$ EKF+scale is $+0.92\pm2.31$\,m, better in 2 of 5
-repeats, $p=0.78$---so the town loop-line margins are not claimed as established gains.
+five ($p=0.031$). The full system (S2off) adds nothing on top of the scale
+branch on this route---its paired difference from EKF+scale is
+$+0.92\pm2.31$\,m, better in 2 of 5 repeats, $p=0.78$---so the fixed-start
+town full-system margins are not claimed as established gains.
 
 The closed-loop turnaround is where the loop line separates. The EKF core
 accumulates $765.84\pm24.57$\,m of anchored terminal drift; the loop line with
@@ -56,8 +57,8 @@ separate from the core on this route ($+18.71\pm45.21$\,m, $p=0.84$).
 Town03 and Town10HD are repeated on fixed-start routes (four seeds each,
 5\,000 frames, 20 vehicles and 20 pedestrians; Table~\ref{tab:p2repeats}).
 All eight runs were replayed with the depth-scale head active, so the EKF row
-is the scale-corrected EKF and the loop line with re-anchoring off (S2off) is
-the full-system row; the unscaled core was not replayed and is not listed. All
+is the scale-corrected EKF and the full-system row is the loop line with
+re-anchoring off (S2off); the unscaled core was not replayed and is not listed. All
 fixed-start town runs (these, the Town05 repeats and the archived single runs)
 use S2off; S2on is kept for the closed-loop turnaround
 (Table~\ref{tab:repeats}). On Town10HD the full system (S2off) is below
@@ -132,14 +133,14 @@ Full $-$ EKF+scale  & $+0.38 \pm 1.65$ (0.44)    & $-0.80 \pm 0.52$ (0.0625) \\
 \section{Runtime and Memory}
 \label{sec:exp:cost}
 Table~\ref{tab:cost} prices the verification path on one desktop CPU (24
-threads, no GPU on the measurement host). The frozen encoder dominates by
-three orders of magnitude: $31.93$\,GMAC per frame against $0.40$\,MMAC per
+threads, no GPU on the measurement host). The frozen encoder dominates the
+MAC budget by nearly five orders of magnitude: $31.93$\,GMAC per frame against $0.40$\,MMAC per
 verified candidate. Because only $0.47$ candidates per frame clear the cosine
 threshold in the population of Section~IV-C, the verifier adds
 $1.4$--$2.0$\,ms per frame, $1$--$2\%$ of the encoder, and the whole path
 runs at $0.12$--$0.18$\,s per frame in batch 1 and $0.09$--$0.13$\,s at batch
-size eight on this host (three independent runs; the host is a shared
-desktop, so the spread across runs is wider than across repeats). The encoder
+size eight on this host (medians of seven timed runs after two warm-ups; the
+host is a shared desktop, so the spread across runs is wider than across repeats). The encoder
 is therefore the only lever that matters for throughput, and it is frozen: the
 trainable part of the system is a $4.8$k-weight MLP. Memory is one fp32 copy
 of the encoder ($88$\,MB) plus one $384$-dimensional descriptor per frame
@@ -149,7 +150,8 @@ being verified.
 \begin{table}[t]
 \centering
 \caption{Cost of the verification path, single desktop CPU (24 threads, no
-GPU). MACs are analytic; latencies are medians of seven runs on this host.}
+GPU). MACs are analytic; latencies are medians of repeated runs on this host
+(seven for the encoder, 20 for patch agreement and retrieval, 10 for ORB).}
 \label{tab:cost}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrr@{}}
@@ -291,10 +293,14 @@ regime one accepted pair in forty on Town03 is a true revisit.
 Table~\ref{tab:gates} states the same result at one operating point, with every
 label under the loop-verification definition of Section IV-C of the main paper: a true
 edge is a pair within $5$\,m with heading difference under $60^{\circ}$ and the
-$5$--$20$\,m band excluded. The retrieval audits of Tables XII and XIII of the main paper, Section IV-E of the main paper, Section IV-L of the main paper and
-Fig. 4 of the main paper use a looser positive---a hit within $10$\,m of the
-query along the ground-truth path---because they score place recognition, not
-loop verification, and each use states its definition. Earlier versions, built
+$5$--$20$\,m band excluded. The retrieval audits of Tables XII and XIII of the main paper, Section IV-E of
+the main paper and Fig.~4 of the main paper use a looser positive---a hit
+within $10$\,m of the query along the ground-truth path---because they score
+place recognition, not loop verification, and each use states its definition.
+Section IV-L and Table~XIV are not in this group: they score the $<5$\,m
+loop-verification positive of Section~IV-C (the $5$--$20$\,m band excluded), and
+mention the $<10$\,m rule only as the contrast that would hide the Town05
+negative control. Earlier versions, built
 on inherited label columns and a $<10$\,m definition, disagree with ground
 truth by $50$ edges on Town05, $221$ on Town03, $171$ on Town07 and $80$ on
 KITTI~07, so their figures are withdrawn rather than renumbered.
@@ -337,17 +343,14 @@ against $d=v_{\mathrm{vis}}-v_{\mathrm{imu}}$ gives a transfer whose magnitude
 in the usable band ($0.2$--$60$\,rad/s at the $20$\,Hz cadence) fits
 $1/\sqrt{1+(\omega/\omega_c)^2}$ with $\omega_c$ between $63$ and $200$\,rad/s
 on four sequences, not $10$\,rad/s, and the coherence between $r$ and $d$ over
-that band is only $0.48$--$0.53$. A Kalman gain driven by the process and
-measurement covariances does not implement the hand-set pair: it trusts the
-visual stream over a wider band than the figure suggests, and it is not
-linear time-invariant because the gain changes with the innovation and with
-the VO quality factor. The frequency-domain view is therefore a design
-intent---it says which stream should dominate where---and the numbers above are
-what it becomes in the implementation. Section III-C of the main paper is
-written as the intent and marked accordingly; replacing it with a literal
-complementary pair at $\omega_c=10$\,rad/s is a one-line change in the filter
-and would be the cleaner claim if the resulting accuracy held, which the
-current run does not establish.
+that band is only $0.48$--$0.53$. A covariance-driven Kalman gain does not
+implement the hand-set pair: it trusts the visual stream over a wider band
+than the figure suggests and is not linear time-invariant, since the gain
+changes with the innovation and the VO quality factor. The frequency-domain
+view is therefore a design intent: Section III-C of the main paper states it
+and is marked accordingly. A literal complementary pair at
+$\omega_c=10$\,rad/s is a one-line change that would be the cleaner claim if
+the resulting accuracy held, which the current run does not establish.
 
 
 

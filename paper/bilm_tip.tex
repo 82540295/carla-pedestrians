@@ -508,7 +508,7 @@ gates are calibrated on that statistic.}
 
 Five edges cannot say how often the statistic fires, so the same statistic is
 scored over the candidate populations of the four towns, built as in
-\S\ref{sec:exp:abl}: frames sampled every five, resized to $518\times392$ and
+Supplementary Material S4: frames sampled every five, resized to $518\times392$ and
 re-encoded with the frozen DINOv2-S encoder, which reproduces the shipped
 embeddings to a cosine of $1.00000$, with candidates drawn only from frames that
 are moving, because $56$--$60\%$ of the frames in these sequences sit within
@@ -590,7 +590,7 @@ shortlist (arc $\ge50$\,m, heading $\le60^\circ$) holds a $10$\,m positive
 ($44/1\,000$, $76/1\,000$, $23/221$ samples), not the past-only query sets of
 Table~\ref{tab:vpr} (all frames: $127$, $382$, $78$) or Table~\ref{tab:desc}
 (stride 5: $25$, $76$, $16$); the positive is $10$\,m, distinct from the
-$<5$\,m loop-verification positive of \S\ref{sec:exp:abl}. At one proposal
+$<5$\,m loop-verification positive of Section~IV-C. At one proposal
 every method is the cosine top-1 by construction; the verifier's value appears
 as the budget grows. SuperGlue re-ranking reaches $91.6\%$ at ten proposals
 ($0.68$\,s per query), plain cosine top-1 stays at $65.7\%$ ($94/143$), and patch agreement falls
@@ -628,7 +628,7 @@ $50$\,m back along the ground-truth path; a retrieved frame is a hit when it
 lies within $10$\,m of the query along that path. This $10$\,m retrieval
 positive is the protocol of this subsection and
 Tables~\ref{tab:kitti}--\ref{tab:matcher_swap}, distinct from the $<5$\,m
-loop-verification positive of \S\ref{sec:exp:abl}. The frozen DINOv2-S
+loop-verification positive of Section~IV-C. The frozen DINOv2-S
 descriptor is used as in Section~\ref{sec:exp:patch}. No parameter is
 retuned for this benchmark.
 
@@ -1199,7 +1199,7 @@ retrieves better, but the deployed gate was tuned on the frozen one. We
 therefore rebuild the candidate population three times, once per retriever
 scoring the ten candidates, and run the same verification stage over all three
 (Table~\ref{tab:transfer}). The population is the moving-frame draw of
-\S\ref{sec:exp:abl}, with the $50$\,m arc and $60^\circ$ heading constraints of
+Section~IV-C (protocol in Supplementary Material S4), with the $50$\,m arc and $60^\circ$ heading constraints of
 the deployed shortlist and true edges at $<5$\,m with the $5$--$20$\,m band
 excluded. Town05 is the exception that proves the definition matters: under a
 $<10$\,m rule its shortlists carried hits for all three retrievers, while under
@@ -1244,11 +1244,12 @@ recall ceiling it cannot lift here (\S\ref{sec:discussion}).
 \centering
 \caption{The same verifier on three candidate populations: each row scores the
 top-10 shortlist of the frozen DINOv2-S, CosPlace or EigenPlaces on the
-moving-frame draw of \S\ref{sec:exp:abl}. Row pair counts are shortlist pairs
+moving-frame draw of Section~IV-C (protocol in Supplementary Material S4).
+Row pair counts are shortlist pairs
 (at most $10N_q$): $5\,759$, $5\,495$ and $5\,211$ for Town05 at $597$
 queries; $4\,849$, $4\,618$ and $4\,616$ for Town07 at $512$; $2\,099$--$2\,121$
 for KITTI~07 at $215$---not the $2\,784$--$2\,819$
-candidate pairs per town of \S\ref{sec:exp:abl}. AP is within-population; P/R
+candidate pairs per town of Supplementary Material S4. AP is within-population; P/R
 are at the deployed $0.94$ and at $0.90$ combined with agreement $\ge0.20$.
 Town05 has no true edge at $<5$\,m under the frozen descriptor, so its R@10
 and AP are dashes.}
@@ -1279,7 +1280,7 @@ sets re-run a route with every parameter frozen and only the traffic seed
 changed. The full protocol, tables and paired tests are in Supplementary
 Material S1. On Town05, EKF+scale lowers Sim(3) ATE RMSE by
 $17.02\pm4.93$\,m against the EKF core in all five repeats ($p=0.031$), and
-the loop line adds nothing over EKF+scale ($+0.92\pm2.31$\,m, $p=0.78$). On
+the full system (S2off) adds nothing over EKF+scale ($+0.92\pm2.31$\,m, $p=0.78$). On
 the closed-loop Town01 turnaround, the loop line with re-anchoring enabled
 (S2on) reaches $15.23\pm23.11$\,m against $765.84\pm24.57$\,m of EKF drift
 in all six repeats ($p=0.0156$). On Town03 and Town10HD (four repeats each,
@@ -1310,7 +1311,8 @@ The verification path costs $0.40$\,MMAC per candidate, $1$--$2\%$ of the
 frozen encoder, and runs at $0.12$--$0.18$\,s per frame in batch 1 and
 $0.09$--$0.13$\,s at batch size eight on the desktop CPU used here; the
 encoder, not the verifier, is the throughput bottleneck. A component-wise
-breakdown, latencies and memory accounting are in Supplementary Table S3.
+breakdown and latencies are in Supplementary Table~S3; the memory accounting
+is in Supplementary Material S2.
 
 %% ==================== V. DISCUSSION ====================
 \section{Discussion and Limitations}
