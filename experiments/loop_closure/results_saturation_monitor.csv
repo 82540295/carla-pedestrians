@@ -1,0 +1,10 @@
+sequence,group,pool,pairs,geometric_accepted,geometric_accept_rate,geometric_precision,geometric_recall,monitor_regime,source
+00,KITTI,500 sampled candidate pairs,500,32,0.0640,0.9375,1.0000,selective,results_orb_saturation_kitti.csv
+05,KITTI,500 sampled candidate pairs,500,20,0.0400,1.0000,0.9091,selective,results_orb_saturation_kitti.csv
+06,KITTI,500 sampled candidate pairs,500,23,0.0460,0.8696,0.8696,selective,results_orb_saturation_kitti.csv
+KITTI 07,KITTI,"3,000-pair fixed audit",3000,8,0.0028,1.0000,0.6667,selective,results_saturation.csv
+KITTI 09,KITTI,"3,000-pair fixed audit",3000,1,0.0003,1.0000,1.0000,selective,results_saturation.csv
+Town03,CARLA,moving-frame draw,2784,1762,0.6329,0.0238,1.0000,saturated,results_resample_full_*.csv
+Town05,CARLA,moving-frame draw,2798,1439,0.5143,0.0243,1.0000,saturated,results_resample_full_*.csv
+Town07,CARLA,moving-frame draw,2819,2142,0.7598,0.0182,1.0000,saturated,results_resample_full_*.csv
+Town10HD,CARLA,moving-frame draw,2812,2620,0.9317,0.0145,1.0000,saturated,results_resample_full_*.csv

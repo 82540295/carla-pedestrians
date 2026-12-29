@@ -1,0 +1,478 @@
+{
+  "deployed": {
+    "cos": 0.94,
+    "patch": 0.3,
+    "inl_min": 10,
+    "inl_share": 0.1
+  },
+  "monitor_threshold": 0.25,
+  "kitti": [
+    "00",
+    "05",
+    "06"
+  ],
+  "towns": [
+    "Town03",
+    "Town05",
+    "Town07",
+    "Town10HD"
+  ],
+  "ablation": {
+    "00": {
+      "cosine": {
+        "accepted": 2423,
+        "precision": 0.3194,
+        "recall": 0.8543
+      },
+      "cosine+ORB": {
+        "accepted": 768,
+        "precision": 1.0,
+        "recall": 0.8477
+      },
+      "cosine+patch": {
+        "accepted": 162,
+        "precision": 1.0,
+        "recall": 0.1788
+      },
+      "full": {
+        "accepted": 162,
+        "precision": 1.0,
+        "recall": 0.1788
+      }
+    },
+    "05": {
+      "cosine": {
+        "accepted": 1685,
+        "precision": 0.2006,
+        "recall": 0.8244
+      },
+      "cosine+ORB": {
+        "accepted": 334,
+        "precision": 1.0,
+        "recall": 0.8146
+      },
+      "cosine+patch": {
+        "accepted": 66,
+        "precision": 1.0,
+        "recall": 0.161
+      },
+      "full": {
+        "accepted": 66,
+        "precision": 1.0,
+        "recall": 0.161
+      }
+    },
+    "06": {
+      "cosine": {
+        "accepted": 1057,
+        "precision": 0.1798,
+        "recall": 0.8837
+      },
+      "cosine+ORB": {
+        "accepted": 184,
+        "precision": 0.962,
+        "recall": 0.8233
+      },
+      "cosine+patch": {
+        "accepted": 72,
+        "precision": 1.0,
+        "recall": 0.3349
+      },
+      "full": {
+        "accepted": 72,
+        "precision": 1.0,
+        "recall": 0.3349
+      }
+    },
+    "Town03": {
+      "cosine": {
+        "accepted": 256,
+        "precision": 0.1562,
+        "recall": 0.9524
+      },
+      "cosine+ORB": {
+        "accepted": 256,
+        "precision": 0.1562,
+        "recall": 0.9524
+      },
+      "cosine+patch": {
+        "accepted": 130,
+        "precision": 0.2692,
+        "recall": 0.8333
+      },
+      "full": {
+        "accepted": 130,
+        "precision": 0.2692,
+        "recall": 0.8333
+      }
+    },
+    "Town05": {
+      "cosine": {
+        "accepted": 114,
+        "precision": 0.2895,
+        "recall": 0.9429
+      },
+      "cosine+ORB": {
+        "accepted": 110,
+        "precision": 0.3,
+        "recall": 0.9429
+      },
+      "cosine+patch": {
+        "accepted": 59,
+        "precision": 0.4915,
+        "recall": 0.8286
+      },
+      "full": {
+        "accepted": 59,
+        "precision": 0.4915,
+        "recall": 0.8286
+      }
+    },
+    "Town07": {
+      "cosine": {
+        "accepted": 76,
+        "precision": 0.4605,
+        "recall": 0.8974
+      },
+      "cosine+ORB": {
+        "accepted": 74,
+        "precision": 0.473,
+        "recall": 0.8974
+      },
+      "cosine+patch": {
+        "accepted": 23,
+        "precision": 1.0,
+        "recall": 0.5897
+      },
+      "full": {
+        "accepted": 23,
+        "precision": 1.0,
+        "recall": 0.5897
+      }
+    },
+    "Town10HD": {
+      "cosine": {
+        "accepted": 140,
+        "precision": 0.2714,
+        "recall": 1.0
+      },
+      "cosine+ORB": {
+        "accepted": 140,
+        "precision": 0.2714,
+        "recall": 1.0
+      },
+      "cosine+patch": {
+        "accepted": 30,
+        "precision": 0.8,
+        "recall": 0.6316
+      },
+      "full": {
+        "accepted": 30,
+        "precision": 0.8,
+        "recall": 0.6316
+      }
+    }
+  },
+  "sensitivity_at_deployed": {
+    "cosine": {
+      "00": {
+        "threshold": 0.94,
+        "accepted": 2423,
+        "precision": 0.3194,
+        "recall": 0.8543
+      },
+      "05": {
+        "threshold": 0.94,
+        "accepted": 1685,
+        "precision": 0.2006,
+        "recall": 0.8244
+      },
+      "06": {
+        "threshold": 0.94,
+        "accepted": 1057,
+        "precision": 0.1798,
+        "recall": 0.8837
+      },
+      "Town03": {
+        "threshold": 0.94,
+        "accepted": 256,
+        "precision": 0.1562,
+        "recall": 0.9524
+      },
+      "Town05": {
+        "threshold": 0.94,
+        "accepted": 114,
+        "precision": 0.2895,
+        "recall": 0.9429
+      },
+      "Town07": {
+        "threshold": 0.94,
+        "accepted": 76,
+        "precision": 0.4605,
+        "recall": 0.8974
+      },
+      "Town10HD": {
+        "threshold": 0.94,
+        "accepted": 140,
+        "precision": 0.2714,
+        "recall": 1.0
+      }
+    },
+    "patch": {
+      "00": {
+        "threshold": 0.3,
+        "accepted": 162,
+        "precision": 1.0,
+        "recall": 0.1788
+      },
+      "05": {
+        "threshold": 0.3,
+        "accepted": 66,
+        "precision": 1.0,
+        "recall": 0.161
+      },
+      "06": {
+        "threshold": 0.3,
+        "accepted": 72,
+        "precision": 1.0,
+        "recall": 0.3349
+      },
+      "Town03": {
+        "threshold": 0.3,
+        "accepted": 130,
+        "precision": 0.2692,
+        "recall": 0.8333
+      },
+      "Town05": {
+        "threshold": 0.3,
+        "accepted": 59,
+        "precision": 0.4915,
+        "recall": 0.8286
+      },
+      "Town07": {
+        "threshold": 0.3,
+        "accepted": 23,
+        "precision": 1.0,
+        "recall": 0.5897
+      },
+      "Town10HD": {
+        "threshold": 0.3,
+        "accepted": 30,
+        "precision": 0.8,
+        "recall": 0.6316
+      }
+    },
+    "inlier_share": {
+      "00": {
+        "threshold": 0.1,
+        "accepted": 768,
+        "precision": 1.0,
+        "recall": 0.8477
+      },
+      "05": {
+        "threshold": 0.1,
+        "accepted": 334,
+        "precision": 1.0,
+        "recall": 0.8146
+      },
+      "06": {
+        "threshold": 0.1,
+        "accepted": 184,
+        "precision": 0.962,
+        "recall": 0.8233
+      },
+      "Town03": {
+        "threshold": 0.1,
+        "accepted": 256,
+        "precision": 0.1562,
+        "recall": 0.9524
+      },
+      "Town05": {
+        "threshold": 0.1,
+        "accepted": 110,
+        "precision": 0.3,
+        "recall": 0.9429
+      },
+      "Town07": {
+        "threshold": 0.1,
+        "accepted": 74,
+        "precision": 0.473,
+        "recall": 0.8974
+      },
+      "Town10HD": {
+        "threshold": 0.1,
+        "accepted": 140,
+        "precision": 0.2714,
+        "recall": 1.0
+      }
+    }
+  },
+  "saturation_monitor": [
+    {
+      "sequence": "00",
+      "group": "KITTI",
+      "pool": "500 sampled candidate pairs",
+      "pairs": 500,
+      "geometric_accepted": 32,
+      "geometric_accept_rate": "0.0640",
+      "geometric_precision": "0.9375",
+      "geometric_recall": "1.0000",
+      "monitor_regime": "selective",
+      "source": "results_orb_saturation_kitti.csv"
+    },
+    {
+      "sequence": "05",
+      "group": "KITTI",
+      "pool": "500 sampled candidate pairs",
+      "pairs": 500,
+      "geometric_accepted": 20,
+      "geometric_accept_rate": "0.0400",
+      "geometric_precision": "1.0000",
+      "geometric_recall": "0.9091",
+      "monitor_regime": "selective",
+      "source": "results_orb_saturation_kitti.csv"
+    },
+    {
+      "sequence": "06",
+      "group": "KITTI",
+      "pool": "500 sampled candidate pairs",
+      "pairs": 500,
+      "geometric_accepted": 23,
+      "geometric_accept_rate": "0.0460",
+      "geometric_precision": "0.8696",
+      "geometric_recall": "0.8696",
+      "monitor_regime": "selective",
+      "source": "results_orb_saturation_kitti.csv"
+    },
+    {
+      "sequence": "KITTI 07",
+      "group": "KITTI",
+      "pool": "3,000-pair fixed audit",
+      "pairs": 3000,
+      "geometric_accepted": 8,
+      "geometric_accept_rate": "0.0028",
+      "geometric_precision": "1.0000",
+      "geometric_recall": "0.6667",
+      "monitor_regime": "selective",
+      "source": "results_saturation.csv"
+    },
+    {
+      "sequence": "KITTI 09",
+      "group": "KITTI",
+      "pool": "3,000-pair fixed audit",
+      "pairs": 3000,
+      "geometric_accepted": 1,
+      "geometric_accept_rate": "0.0003",
+      "geometric_precision": "1.0000",
+      "geometric_recall": "1.0000",
+      "monitor_regime": "selective",
+      "source": "results_saturation.csv"
+    },
+    {
+      "sequence": "Town03",
+      "group": "CARLA",
+      "pool": "moving-frame draw",
+      "pairs": 2784,
+      "geometric_accepted": 1762,
+      "geometric_accept_rate": "0.6329",
+      "geometric_precision": "0.0238",
+      "geometric_recall": "1.0000",
+      "monitor_regime": "saturated",
+      "source": "results_resample_full_*.csv"
+    },
+    {
+      "sequence": "Town05",
+      "group": "CARLA",
+      "pool": "moving-frame draw",
+      "pairs": 2798,
+      "geometric_accepted": 1439,
+      "geometric_accept_rate": "0.5143",
+      "geometric_precision": "0.0243",
+      "geometric_recall": "1.0000",
+      "monitor_regime": "saturated",
+      "source": "results_resample_full_*.csv"
+    },
+    {
+      "sequence": "Town07",
+      "group": "CARLA",
+      "pool": "moving-frame draw",
+      "pairs": 2819,
+      "geometric_accepted": 2142,
+      "geometric_accept_rate": "0.7598",
+      "geometric_precision": "0.0182",
+      "geometric_recall": "1.0000",
+      "monitor_regime": "saturated",
+      "source": "results_resample_full_*.csv"
+    },
+    {
+      "sequence": "Town10HD",
+      "group": "CARLA",
+      "pool": "moving-frame draw",
+      "pairs": 2812,
+      "geometric_accepted": 2620,
+      "geometric_accept_rate": "0.9317",
+      "geometric_precision": "0.0145",
+      "geometric_recall": "1.0000",
+      "monitor_regime": "saturated",
+      "source": "results_resample_full_*.csv"
+    }
+  ],
+  "selected_action": {
+    "00": {
+      "monitor_accept_rate": 0.064,
+      "monitor_regime": "selective",
+      "selected_arm": "cosine+ORB",
+      "accepted": 768,
+      "precision": 1.0,
+      "recall": 0.8477
+    },
+    "05": {
+      "monitor_accept_rate": 0.04,
+      "monitor_regime": "selective",
+      "selected_arm": "cosine+ORB",
+      "accepted": 334,
+      "precision": 1.0,
+      "recall": 0.8146
+    },
+    "06": {
+      "monitor_accept_rate": 0.046,
+      "monitor_regime": "selective",
+      "selected_arm": "cosine+ORB",
+      "accepted": 184,
+      "precision": 0.962,
+      "recall": 0.8233
+    },
+    "Town03": {
+      "monitor_accept_rate": 0.6329,
+      "monitor_regime": "saturated",
+      "selected_arm": "full",
+      "accepted": 130,
+      "precision": 0.2692,
+      "recall": 0.8333
+    },
+    "Town05": {
+      "monitor_accept_rate": 0.5143,
+      "monitor_regime": "saturated",
+      "selected_arm": "full",
+      "accepted": 59,
+      "precision": 0.4915,
+      "recall": 0.8286
+    },
+    "Town07": {
+      "monitor_accept_rate": 0.7598,
+      "monitor_regime": "saturated",
+      "selected_arm": "full",
+      "accepted": 23,
+      "precision": 1.0,
+      "recall": 0.5897
+    },
+    "Town10HD": {
+      "monitor_accept_rate": 0.9317,
+      "monitor_regime": "saturated",
+      "selected_arm": "full",
+      "accepted": 30,
+      "precision": 0.8,
+      "recall": 0.6316
+    }
+  }
+}

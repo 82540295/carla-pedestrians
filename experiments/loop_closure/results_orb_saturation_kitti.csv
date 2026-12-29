@@ -1,0 +1,4 @@
+sequence,pairs,positives,accepted,true_accept,accept_rate,precision,recall
+00,500,30,32,30,0.064,0.9375,1.0
+05,500,22,20,20,0.04,1.0,0.9091
+06,500,23,23,20,0.046,0.8696,0.8696

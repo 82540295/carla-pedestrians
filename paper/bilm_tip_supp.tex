@@ -355,5 +355,80 @@ the resulting accuracy held, which the current run does not establish.
 
 
 
+\clearpage
+
+\section{Threshold Sensitivity, Gate Ablation and Saturation Monitor}
+\label{sec:supp:gate_study}
+Fig.~\ref{fig:gate_sensitivity} sweeps each constant with the other two at
+their deployed values (cosine $0.94$, patch $0.30$, inlier share $0.10$);
+per-sequence curves and the generating scripts are in
+\texttt{experiments/loop\_closure}. None sits on an isolated spike. Cosine is
+a recall/precision trade-off---group means at $0.94$ are $23.3/85.4$ on KITTI
+and $29.4/94.8$ on the towns; $0.96$ lifts precision to $78.1/65.0$ but drops
+recall to $71.2/87.6$---so $0.94$ is kept for recall and precision is left to
+later gates. On towns patch moves smoothly: $38.0/94.8$ at $0.10$, $64.0/72.1$
+at $0.30$, $81.9/55.1$ at $0.40$. On KITTI it is precise at $0.30$ ($100\%$)
+but keeps $22.5\%$ mean recall, hence the saturation trigger. The share sweep
+shows the limit of geometry: at $0.10$ KITTI reads $98.7\%$ precision at
+$82.9\%$ recall, while towns stay at $30.0\%$ precision between $0.10$ and
+$0.20$ and reach $35.0\%$ at $0.40$ ($94.8\%$ recall).
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{gate_sensitivity.pdf}
+\caption{Threshold sensitivity. Means over KITTI 00/05/06 (blue) and the four
+town draws (red); solid precision, dashed recall; dotted lines mark deployed
+constants. (a) Cosine threshold. (b) Patch threshold after cosine$+$ORB.
+(c) ORB inlier-share threshold after cosine. Recall is against all true edges
+in each candidate population.}
+\label{fig:gate_sensitivity}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Gate ablation on one population per sequence. Every arm includes
+the $0.94$ cosine gate; $+$ORB adds geometry, $+$Patch adds patch agreement at
+$0.30$, Full is the conjunction. True edges count all positives in the
+population (KITTI full pair list, town moving-frame draw), so KITTI recall is
+not conditional on the similarity gate as in Table~\ref{tab:gates}; town arms
+include the $0.94$ gate, hence Town05 Full is $49.10$ vs the patch-only
+$35.80$ of Table~\ref{tab:gates}. Cells are precision / recall in percent.}
+\label{tab:gateabl}
+\setlength{\tabcolsep}{2.6pt}
+\scriptsize
+\begin{tabular}{@{}lrrcccc@{}}
+\toprule
+Sequence & Pairs & True & Cosine & $+$ORB & $+$Patch & Full \\
+\midrule
+KITTI 00 & 16689 & 906 & 31.9/85.4 & 100.0/84.8 & 100.0/17.9 & 100.0/17.9 \\
+KITTI 05 & 10215 & 410 & 20.1/82.4 & 100.0/81.5 & 100.0/16.1 & 100.0/16.1 \\
+KITTI 06 & 3932 & 215 & 18.0/88.4 & 96.2/82.3 & 100.0/33.5 & 100.0/33.5 \\
+Town03 & 2784 & 42 & 15.6/95.2 & 15.6/95.2 & 26.9/83.3 & 26.9/83.3 \\
+Town05 & 2798 & 35 & 28.9/94.3 & 30.0/94.3 & 49.1/82.9 & 49.1/82.9 \\
+Town07 & 2819 & 39 & 46.1/89.7 & 47.3/89.7 & 100.0/59.0 & 100.0/59.0 \\
+Town10HD & 2812 & 38 & 27.1/100.0 & 27.1/100.0 & 80.0/63.2 & 80.0/63.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:gateabl} separates the arms. On KITTI geometry supplies
+precision ($96.2$--$100.0\%$) and patch costs recall; on towns cosine alone
+leaves $15.6$--$47.3\%$ precision and patch raises it to $26.9$--$100.0\%$.
+ORB rejects none of the patch-accepted town pairs in these draws (Full equals
+$+$Patch), so patch is a refinement rather than a rescue, consistent with
+Section~S4.
+
+The monitor uses no labels. Before the similarity gate, standalone geometric
+acceptance is $6.4\%$, $4.0\%$ and $4.6\%$ on $500$-pair draws of KITTI
+00/05/06 ($0.3\%$ and $0.03\%$ on the existing $3\,000$-pair audits of KITTI
+07/09), against $63.3\%$, $51.4\%$, $76.0\%$ and $93.2\%$ on
+Town03/05/07/10HD. The gap is $6.4$--$51.4\%$, so any cut in $10$--$40\%$
+separates the regimes; a $25\%$ trigger enables patch on the towns and keeps
+cosine$+$ORB on KITTI. The selected arm reads $100.0/84.8$, $100.0/81.5$,
+$96.2/82.3$ on KITTI 00/05/06 and $26.9/83.3$, $49.1/82.9$, $100.0/59.0$,
+$80.0/63.2$ on Town03/05/07/10HD (precision/recall, \%). Full monitor rows are
+in \texttt{results\_saturation\_monitor.csv}; \texttt{gate\_study.py}
+regenerates the tables.
+
 \end{document}
 

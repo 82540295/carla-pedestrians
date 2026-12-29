@@ -1299,7 +1299,10 @@ edges on Town07 is withdrawn; on the corrected $<5$\,m labels the geometric
 gate holds $100.00/99.22$, $100.00/98.82$ and $96.20/93.16$ precision/recall
 on KITTI 00/05/06, and accepts $2\,142$ Town07 pairs of which $39$ are true
 ($1.82\%$); patch agreement reads $100.00\%$ precision at $58.97\%$ recall
-there ($23$ pairs). The measured fusion crossover is $63$--$200$\,rad/s with
+there ($23$ pairs). Threshold sweeps and a label-free saturation monitor
+(Supplementary Material S5) show the same split: the standalone geometric gate
+accepts $0.03$--$6.4\%$ of candidate pairs on KITTI and $51.4$--$93.2\%$ on the
+towns, so a $25\%$ trigger enables the patch gate without labels. The measured fusion crossover is $63$--$200$\,rad/s with
 coherence $0.48$--$0.53$, not the $10$\,rad/s design value. The core is
 reported with at least three seeds per route and paired one-sided Wilcoxon
 tests against its own variants; a cross-system trajectory comparison is out
