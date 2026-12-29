@@ -1307,9 +1307,10 @@ of scope because the constants are fixed across every run.
 
 \subsection{Runtime and Memory}
 \label{sec:exp:cost}
-The verification path costs $0.40$\,MMAC per candidate, $1$--$2\%$ of the
-frozen encoder, and runs at $0.12$--$0.18$\,s per frame in batch 1 and
-$0.09$--$0.13$\,s at batch size eight on the desktop CPU used here; the
+The verification path costs $0.40$\,MMAC per candidate and adds
+$1.4$--$2.0$\,ms per frame, $1$--$2\%$ of the encoder's frame time. The whole
+path runs at $0.12$--$0.18$\,s per frame in batch 1 and $0.09$--$0.13$\,s at
+batch size eight on the desktop CPU used here; the
 encoder, not the verifier, is the throughput bottleneck. A component-wise
 breakdown and latencies are in Supplementary Table~S3; the memory accounting
 is in Supplementary Material S2.
@@ -1381,8 +1382,8 @@ correction budget, ORB geometry and patch agreement. On the $11\,213$ town pairs
 usable second stage
 rather than a better retrieval score---$100.00\%$ precision at $58.97\%$ recall on
 the relabelled Town07 population, at the operating point where the geometric gate
-has saturated---for $0.40$\,MMAC per candidate, $1$--$2\%$ of the
-encoder. The audit makes the design defensible: cosine
+has saturated---for $0.40$\,MMAC per candidate and $1$--$2\%$ of the
+encoder's frame time. The audit makes the design defensible: cosine
 precision against oracle revisits never exceeds $8.3\%$ at any threshold
 (\S\ref{sec:exp:vpr}), and the same $0.94$ constant keeps $99.7\%$ of the true edges under
 the frozen descriptor, $7.2\%$ under CosPlace and none under EigenPlaces

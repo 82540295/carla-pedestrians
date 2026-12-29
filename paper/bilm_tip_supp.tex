@@ -137,7 +137,7 @@ threads, no GPU on the measurement host). The frozen encoder dominates the
 MAC budget by nearly five orders of magnitude: $31.93$\,GMAC per frame against $0.40$\,MMAC per
 verified candidate. Because only $0.47$ candidates per frame clear the cosine
 threshold in the population of Section~IV-C, the verifier adds
-$1.4$--$2.0$\,ms per frame, $1$--$2\%$ of the encoder, and the whole path
+$1.4$--$2.0$\,ms per frame, $1$--$2\%$ of the encoder's frame time, and the whole path
 runs at $0.12$--$0.18$\,s per frame in batch 1 and $0.09$--$0.13$\,s at batch
 size eight on this host (medians of seven timed runs after two warm-ups; the
 host is a shared desktop, so the spread across runs is wider than across repeats). The encoder
@@ -298,9 +298,9 @@ the main paper and Fig.~4 of the main paper use a looser positive---a hit
 within $10$\,m of the query along the ground-truth path---because they score
 place recognition, not loop verification, and each use states its definition.
 Section IV-L and Table~XIV are not in this group: they score the $<5$\,m
-loop-verification positive of Section~IV-C (the $5$--$20$\,m band excluded), and
-mention the $<10$\,m rule only as the contrast that would hide the Town05
-negative control. Earlier versions, built
+loop-verification positive of Section~IV-C (the $5$--$20$\,m band excluded);
+Section~IV-L mentions the $<10$\,m rule only as the contrast that would hide
+the Town05 negative control. Earlier versions, built
 on inherited label columns and a $<10$\,m definition, disagree with ground
 truth by $50$ edges on Town05, $221$ on Town03, $171$ on Town07 and $80$ on
 KITTI~07, so their figures are withdrawn rather than renumbered.
