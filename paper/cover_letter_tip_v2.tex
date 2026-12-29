@@ -1,13 +1,14 @@
 %% Cover letter for IEEE Transactions on Image Processing.
 %% Three variants share a body; only Section "Relation to earlier submission"
 %% changes. Pick one at submission time and delete the other two.
-\documentclass[11pt]{letter}
-\usepackage[a4paper,margin=2.5cm]{geometry}
+\documentclass[10pt]{letter}
+\usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage{parskip}
 \signature{Haidong Wang, on behalf of the authors\\
 School of Artificial Intelligence and Robotics\\
 Hunan University of Technology and Business, Changsha 410205, China}
 \address{Hunan University of Technology and Business\\Changsha, China}
+\date{December 29, 2026}
 \begin{document}
 
 \begin{letter}{Editor-in-Chief\\IEEE Transactions on Image Processing}
@@ -32,7 +33,11 @@ ground-truth residual, from $34.9\%$ below $1$\,m to $3.7\%$ beyond $5$\,m. Pric
 as a stage in a cascade it costs $0.40$\,MMAC per candidate, keeps every true
 revisit inside ten proposals, and the matcher it feeds decides the outcome:
 SuperPoint--SuperGlue re-ranking over those ten raises rank-one accuracy from
-$65.7\%$ to $91.6\%$.
+$65.7\%$ to $91.6\%$. On top of that cascade, a label-free saturation monitor
+reads the acceptance rate of the standalone geometric gate---$6.4\%$ or less on
+KITTI and $51.4$--$93.2\%$ on the CARLA towns---and enables the patch stage only
+where geometry has stopped discriminating; threshold sweeps and the gate
+ablation are in the supplement.
 
 \textbf{Why it belongs here.} The result is stated as a budget, not a leaderboard
 entry. On the same candidate rows, swapping the trained front end moves retrieval
