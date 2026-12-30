@@ -1,0 +1,212 @@
+{
+  "KITTI00": {
+    "cosine": {
+      "total": 14266,
+      "true": 132,
+      "false": 14134
+    },
+    "geometry": {
+      "total": 1655,
+      "true": 6,
+      "false": 1649
+    },
+    "patch": {
+      "total": 606,
+      "true": 606,
+      "false": 0
+    },
+    "accepted": {
+      "total": 162,
+      "true": 162,
+      "false": 0
+    },
+    "summary": {
+      "pairs": 16689,
+      "positives": 906,
+      "accepted": 162,
+      "true_accept": 162,
+      "precision": 1.0,
+      "recall": 0.1788
+    }
+  },
+  "KITTI05": {
+    "cosine": {
+      "total": 8530,
+      "true": 72,
+      "false": 8458
+    },
+    "geometry": {
+      "total": 1351,
+      "true": 4,
+      "false": 1347
+    },
+    "patch": {
+      "total": 268,
+      "true": 268,
+      "false": 0
+    },
+    "accepted": {
+      "total": 66,
+      "true": 66,
+      "false": 0
+    },
+    "summary": {
+      "pairs": 10215,
+      "positives": 410,
+      "accepted": 66,
+      "true_accept": 66,
+      "precision": 1.0,
+      "recall": 0.161
+    }
+  },
+  "KITTI06": {
+    "cosine": {
+      "total": 2875,
+      "true": 25,
+      "false": 2850
+    },
+    "geometry": {
+      "total": 873,
+      "true": 13,
+      "false": 860
+    },
+    "patch": {
+      "total": 112,
+      "true": 105,
+      "false": 7
+    },
+    "accepted": {
+      "total": 72,
+      "true": 72,
+      "false": 0
+    },
+    "summary": {
+      "pairs": 3932,
+      "positives": 215,
+      "accepted": 72,
+      "true_accept": 72,
+      "precision": 1.0,
+      "recall": 0.3349
+    }
+  },
+  "Town03": {
+    "cosine": {
+      "total": 2528,
+      "true": 2,
+      "false": 2526
+    },
+    "geometry": {
+      "total": 0,
+      "true": 0,
+      "false": 0
+    },
+    "patch": {
+      "total": 126,
+      "true": 5,
+      "false": 121
+    },
+    "accepted": {
+      "total": 130,
+      "true": 35,
+      "false": 95
+    },
+    "summary": {
+      "pairs": 2784,
+      "positives": 42,
+      "accepted": 130,
+      "true_accept": 35,
+      "precision": 0.2692,
+      "recall": 0.8333
+    }
+  },
+  "Town05": {
+    "cosine": {
+      "total": 2684,
+      "true": 2,
+      "false": 2682
+    },
+    "geometry": {
+      "total": 4,
+      "true": 0,
+      "false": 4
+    },
+    "patch": {
+      "total": 51,
+      "true": 4,
+      "false": 47
+    },
+    "accepted": {
+      "total": 59,
+      "true": 29,
+      "false": 30
+    },
+    "summary": {
+      "pairs": 2798,
+      "positives": 35,
+      "accepted": 59,
+      "true_accept": 29,
+      "precision": 0.4915,
+      "recall": 0.8286
+    }
+  },
+  "Town07": {
+    "cosine": {
+      "total": 2743,
+      "true": 4,
+      "false": 2739
+    },
+    "geometry": {
+      "total": 2,
+      "true": 0,
+      "false": 2
+    },
+    "patch": {
+      "total": 51,
+      "true": 12,
+      "false": 39
+    },
+    "accepted": {
+      "total": 23,
+      "true": 23,
+      "false": 0
+    },
+    "summary": {
+      "pairs": 2819,
+      "positives": 39,
+      "accepted": 23,
+      "true_accept": 23,
+      "precision": 1.0,
+      "recall": 0.5897
+    }
+  },
+  "Town10HD": {
+    "cosine": {
+      "total": 2672,
+      "true": 0,
+      "false": 2672
+    },
+    "geometry": {
+      "total": 0,
+      "true": 0,
+      "false": 0
+    },
+    "patch": {
+      "total": 110,
+      "true": 14,
+      "false": 96
+    },
+    "accepted": {
+      "total": 30,
+      "true": 24,
+      "false": 6
+    },
+    "summary": {
+      "pairs": 2812,
+      "positives": 38,
+      "accepted": 30,
+      "true_accept": 24,
+      "precision": 0.8,
+      "recall": 0.6316
+    }
+  }
+}

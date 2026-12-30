@@ -909,8 +909,11 @@ unchanged, because here the large residuals are the corrections rather than the
 outliers. A third gap is that the person in the opening of
 Section~\ref{sec:method:verify} can turn, step closer or wait for better light
 before committing, and this gate cannot: it judges the frames the front end happened
-to record. Making the verification act on the image, rather than on what the
-trajectory sampled, is the natural next step and is not attempted here.
+to record. A passive one-frame second glance on an ambiguous candidate recovers
+true loops on KITTI ($17.9/16.1/33.5\%$ to $24.2/23.2/40.9\%$ recall at
+$100\%$ precision) but not on the towns, where the repeated texture persists
+into the next frame (Supplementary S6); acting on the view---turning or
+stepping closer---is the natural next step and is not attempted here.
 
 \begin{figure}[t]
 \centering

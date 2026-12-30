@@ -4,6 +4,8 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{float}
+\usepackage{array}
 \usepackage{multirow}
 \usepackage{url}
 \usepackage{cite}
@@ -429,6 +431,173 @@ $96.2/82.3$ on KITTI 00/05/06 and $26.9/83.3$, $49.1/82.9$, $100.0/59.0$,
 $80.0/63.2$ on Town03/05/07/10HD (precision/recall, \%). Full monitor rows are
 in \texttt{results\_saturation\_monitor.csv}; \texttt{gate\_study.py}
 regenerates the tables.
+
+\clearpage
+
+\section{Human-Process Mapping, Decision Trace, and a Passive Second Glance}
+\label{sec:supp:human}
+
+This section gathers the evidence behind the claim that the pipeline is
+organised like the human process: a cheap, error-prone feeling of familiarity,
+then a costlier detail check, and only after that check is passed may the map
+change. Section~S6-A maps each cognitive step to its module and predicted
+lesion; Section~S6-B gives the first gate that rejects every candidate on the
+fixed populations; Section~S6-C asks whether a passive one-frame second glance
+can stand in for turning the head. It cannot on the towns, and that boundary is
+reported rather than smoothed over.
+
+\subsection{Cognitive steps, modules and lesions}
+\label{sec:supp:map}
+
+Table~\ref{tab:humanmap} is the missing companion to the lesion table of
+Section~IV-J of the main paper: it states, for each stage, the human function
+it implements, the object in the code that carries it, and the failure observed
+when that object is removed. The three rows are not three independent
+heuristics; they are the order of the process.
+
+\begin{table}[H]
+\centering
+\caption{Cognitive step, system counterpart and observed lesion. The failure
+column cites measurements already reported in the main paper and Section~S1;
+no new run is introduced here.}
+\label{tab:humanmap}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\columnwidth}>{\raggedright\arraybackslash}p{0.30\columnwidth}>{\raggedright\arraybackslash}p{0.35\columnwidth}@{}}
+\toprule
+Cognitive step & System counterpart & Observed failure when removed \\
+\midrule
+Familiarity: ``have I been here?'' --- fast, cheap, error-prone &
+Cosine similarity of mean-pooled frozen DINOv2-S tokens proposes candidate
+revisits &
+Acting on cosine alone at $0.90$ inflates Sim(3) ATE by $6.7\times$,
+$14\times$, $27\times$ on KITTI 00/05/06 (main paper, Section~IV-J) \\
+\midrule
+Detail check: ``is the door plate the one I remember?'' --- slower,
+deliberate &
+Patch agreement over the 1036 frozen patch tokens, thresholded at $0.30$,
+after ORB geometry &
+Without it, 63 false edges enter the map, 38 of them inside frames 500--699 of
+sequence 06, and the same ATE inflation results (Section~IV-J) \\
+\midrule
+Map update only after the check, under a budget &
+A verified edge enters the pose graph; failed candidates are logged as a decision
+trace and never update the map; re-anchoring operates only through verified
+corrections &
+Loosening the check to $0.20$ drops precision to $68.0\%$ on 06 and turns a
+$54.7\%$ gain into a $2.4\times$ loss; with re-anchoring off the closed-loop
+Town01 drift stays at $371.40$\,m against $15.23$\,m with it on (Section~S1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The rows fail in the direction predicted from their function: familiarity
+alone accepts look-alikes, the detail check accepts only what it can align, and
+the map changes only through the checked path. The last row also makes the
+negative result explicit: keeping the drift field but removing the re-anchoring
+operator leaves $371.40$\,m of drift on the closed Town01 loop, so the
+correction operator, not a passive field, carries the recovery.
+
+\subsection{First-gate decision trace}
+\label{sec:supp:trace}
+
+Table~\ref{tab:trace} counts, for every candidate pair in the seven fixed
+populations, the first gate that rejects it in the deployed order: cosine
+$0.94$, then ORB geometry (1.0\,px, at least 10 inliers and an inlier share of
+$0.10$), then patch agreement at $0.30$. Each pair is counted once, so the four
+outcome columns partition the pairs; a parenthesised number is how many of
+those rejected (or accepted) are true revisits. The trace is per candidate and
+does not replay trajectory-level gates (persistence, orientation, frame and arc
+separation, correction budget), which act upstream of this table.
+
+\begin{table}[H]
+\centering
+\caption{First-gate decision trace on the fixed candidate populations
+(relabelled under the loop-verification definition of Section~IV-C of the main
+paper). Columns are counts of pairs whose first rejection is at that gate;
+parentheses give true revisits. Accepted is the conjunction of all three gates;
+the four outcome columns partition each row exactly.}
+\label{tab:trace}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Sequence & Pairs & True & Cos reject & ORB reject & Patch reject & Accepted \\
+\midrule
+KITTI 00 & 16689 & 906 & 14266 (132) & 1655 (6) & 606 (606) & 162 (162) \\
+KITTI 05 & 10215 & 410 & 8530 (72) & 1351 (4) & 268 (268) & 66 (66) \\
+KITTI 06 & 3932 & 215 & 2875 (25) & 873 (13) & 112 (105) & 72 (72) \\
+Town03 & 2784 & 42 & 2528 (2) & 0 (0) & 126 (5) & 130 (35) \\
+Town05 & 2798 & 35 & 2684 (2) & 4 (0) & 51 (4) & 59 (29) \\
+Town07 & 2819 & 39 & 2743 (4) & 2 (0) & 51 (12) & 23 (23) \\
+Town10HD & 2812 & 38 & 2672 (0) & 0 (0) & 110 (14) & 30 (24) \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The trace separates what each gate is for. On KITTI the cosine gate removes
+most negatives and ORB geometry removes nearly all the rest; of the 606, 268
+and 112 pairs that reach the patch gate on 00/05/06, 606, 268 and 105 are true
+revisits, so there patch is purely a recall cost on a clean population. On the
+towns ORB geometry has effectively stopped firing (0--4 pairs rejected), and
+the patch gate removes 121, 47, 39 and 96 false pairs on Town03/05/07/10HD,
+yet still leaves 95, 30, 0 and 6 false accepts. That is consistent with the
+saturation argument of Section~S5: patch is a refinement on a population geometry
+has already failed to filter, not a rescue of it, and Town07 is the one town
+where it reaches $100\%$ precision.
+
+\subsection{A passive second glance is not an active look}
+\label{sec:supp:second}
+
+The human process in the opening of Section~III-E of the main paper does not
+commit on one ambiguous glance: the eyes return to the same detail from the
+next view. We tested the simplest machine analogue that moves no camera. For a
+candidate that passes cosine $0.94$ and ORB geometry but leaves patch
+agreement ambiguous ($0.10 \le f < 0.30$), recompute patch agreement of the
+same candidate frame against the next query frame $0.5$\,s later (stride 5 on
+KITTI), and accept the original candidate pair if that second look reaches
+$0.30$. The original candidate pair remains the edge; the next frame is
+corroborating evidence, not a new edge. Table~\ref{tab:secondglance} reports
+the result; \texttt{experiments/loop\_closure/second\_glance.py} regenerates
+it.
+
+\begin{table}[H]
+\centering
+\caption{Passive one-frame second glance on ambiguous candidates. Recall is
+against all positives in each population; ``extra'' counts pairs newly
+accepted by the second glance, split into true/false; precision is after the
+extra acceptances. Town rows use the moving-frame populations of Section~S4.}
+\label{tab:secondglance}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Sequence & \multicolumn{1}{c}{Baseline} & \multicolumn{1}{c}{With glance} &
+\multicolumn{1}{c}{Extra} & \multicolumn{1}{c}{True/false} &
+\multicolumn{1}{c}{Precision} \\
+\midrule
+KITTI 00 & 17.9 & 24.2 & 57 & 57 / 0 & 100.0 \\
+KITTI 05 & 16.1 & 23.2 & 29 & 29 / 0 & 100.0 \\
+KITTI 06 & 33.5 & 40.9 & 16 & 16 / 0 & 100.0 \\
+Town03 & 83.3 & 85.7 & 3 & 1 / 2 & 27.1 \\
+Town05 & 82.9 & 85.7 & 4 & 1 / 3 & 47.6 \\
+Town07 & 59.0 & 66.7 & 3 & 3 / 0 & 100.0 \\
+Town10HD & 63.2 & 76.3 & 7 & 5 / 2 & 78.4 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On KITTI the result is clean: every additional acceptance is a true revisit,
+and recall rises from $17.9/16.1/33.5\%$ to $24.2/23.2/40.9\%$ on 00/05/06 at
+unchanged $100\%$ precision. The towns do not reproduce it: on Town03 and
+Town05 only one of three and one of four extra accepts is true, on Town10HD two
+of seven are false, and precision falls from $49.1\%$ to $47.6\%$ on Town05 and
+from $80.0\%$ to $78.4\%$ on Town10HD. A passive glance does not change the
+viewpoint, so the repetitive facade that made the pair ambiguous remains $0.5$\,s
+later; only Town07 stays clean. This is why the second glance is not deployed
+as a gate and why active re-observation---turning the camera, stepping closer,
+or waiting for a different view---is stated as the unclosed step in the
+Discussion of the main paper.
 
 \end{document}
 
